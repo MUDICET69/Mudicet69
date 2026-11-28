@@ -20,33 +20,238 @@ w.toast=t=>{
 
 const estiloExtra=d.createElement('style');
 estiloExtra.textContent=`
+/* ---------- PASAPORTE DIGITAL REALISTA 3D ---------- */
 .psp{position:fixed;left:1.2rem;bottom:1.2rem;z-index:90;font-family:inherit}
-.psp-btn{display:flex;align-items:center;gap:.6rem;padding:.75rem 1.15rem;background:linear-gradient(135deg,var(--guinda-d),var(--guinda));color:#fff;border:none;font-size:.72rem;letter-spacing:.09em;font-weight:600;box-shadow:0 12px 35px -12px rgba(0,0,0,.45);cursor:pointer;border-radius:30px;transition:transform .2s ease, box-shadow .2s ease}
-.psp-btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px -10px rgba(0,0,0,.5)}
-.psp-btn i{font-size:.9rem}
-.psp-pop{position:absolute;left:0;bottom:calc(100% + .8rem);width:min(600px,94vw);display:grid;grid-template-columns:1fr 1.4fr;background:#fdfcf7;border:1px solid rgba(139,0,0,.2);box-shadow:0 25px 60px -15px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(12px) scale(.98);transform-origin:bottom left;transition:all .3s cubic-bezier(0.16,1,0.3,1);border-radius:8px;overflow:hidden}
+.psp-btn{display:flex;align-items:center;gap:.65rem;padding:.72rem 1.2rem;background:linear-gradient(145deg,#3d0811,#691220);color:#f3e5ab;border:1px solid rgba(212,175,55,.45);font-size:.72rem;letter-spacing:.09em;font-weight:700;box-shadow:0 12px 30px -10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);cursor:pointer;border-radius:30px;transition:transform .25s ease,box-shadow .25s ease}
+.psp-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.25)}
+.psp-btn i{font-size:.95rem;color:#d4af37}
+
+/* Escenario 3D del libro */
+.psp-pop{
+ position:absolute;left:0;bottom:calc(100% + .9rem);
+ width:min(650px,94vw);
+ height:460px;max-height:76vh;
+ perspective:1800px;
+ opacity:0;pointer-events:none;
+ transform:translateY(16px) scale(.95);
+ transform-origin:bottom left;
+ transition:opacity .35s ease,transform .35s cubic-bezier(0.16,1,0.3,1);
+}
 .psp.open .psp-pop{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
-.psp-tapa{background:linear-gradient(145deg,#2b080c,var(--guinda-d));color:#fff;padding:1.8rem 1.2rem;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;border-right:1px solid rgba(255,255,255,.12);position:relative}
-.psp-tapa::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border:1px solid rgba(212,175,55,.3);margin:8px;pointer-events:none;border-radius:4px}
-.psp-tapa .mark{width:52px;height:52px;display:block;margin-bottom:.4rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
-.psp-marca{font-size:.95rem;font-weight:800;letter-spacing:.1em;color:#f3e5ab}
-.psp-marca2{font-size:.52rem;letter-spacing:.12em;opacity:.85;text-transform:uppercase}
-.psp-nombre{font-size:1.25rem;font-weight:800;line-height:1.15;margin-top:.8rem;letter-spacing:.05em;text-shadow:0 2px 4px rgba(0,0,0,.3)}
-.psp-lema{font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;opacity:.8;margin-top:.6rem}
-.psp-pagina{background:#fdfcf7;background-image:radial-gradient(rgba(0,0,0,.03) 1px, transparent 0);background-size:16px 16px;padding:1.4rem 1.2rem;max-height:65vh;overflow-y:auto}
-.psp-tit{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--guinda);font-weight:800;margin:0;border-bottom:2px solid var(--guinda);padding-bottom:.3rem;display:inline-block}
-.psp-ayuda{font-size:.65rem;color:#555;margin:.4rem 0 1rem;font-style:italic}
-.psp-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
-.psp-item{display:flex;flex-direction:column;align-items:center;gap:.35rem;font-size:.62rem;letter-spacing:.02em;text-align:center;color:#444}
-.psp-casilla{position:relative;width:100%;aspect-ratio:1/1;border:1.5px dashed #d1c7bd;background:#fff;display:grid;place-items:center;font-size:1.2rem;color:#b5a89e;border-radius:6px;transition:all .25s ease;box-shadow:0 2px 5px rgba(0,0,0,.02)}
-.psp-ok{position:absolute;bottom:-.35rem;right:-.35rem;font-size:.5rem;background:var(--guinda);color:#fff;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:all .25s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 2px 5px rgba(139,0,0,.4)}
-.psp-item:hover .psp-casilla{border-color:var(--guinda);color:var(--guinda)}
-.psp-item.on .psp-casilla{border-style:solid;border-color:var(--guinda);background:#fff9f9;color:var(--guinda);box-shadow:0 4px 10px rgba(139,0,0,.1)}
-.psp-item.on span{color:var(--guinda-d);font-weight:700}
-.psp-item.on .psp-ok{opacity:1;transform:scale(1)}
-.psp-pie{margin-top:1.2rem;padding-top:.8rem;border-top:1.5px dashed #d1c7bd;display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-size:.6rem;color:#666}
-.psp-sello{border:2px dashed var(--guinda);color:var(--guinda);border-radius:50%;width:58px;height:58px;display:grid;place-items:center;text-align:center;font-size:.45rem;font-weight:800;letter-spacing:.03em;line-height:1.2;transform:rotate(-8deg);flex:0 0 auto;background:rgba(139,0,0,.03);box-shadow:0 0 0 4px rgba(139,0,0,.05)}
-@media (max-width:560px){.psp-tapa{display:none}.psp-pop{grid-template-columns:1fr}}
+
+/* Estructura del libro abierto */
+.psp-libro{
+ position:relative;width:100%;height:100%;
+ display:grid;grid-template-columns:1fr 1.15fr;
+ transform-style:preserve-3d;
+ filter:drop-shadow(0 28px 45px rgba(0,0,0,.48));
+}
+
+/* Tapa frontal que gira como libro real */
+.psp-tapa-wrap{
+ position:relative;width:100%;height:100%;
+ transform-style:preserve-3d;
+ transform-origin:right center;
+ transform:rotateY(-165deg);
+ transition:transform .85s cubic-bezier(0.22,1,0.36,1);
+ z-index:3;
+}
+.psp.open .psp-tapa-wrap{transform:rotateY(0deg)}
+
+/* Cara exterior e interior de la tapa */
+.psp-tapa,.psp-tapa-back{
+ position:absolute;inset:0;
+ backface-visibility:hidden;
+ border-radius:14px 3px 3px 14px;
+ overflow:hidden;
+}
+
+/* Exterior de cuero guinda con estampado dorado */
+.psp-tapa{
+ background-color:#4b0b15;
+ background-image:
+  radial-gradient(circle at 30% 20%,rgba(255,255,255,.07),transparent 55%),
+  repeating-linear-gradient(45deg,rgba(0,0,0,.06) 0px,rgba(0,0,0,.06) 1px,transparent 1px,transparent 3px),
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.02) 0px,rgba(255,255,255,.02) 1px,transparent 1px,transparent 3px),
+  linear-gradient(155deg,#5a0e1b 0%,#3a070f 65%,#270409 100%);
+ color:#e8cb7d;
+ padding:1.4rem 1.1rem;
+ text-align:center;
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ border:1px solid #240408;
+ box-shadow:inset 4px 0 12px rgba(255,255,255,.08),inset -6px 0 14px rgba(0,0,0,.55);
+}
+/* Marco dorado grabado */
+.psp-tapa::before{
+ content:'';position:absolute;inset:10px;
+ border:1.5px solid rgba(212,175,55,.55);
+ border-radius:9px 2px 2px 9px;
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.1);
+ pointer-events:none;
+}
+/* Pliegue del lomo izquierdo */
+.psp-tapa::after{
+ content:'';position:absolute;top:0;bottom:0;left:14px;width:2px;
+ background:linear-gradient(to right,rgba(0,0,0,.55),rgba(255,255,255,.12));
+ pointer-events:none;
+}
+
+.psp-tapa-head{margin-top:.35rem;z-index:1}
+.psp-marca{font-size:1.05rem;font-weight:800;letter-spacing:.16em;color:#f3d88b;text-shadow:0 1px 2px rgba(0,0,0,.75);margin:0}
+.psp-marca2{font-size:.5rem;letter-spacing:.14em;color:#d6b665;text-transform:uppercase;margin:.2rem 0 0;opacity:.9}
+
+/* Emblema central de la pantera */
+.psp-emblema{
+ position:relative;width:132px;height:132px;
+ display:grid;place-items:center;
+ margin:.2rem auto;z-index:1;
+}
+.psp-emblema img{
+ width:100%;height:100%;object-fit:contain;
+ border-radius:50%;
+ border:2px solid rgba(212,175,55,.65);
+ box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 15px rgba(212,175,55,.22);
+ background:#2c060c;
+}
+.psp-emblema svg{width:100%;height:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.65))}
+
+.psp-tapa-foot{margin-bottom:.35rem;z-index:1;width:100%}
+.psp-nombre{
+ font-size:1.25rem;font-weight:800;line-height:1.1;letter-spacing:.1em;
+ color:#f5dc93;text-transform:uppercase;
+ text-shadow:0 2px 3px rgba(0,0,0,.8);margin:0;
+}
+.psp-estrella{display:flex;align-items:center;justify-content:center;gap:.45rem;margin:.45rem 0 .35rem;color:#d4af37;font-size:.55rem}
+.psp-estrella::before,.psp-estrella::after{content:'';height:1px;width:28px;background:linear-gradient(to right,transparent,#d4af37,transparent)}
+.psp-lema{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#e5c778;margin:0;font-weight:600}
+.psp-chip{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin-top:.55rem;width:28px;height:20px;
+ border:1.5px solid #d4af37;border-radius:3px;
+ position:relative;opacity:.85;
+}
+.psp-chip::before{content:'';position:absolute;width:10px;height:10px;border:1px solid #d4af37;border-radius:50%}
+
+/* Reverso de la tapa */
+.psp-tapa-back{
+ background:#efe6d5;
+ transform:rotateY(180deg);
+ border-right:1px solid #cbbba0;
+}
+
+/* Página interior derecha (papel crema con textura de seguridad) */
+.psp-pagina{
+ position:relative;
+ background-color:#f6efe2;
+ background-image:
+  radial-gradient(circle at 50% 50%,rgba(139,24,42,.035) 0%,transparent 70%),
+  repeating-linear-gradient(0deg,rgba(139,24,42,.025) 0px,rgba(139,24,42,.025) 1px,transparent 1px,transparent 14px),
+  repeating-linear-gradient(90deg,rgba(139,24,42,.025) 0px,rgba(139,24,42,.025) 1px,transparent 1px,transparent 14px);
+ padding:1.15rem 1.15rem 1rem 1.35rem;
+ border-radius:3px 14px 14px 3px;
+ border:1px solid #cbbba0;
+ border-left:none;
+ overflow-y:auto;
+ box-shadow:
+  inset 18px 0 24px -14px rgba(45,10,16,.28),
+  inset 0 0 0 6px #f6efe2,
+  inset 0 0 0 7px rgba(105,18,32,.22),
+  4px 0 0 #ebe1cf,
+  5px 0 0 #c9b89c,
+  8px 0 0 #e3d7c3,
+  9px 0 0 #bfa988;
+}
+
+/* Encabezado estilo cinta de pasaporte */
+.psp-head-pag{text-align:center;margin-bottom:.75rem}
+.psp-tit{
+ display:inline-block;
+ background:linear-gradient(90deg,#4b0b15,#6e1322,#4b0b15);
+ color:#f4dca0;
+ font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;
+ padding:.32rem 1.1rem;margin:0;
+ border-radius:2px;
+ box-shadow:0 2px 6px rgba(0,0,0,.18);
+ border:1px solid rgba(212,175,55,.4);
+}
+.psp-ayuda{font-size:.63rem;color:#5a4638;margin:.4rem 0 0;font-style:italic;border-bottom:1px solid rgba(105,18,32,.2);padding-bottom:.35rem}
+
+/* Cuadrícula de sellos */
+.psp-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.psp-item{display:flex;flex-direction:column;align-items:center;gap:.28rem;font-size:.58rem;letter-spacing:.02em;text-align:center;color:#5c4a3e}
+.psp-casilla{
+ position:relative;width:100%;aspect-ratio:1.15/1;
+ border:1.5px solid rgba(90,65,50,.35);
+ background:rgba(255,253,249,.65);
+ display:grid;place-items:center;
+ font-size:1.05rem;color:rgba(90,65,50,.32);
+ border-radius:8px;
+ transition:all .3s ease;
+}
+.psp-ok{
+ position:absolute;bottom:-.3rem;right:-.3rem;
+ font-size:.48rem;background:#5e0f1c;color:#f3d88b;
+ width:16px;height:16px;border-radius:50%;
+ display:grid;place-items:center;
+ opacity:0;transform:scale(.3) rotate(-25deg);
+ transition:all .3s cubic-bezier(0.34,1.56,0.64,1);
+ border:1px solid #d4af37;
+}
+/* Efecto de sello de tinta estampado cuando está visitado */
+.psp-item.on .psp-casilla{
+ border-color:#691220;
+ background:radial-gradient(circle,rgba(105,18,32,.09) 0%,rgba(255,252,245,.9) 75%);
+ color:#691220;
+ box-shadow:inset 0 0 0 2px rgba(105,18,32,.15);
+ animation:estamparSello .45s cubic-bezier(0.22,1,0.36,1);
+}
+.psp-item.on .psp-casilla i:first-child{transform:rotate(-6deg) scale(1.08)}
+.psp-item.on span{color:#4b0b15;font-weight:700}
+.psp-item.on .psp-ok{opacity:1;transform:scale(1) rotate(0deg)}
+
+@keyframes estamparSello{
+ 0%{transform:scale(1.35) rotate(-10deg);opacity:.4}
+ 60%{transform:scale(.94) rotate(2deg);opacity:1}
+ 100%{transform:scale(1) rotate(0deg)}
+}
+
+/* Pie de página del pasaporte con sello oficial */
+.psp-pie{
+ margin-top:.85rem;padding-top:.65rem;
+ border-top:1px dashed rgba(105,18,32,.3);
+ display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+}
+.psp-frase{
+ background:#4b0b15;color:#f4dca0;
+ font-size:.54rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+ padding:.42rem .65rem;line-height:1.3;
+ border-left:3px solid #d4af37;
+ border-radius:2px;
+}
+.psp-sello{
+ border:2px double #691220;color:#691220;
+ border-radius:50%;width:58px;height:58px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;font-size:.44rem;font-weight:800;letter-spacing:.04em;line-height:1.15;
+ transform:rotate(-11deg);flex:0 0 auto;
+ background:radial-gradient(circle,rgba(105,18,32,.07),transparent 70%);
+ box-shadow:0 0 0 2px rgba(105,18,32,.15);
+ animation:estamparSello .5s ease;
+}
+.psp-sello i{font-size:.75rem;margin-bottom:2px}
+
+/* Scrollbar discreto dentro de la hoja */
+.psp-pagina::-webkit-scrollbar{width:5px}
+.psp-pagina::-webkit-scrollbar-thumb{background:rgba(105,18,32,.3);border-radius:4px}
+
+@media (max-width:620px){
+ .psp-pop{height:auto;max-height:78vh;width:min(380px,92vw)}
+ .psp-libro{grid-template-columns:1fr;display:block}
+ .psp-tapa-wrap{display:none}
+ .psp-pagina{border-radius:12px;border-left:1px solid #cbbba0;max-height:74vh;padding:1.1rem}
+ .psp-grid{grid-template-columns:1fr 1fr}
+}
+
 .instalar{position:fixed;right:1.2rem;bottom:1.2rem;z-index:90;display:flex;align-items:center;gap:.5rem;padding:.7rem 1.2rem;background:var(--negro,#1a1a1a);color:#fff;border:none;font-size:.7rem;letter-spacing:.08em;font-weight:600;box-shadow:0 10px 30px -14px rgba(0,0,0,.5);cursor:pointer;border-radius:30px}
 .instalar:hover{opacity:.9}
 .instalar:disabled{opacity:.6;cursor:wait}
@@ -267,12 +472,34 @@ function sellar(clave){
 function crearPasaporte(){
  if(archivoActual==='moderar.html'||$('.psp'))return null;
  const box=d.createElement('div');box.className='psp';
- box.innerHTML='<button type="button" class="psp-btn" aria-expanded="false" aria-label="Pasaporte del museo"><i class="fa-solid fa-stamp" aria-hidden="true"></i><span class="psp-cont"></span></button>'+
+ /* SVG de respaldo de la pantera con engrane dorado por si la imagen externa no está disponible */
+ const svgPantera=`<svg viewBox="0 0 120 120" aria-hidden="true">
+  <defs><linearGradient id="oroPsp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7e29c"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#9e7b22"/></linearGradient></defs>
+  <circle cx="60" cy="60" r="46" fill="none" stroke="url(#oroPsp)" stroke-width="7" stroke-dasharray="11 5"/>
+  <circle cx="60" cy="60" r="39" fill="#2c060c" stroke="url(#oroPsp)" stroke-width="2"/>
+  <path d="M35 44 L45 36 L58 38 L74 34 L84 44 L89 55 L82 62 L85 71 L74 75 L64 68 L52 76 L37 70 L32 56 Z" fill="#140306" stroke="url(#oroPsp)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M68 46 L76 48 L72 52 Z" fill="#f7e29c"/>
+  <path d="M76 58 L84 60 L78 65 L83 68 L74 69" fill="none" stroke="#f7e29c" stroke-width="1.8" stroke-linecap="round"/>
+ </svg>`;
+ box.innerHTML='<button type="button" class="psp-btn" aria-expanded="false" aria-label="Pasaporte del museo"><i class="fa-solid fa-passport" aria-hidden="true"></i><span class="psp-cont"></span></button>'+
   '<div class="psp-pop" role="group" aria-label="Pasaporte del museo">'+
-   '<div class="psp-tapa"><span class="mark" role="img" aria-label="CETIS 69" aria-hidden="true"></span><p class="psp-marca">MUDICET69</p><p class="psp-marca2">Museo Digital del CETIS 69</p><p class="psp-nombre">Pasaporte<br>Digital</p><p class="psp-lema">Explora · Aprende · Descubre</p></div>'+
-   '<div class="psp-pagina"><p class="psp-tit">Registro de sesiones</p><p class="psp-ayuda">Marca cada sección que visites en el museo digital.</p><ul class="psp-grid">'+
-    PARADAS.map(p=>'<li class="psp-item" data-clave="'+p.clave+'"><div class="psp-casilla"><i class="fa-solid '+p.icono+'" aria-hidden="true"></i><i class="fa-solid fa-check psp-ok" aria-hidden="true"></i></div><span>'+esc(p.etiqueta)+'</span></li>').join('')+
-    '</ul><div class="psp-pie"><span>Tu exploración también deja huella</span><div class="psp-sello" hidden>MUDICET69<br>CETIS 69</div></div></div>'+
+   '<div class="psp-libro">'+
+    '<div class="psp-tapa-wrap">'+
+     '<div class="psp-tapa">'+
+      '<div class="psp-tapa-head"><p class="psp-marca">MUDICET69</p><p class="psp-marca2">Museo Digital del CETIS 69</p></div>'+
+      '<div class="psp-emblema"><img src="icono-512.jpg" alt="Pantera CETIS 69" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div style="display:none;width:100%;height:100%">'+svgPantera+'</div></div>'+
+      '<div class="psp-tapa-foot"><p class="psp-nombre">Pasaporte<br>Digital</p><div class="psp-estrella"><i class="fa-solid fa-star"></i></div><p class="psp-lema">Explora · Aprende · Descubre</p><span class="psp-chip" aria-hidden="true"></span></div>'+
+     '</div>'+
+     '<div class="psp-tapa-back"></div>'+
+    '</div>'+
+    '<div class="psp-pagina">'+
+     '<div class="psp-head-pag"><p class="psp-tit">Registro de Sesiones</p><p class="psp-ayuda">Marca cada sección que visites en el museo digital.</p></div>'+
+     '<ul class="psp-grid">'+
+      PARADAS.map(p=>'<li class="psp-item" data-clave="'+p.clave+'"><div class="psp-casilla"><i class="fa-solid '+p.icono+'" aria-hidden="true"></i><i class="fa-solid fa-check psp-ok" aria-hidden="true"></i></div><span>'+esc(p.etiqueta)+'</span></li>').join('')+
+     '</ul>'+
+     '<div class="psp-pie"><div class="psp-frase">Tu exploración también deja huella</div><div class="psp-sello" hidden><i class="fa-solid fa-paw"></i><span>MUDICET69<br>CETIS 69</span></div></div>'+
+    '</div>'+
+   '</div>'+
   '</div>';
  d.body.appendChild(box);
  const btn=box.querySelector('.psp-btn');
