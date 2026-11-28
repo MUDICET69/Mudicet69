@@ -18,6 +18,7 @@ const esInicio=cuerpo.dataset.menu==='inicio';
 const raiz=esInicio?'':'index.html';
 const enlace=u=>u.charAt(0)==='#'?raiz+u:u;
 const bloquear=b=>{d.documentElement.style.overflow=b?'hidden':''};
+let swEsperando=null,botonOffline=null;
 
 let tEl,tT;
 w.toast=t=>{
@@ -270,7 +271,14 @@ estiloExtra.textContent=`
 .instalar{position:fixed;right:1.2rem;bottom:1.2rem;z-index:90;display:flex;align-items:center;gap:.5rem;padding:.7rem 1.2rem;background:var(--negro,#1a1a1a);color:#fff;border:none;font-size:.7rem;letter-spacing:.08em;font-weight:600;box-shadow:0 10px 30px -14px rgba(0,0,0,.5);cursor:pointer;border-radius:30px}
 .instalar:hover{opacity:.9}
 .instalar:disabled{opacity:.6;cursor:wait}
-.kiosco .instalar{display:none!important}
+.kiosco .instalar,.kiosco .offline-btn,.kiosco .sw-aviso{display:none!important}
+.offline-btn[hidden],.sw-aviso[hidden]{display:none!important}
+.offline-btn{--p:0%;position:fixed;right:1.2rem;bottom:4.4rem;z-index:90;display:flex;align-items:center;gap:.5rem;padding:.7rem 1.2rem;color:#fff;border:1px solid rgba(255,255,255,.18);font-size:.7rem;letter-spacing:.08em;font-weight:600;box-shadow:0 10px 30px -14px rgba(0,0,0,.5);cursor:pointer;border-radius:30px;background:linear-gradient(to right,#7a122e var(--p),#1a1a1a var(--p))}
+.offline-btn:hover{opacity:.9}
+.offline-btn:disabled{cursor:progress}
+.sw-aviso{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;justify-content:center;max-width:min(92vw,30rem);padding:.75rem 1.1rem;background:#1a1a1a;color:#fff;border:1px solid rgba(212,175,55,.45);border-radius:14px;font-size:.78rem;box-shadow:0 14px 40px -12px rgba(0,0,0,.6)}
+.sw-aviso button{font:inherit;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:.45rem .9rem;border-radius:20px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}
+.sw-aviso button[data-a="si"]{background:#d4af37;border-color:#d4af37;color:#3a070f}
 @media (max-width:560px){.psp{left:.8rem;bottom:.8rem}.instalar{right:.8rem;bottom:.8rem}}
 `;
 d.head.appendChild(estiloExtra);
@@ -461,7 +469,6 @@ function armarBuscador(D){
  if(boton)boton.addEventListener('click',abrir);
 }
 
-
 const KP='cetis69_pasaporte';
 const PARADAS=[
  {clave:'historia',etiqueta:'Historia',icono:'fa-landmark',pag:'index.html',sel:'#historia'},
@@ -494,7 +501,6 @@ function pintarPasaporte(){
 }
 
 function sellar(clave){
-
  const g=leerSellos();
  sellos=g.concat(sellos.filter(k=>!g.includes(k)));
  if(sellos.includes(clave)){pintarPasaporte();return}
@@ -514,7 +520,6 @@ addEventListener('storage',e=>{
 function crearPasaporte(){
  if(archivoActual==='moderar'||$('.psp'))return null;
  const box=d.createElement('div');box.className='psp';
-
  const svgPantera=`<svg viewBox="0 0 120 120" aria-hidden="true">
   <defs><linearGradient id="oroPsp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7e29c"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#9e7b22"/></linearGradient></defs>
   <circle cx="60" cy="60" r="46" fill="none" stroke="url(#oroPsp)" stroke-width="7" stroke-dasharray="11 5"/>
@@ -568,12 +573,10 @@ function iniciarPasaporte(){
  if(esInicio)PARADAS.filter(p=>p.pag==='index.html'&&p.sel).forEach(p=>{
   const el=$(p.sel);
   if(!el)return;
- 
   const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sellar(p.clave);obs.disconnect()}}),{rootMargin:'-35% 0px -35% 0px',threshold:0});
   obs.observe(el);
  });
 }
-
 
 let promptInstalar=null,botonInstalar=null;
 function crearBotonInstalar(){
@@ -623,6 +626,7 @@ function armarKiosco(D){
  setInterval(()=>{
   if(Date.now()-ultimo<espera)return;
   ultimo=Date.now();
+  if(swEsperando){swEsperando.postMessage({tipo:'SALTAR'});swEsperando=null;return}
   if(modal.classList.contains('on')){modal.classList.remove('on');bloquear(false);previo=null}
   const bq=$('.bq.on');if(bq)bq.classList.remove('on');
   if(d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(()=>{});
@@ -634,7 +638,7 @@ function armarKiosco(D){
 
 w.DATOS.then(D=>{
  const S=D.sitio,nav=$('#nav'),pie=$('footer');
-
+ /* cada bloque va aparte: si uno falla, los demás se arman igual y el error se ve en consola */
  [()=>{if(nav)armarNav(nav,S)},()=>{if(pie)armarPie(pie,S)},()=>armarBuscador(D)].forEach(f=>{
   try{f()}catch(e){console.error('[comun]',e)}
  });
@@ -650,5 +654,94 @@ w.alCargar(()=>{
  ['nix-cerebro.js','nix.js'].forEach(u=>{const s=d.createElement('script');s.src=u;s.async=false;d.body.appendChild(s)});
 });
 
-if('serviceWorker' in navigator&&location.protocol!=='file:')w.alCargar(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const enviarSW=msg=>navigator.serviceWorker.ready.then(reg=>{if(reg.active)reg.active.postMessage(msg)}).catch(()=>{});
+
+function ofrecerActualizacion(sw){
+ swEsperando=sw;
+ if(d.documentElement.classList.contains('kiosco')||$('.sw-aviso'))return;
+ const b=d.createElement('div');
+ b.className='sw-aviso';b.setAttribute('role','status');
+ b.innerHTML='<span>Hay una versión nueva del museo.</span><button type="button" data-a="si">Actualizar</button><button type="button" data-a="no">Después</button>';
+ b.addEventListener('click',e=>{
+  const a=e.target.dataset&&e.target.dataset.a;
+  if(a==='si'){sw.postMessage({tipo:'SALTAR'});b.querySelector('span').textContent='Actualizando…'}
+  else if(a==='no')b.remove();
+ });
+ d.body.appendChild(b);
+}
+
+function crearBotonOffline(){
+ if(botonOffline||archivoActual==='moderar'||d.documentElement.classList.contains('kiosco'))return;
+ const b=d.createElement('button');
+ b.type='button';b.className='offline-btn';b.hidden=true;
+ b.innerHTML='<i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i><span>Usar sin conexión</span>';
+ b.addEventListener('click',()=>{
+  if(!navigator.onLine){w.toast('Necesitas conexión para descargar.');return}
+  b.disabled=true;
+  b.querySelector('span').textContent='Preparando…';
+  enviarSW({tipo:'DESCARGAR'});
+ });
+ d.body.appendChild(b);
+ botonOffline=b;
+}
+
+function alMensajeSW(e){
+ const m=e.data||{};
+ if(m.tipo==='fallos'){
+  if(m.lista&&m.lista.length)console.warn('[sw] Archivos que no se pudieron guardar:',m.lista);
+ }else if(m.tipo==='estado'){
+  if(m.guardados<m.total){crearBotonOffline();if(botonOffline)botonOffline.hidden=false}
+  else if(botonOffline)botonOffline.hidden=true;
+ }else if(m.tipo==='progreso'){
+  if(!botonOffline)return;
+  const p=Math.round(100*Math.min(1,(m.hechos+Math.min(1,m.fraccion||0))/m.total));
+  botonOffline.disabled=true;
+  botonOffline.style.setProperty('--p',p+'%');
+  botonOffline.querySelector('span').textContent='Descargando '+p+' %';
+ }else if(m.tipo==='listo'){
+  if(!botonOffline)return;
+  if(m.fallos&&m.fallos.length){
+   botonOffline.disabled=false;
+   botonOffline.style.setProperty('--p','0%');
+   botonOffline.querySelector('span').textContent='Reintentar descarga';
+   w.toast('No se pudieron descargar '+m.fallos.length+' archivos.');
+   console.warn('[sw] Descarga incompleta:',m.fallos);
+  }else{
+   botonOffline.hidden=true;
+   w.toast('Listo: el recorrido 3D ya funciona sin conexión.');
+   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(err){}
+  }
+ }
+}
+
+function iniciarSW(){
+ if(!('serviceWorker' in navigator)||location.protocol==='file:')return;
+ const habiaControl=!!navigator.serviceWorker.controller;
+ let recargando=false;
+
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!habiaControl||recargando)return;
+  recargando=true;location.reload();
+ });
+ navigator.serviceWorker.addEventListener('message',alMensajeSW);
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  if(reg.waiting&&navigator.serviceWorker.controller)ofrecerActualizacion(reg.waiting);
+  reg.addEventListener('updatefound',()=>{
+   const nuevo=reg.installing;
+   if(!nuevo)return;
+   nuevo.addEventListener('statechange',()=>{
+    if(nuevo.state==='installed'&&navigator.serviceWorker.controller)ofrecerActualizacion(nuevo);
+   });
+  });
+  const buscar=()=>reg.update().catch(()=>{});
+  setInterval(buscar,60*60*1000);
+  d.addEventListener('visibilitychange',()=>{if(d.visibilityState==='visible')buscar()});
+  enviarSW({tipo:'ESTADO'});
+ }).catch(()=>{});
+}
+w.alCargar(iniciarSW);
+
+addEventListener('offline',()=>w.toast('Sin conexión: se usan las copias guardadas.'));
+addEventListener('online',()=>w.toast('Conexión restablecida.'));
+w.alCargar(()=>{if(!navigator.onLine)w.toast('Sin conexión: se usan las copias guardadas.')});
 })();
