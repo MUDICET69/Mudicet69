@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7a122e">
+<title>Sin conexión · Museo CETIS 69</title>
+<style>
+:root{--guinda:#7a122e;--guinda-d:#5c0d22;--oro:#d4af37;--papel:#f6efe2}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;padding:1.5rem;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--papel);background:radial-gradient(circle at 30% 20%,#7a122e 0%,#5c0d22 55%,#3a070f 100%)}
+main{max-width:30rem;text-align:center}
+img{width:96px;height:96px;border-radius:50%;border:2px solid rgba(212,175,55,.6);box-shadow:0 10px 30px -8px rgba(0,0,0,.6);background:#2c060c}
+h1{margin:1.2rem 0 .4rem;font-size:1.5rem;letter-spacing:.08em;text-transform:uppercase;color:#f3d88b}
+p{margin:0 0 1.6rem;line-height:1.6;font-size:.95rem;opacity:.92}
+.acciones{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center}
+button,a{font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;cursor:pointer;padding:.75rem 1.4rem;border-radius:30px}
+button{background:var(--oro);color:#3a070f;border:1px solid var(--oro)}
+a{color:var(--papel);border:1px solid rgba(243,216,139,.55)}
+button:hover,a:hover{opacity:.88}
+</style>
+</head>
+<body>
+<main>
+ <img src="icono-192.png" alt="MUDICET69" width="96" height="96">
+ <h1>Sin conexión</h1>
+ <p>Esta página todavía no está guardada en tu dispositivo. Vuelve a intentarlo cuando tengas internet, o regresa a las secciones que ya visitaste.</p>
+ <div class="acciones">
+  <button type="button" onclick="location.reload()">Reintentar</button>
+  <a href="index.html">Ir al inicio</a>
+ </div>
+</main>
+<script>addEventListener('online',function(){location.reload()})</script>
+</body>
+</html>
