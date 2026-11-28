@@ -7,10 +7,17 @@ w.DATOS=fetch('datos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const archivoActual=decodeURIComponent(location.pathname.split('/').pop()||'').toLowerCase();
+const sinExt=s=>String(s).toLowerCase().replace(/\.html$/,'');
+const num=(v,def)=>(v!==undefined&&v!==''&&!isNaN(+v))?+v:def;
+const archivoActual=(()=>{
+ let a='';
+ try{a=decodeURIComponent(location.pathname.split('/').pop()||'')}catch(e){a=location.pathname.split('/').pop()||''}
+ return sinExt(a);
+})();
 const esInicio=cuerpo.dataset.menu==='inicio';
 const raiz=esInicio?'':'index.html';
 const enlace=u=>u.charAt(0)==='#'?raiz+u:u;
+const bloquear=b=>{d.documentElement.style.overflow=b?'hidden':''};
 
 let tEl,tT;
 w.toast=t=>{
@@ -20,33 +27,246 @@ w.toast=t=>{
 
 const estiloExtra=d.createElement('style');
 estiloExtra.textContent=`
+/* ---------- PASAPORTE DIGITAL REALISTA 3D ---------- */
+.psp-sello[hidden],.instalar[hidden]{display:none!important}
 .psp{position:fixed;left:1.2rem;bottom:1.2rem;z-index:90;font-family:inherit}
-.psp-btn{display:flex;align-items:center;gap:.6rem;padding:.75rem 1.15rem;background:linear-gradient(135deg,var(--guinda-d),var(--guinda));color:#fff;border:none;font-size:.72rem;letter-spacing:.09em;font-weight:600;box-shadow:0 12px 35px -12px rgba(0,0,0,.45);cursor:pointer;border-radius:30px;transition:transform .2s ease, box-shadow .2s ease}
-.psp-btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px -10px rgba(0,0,0,.5)}
-.psp-btn i{font-size:.9rem}
-.psp-pop{position:absolute;left:0;bottom:calc(100% + .8rem);width:min(600px,94vw);display:grid;grid-template-columns:1fr 1.4fr;background:#fdfcf7;border:1px solid rgba(139,0,0,.2);box-shadow:0 25px 60px -15px rgba(0,0,0,.35);opacity:0;pointer-events:none;transform:translateY(12px) scale(.98);transform-origin:bottom left;transition:all .3s cubic-bezier(0.16,1,0.3,1);border-radius:8px;overflow:hidden}
-.psp.open .psp-pop{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
-.psp-tapa{background:linear-gradient(145deg,#2b080c,var(--guinda-d));color:#fff;padding:1.8rem 1.2rem;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;border-right:1px solid rgba(255,255,255,.12);position:relative}
-.psp-tapa::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;border:1px solid rgba(212,175,55,.3);margin:8px;pointer-events:none;border-radius:4px}
-.psp-tapa .mark{width:52px;height:52px;display:block;margin-bottom:.4rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
-.psp-marca{font-size:.95rem;font-weight:800;letter-spacing:.1em;color:#f3e5ab}
-.psp-marca2{font-size:.52rem;letter-spacing:.12em;opacity:.85;text-transform:uppercase}
-.psp-nombre{font-size:1.25rem;font-weight:800;line-height:1.15;margin-top:.8rem;letter-spacing:.05em;text-shadow:0 2px 4px rgba(0,0,0,.3)}
-.psp-lema{font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;opacity:.8;margin-top:.6rem}
-.psp-pagina{background:#fdfcf7;background-image:radial-gradient(rgba(0,0,0,.03) 1px, transparent 0);background-size:16px 16px;padding:1.4rem 1.2rem;max-height:65vh;overflow-y:auto}
-.psp-tit{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--guinda);font-weight:800;margin:0;border-bottom:2px solid var(--guinda);padding-bottom:.3rem;display:inline-block}
-.psp-ayuda{font-size:.65rem;color:#555;margin:.4rem 0 1rem;font-style:italic}
-.psp-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
-.psp-item{display:flex;flex-direction:column;align-items:center;gap:.35rem;font-size:.62rem;letter-spacing:.02em;text-align:center;color:#444}
-.psp-casilla{position:relative;width:100%;aspect-ratio:1/1;border:1.5px dashed #d1c7bd;background:#fff;display:grid;place-items:center;font-size:1.2rem;color:#b5a89e;border-radius:6px;transition:all .25s ease;box-shadow:0 2px 5px rgba(0,0,0,.02)}
-.psp-ok{position:absolute;bottom:-.35rem;right:-.35rem;font-size:.5rem;background:var(--guinda);color:#fff;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:all .25s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 2px 5px rgba(139,0,0,.4)}
-.psp-item:hover .psp-casilla{border-color:var(--guinda);color:var(--guinda)}
-.psp-item.on .psp-casilla{border-style:solid;border-color:var(--guinda);background:#fff9f9;color:var(--guinda);box-shadow:0 4px 10px rgba(139,0,0,.1)}
-.psp-item.on span{color:var(--guinda-d);font-weight:700}
-.psp-item.on .psp-ok{opacity:1;transform:scale(1)}
-.psp-pie{margin-top:1.2rem;padding-top:.8rem;border-top:1.5px dashed #d1c7bd;display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-size:.6rem;color:#666}
-.psp-sello{border:2px dashed var(--guinda);color:var(--guinda);border-radius:50%;width:58px;height:58px;display:grid;place-items:center;text-align:center;font-size:.45rem;font-weight:800;letter-spacing:.03em;line-height:1.2;transform:rotate(-8deg);flex:0 0 auto;background:rgba(139,0,0,.03);box-shadow:0 0 0 4px rgba(139,0,0,.05)}
-@media (max-width:560px){.psp-tapa{display:none}.psp-pop{grid-template-columns:1fr}}
+.psp-btn{display:flex;align-items:center;gap:.65rem;padding:.72rem 1.2rem;background:linear-gradient(145deg,#3d0811,#691220);color:#f3e5ab;border:1px solid rgba(212,175,55,.45);font-size:.72rem;letter-spacing:.09em;font-weight:700;box-shadow:0 12px 30px -10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);cursor:pointer;border-radius:30px;transition:transform .25s ease,box-shadow .25s ease}
+.psp-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.25)}
+.psp-btn i{font-size:.95rem;color:#d4af37}
+
+/* Escenario 3D: la perspectiva vive aqui y ningun hijo usa filter ni opacity */
+.psp-pop{
+ position:absolute;left:0;bottom:calc(100% + .9rem);
+ width:min(650px,94vw);
+ height:460px;max-height:76vh;
+ perspective:1800px;
+ opacity:0;visibility:hidden;pointer-events:none;
+ transform:translateY(16px) scale(.95);
+ transform-origin:bottom left;
+ transition:opacity .35s ease,transform .35s cubic-bezier(0.16,1,0.3,1),visibility 0s linear .35s;
+}
+.psp.open .psp-pop{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition-delay:0s}
+
+/* Libro: cerrado se ve solo la cubierta (derecha) centrada; abierto se desplaza y la cubierta gira a la izquierda */
+.psp-libro{
+ position:relative;width:100%;height:100%;
+ display:grid;grid-template-columns:1fr 1fr;
+ transform-style:preserve-3d;
+ transform:translateX(-25%);
+ transition:transform .85s cubic-bezier(0.22,1,0.36,1);
+}
+.psp.open .psp-libro{transform:translateX(0)}
+
+/* Tapa: bisagra en el lomo (borde izquierdo de la columna derecha) */
+.psp-tapa-wrap{
+ grid-column:2;grid-row:1;
+ position:relative;width:100%;height:100%;
+ transform-style:preserve-3d;
+ transform-origin:left center;
+ transform:rotateY(0deg);
+ transition:transform .85s cubic-bezier(0.22,1,0.36,1);
+ z-index:3;
+}
+.psp.open .psp-tapa-wrap{transform:rotateY(-180deg)}
+
+.psp-tapa,.psp-tapa-back{
+ position:absolute;inset:0;
+ backface-visibility:hidden;
+ -webkit-backface-visibility:hidden;
+ overflow:hidden;
+}
+
+/* Exterior de cuero guinda con estampado dorado */
+.psp-tapa{
+ border-radius:3px 14px 14px 3px;
+ background-color:#4b0b15;
+ background-image:
+  radial-gradient(circle at 30% 20%,rgba(255,255,255,.07),transparent 55%),
+  repeating-linear-gradient(45deg,rgba(0,0,0,.06) 0px,rgba(0,0,0,.06) 1px,transparent 1px,transparent 3px),
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.02) 0px,rgba(255,255,255,.02) 1px,transparent 1px,transparent 3px),
+  linear-gradient(155deg,#5a0e1b 0%,#3a070f 65%,#270409 100%);
+ color:#e8cb7d;
+ padding:1.4rem 1.1rem;
+ text-align:center;
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ border:1px solid #240408;
+ box-shadow:0 22px 40px -14px rgba(0,0,0,.5),inset 4px 0 12px rgba(255,255,255,.08),inset -6px 0 14px rgba(0,0,0,.55);
+}
+.psp-tapa::before{
+ content:'';position:absolute;inset:10px;
+ border:1.5px solid rgba(212,175,55,.55);
+ border-radius:2px 9px 9px 2px;
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.1);
+ pointer-events:none;
+}
+.psp-tapa::after{
+ content:'';position:absolute;top:0;bottom:0;left:6px;width:2px;
+ background:linear-gradient(to right,rgba(0,0,0,.55),rgba(255,255,255,.12));
+ pointer-events:none;
+}
+
+.psp-tapa-head{margin-top:.35rem;z-index:1}
+.psp-marca{font-size:1.05rem;font-weight:800;letter-spacing:.16em;color:#f3d88b;text-shadow:0 1px 2px rgba(0,0,0,.75);margin:0}
+.psp-marca2{font-size:.5rem;letter-spacing:.14em;color:#d6b665;text-transform:uppercase;margin:.2rem 0 0;opacity:.9}
+
+.psp-emblema{
+ position:relative;width:132px;height:132px;
+ display:grid;place-items:center;
+ margin:.2rem auto;z-index:1;
+}
+.psp-emblema img{
+ width:100%;height:100%;object-fit:contain;
+ border-radius:50%;
+ border:2px solid rgba(212,175,55,.65);
+ box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 15px rgba(212,175,55,.22);
+ background:#2c060c;
+}
+.psp-emblema svg{width:100%;height:100%}
+
+.psp-tapa-foot{margin-bottom:.35rem;z-index:1;width:100%}
+.psp-nombre{
+ font-size:1.25rem;font-weight:800;line-height:1.1;letter-spacing:.1em;
+ color:#f5dc93;text-transform:uppercase;
+ text-shadow:0 2px 3px rgba(0,0,0,.8);margin:0;
+}
+.psp-estrella{display:flex;align-items:center;justify-content:center;gap:.45rem;margin:.45rem 0 .35rem;color:#d4af37;font-size:.55rem}
+.psp-estrella::before,.psp-estrella::after{content:'';height:1px;width:28px;background:linear-gradient(to right,transparent,#d4af37,transparent)}
+.psp-lema{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#e5c778;margin:0;font-weight:600}
+.psp-chip{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin-top:.55rem;width:28px;height:20px;
+ border:1.5px solid #d4af37;border-radius:3px;
+ position:relative;opacity:.85;
+}
+.psp-chip::before{content:'';position:absolute;width:10px;height:10px;border:1px solid #d4af37;border-radius:50%}
+
+/* Interior de la tapa: es la pagina izquierda cuando el libro esta abierto */
+.psp-tapa-back{
+ transform:rotateY(180deg);
+ border-radius:14px 3px 3px 14px;
+ background-color:#efe6d5;
+ background-image:radial-gradient(circle at 50% 50%,rgba(139,24,42,.04) 0%,transparent 70%);
+ border:1px solid #cbbba0;border-right:none;
+ box-shadow:0 22px 40px -14px rgba(0,0,0,.5),inset -18px 0 24px -14px rgba(45,10,16,.3);
+ display:flex;align-items:center;justify-content:center;text-align:center;padding:1.2rem;
+}
+.psp-tapa-back p{margin:0;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:#8a6f5a;line-height:1.9}
+.psp-tapa-back b{display:block;color:#691220;font-size:.7rem;letter-spacing:.2em;margin-bottom:.3rem}
+
+/* Pagina derecha (papel crema con textura de seguridad) */
+.psp-pagina{
+ grid-column:2;grid-row:1;
+ position:relative;
+ background-color:#f6efe2;
+ background-image:
+  radial-gradient(circle at 50% 50%,rgba(139,24,42,.035) 0%,transparent 70%),
+  repeating-linear-gradient(0deg,rgba(139,24,42,.025) 0px,rgba(139,24,42,.025) 1px,transparent 1px,transparent 14px),
+  repeating-linear-gradient(90deg,rgba(139,24,42,.025) 0px,rgba(139,24,42,.025) 1px,transparent 1px,transparent 14px);
+ padding:1.15rem 1.15rem 1rem 1.35rem;
+ border-radius:3px 14px 14px 3px;
+ border:1px solid #cbbba0;
+ border-left:none;
+ overflow-y:auto;
+ box-shadow:
+  0 22px 40px -14px rgba(0,0,0,.5),
+  inset 18px 0 24px -14px rgba(45,10,16,.28),
+  inset 0 0 0 6px #f6efe2,
+  inset 0 0 0 7px rgba(105,18,32,.22),
+  4px 0 0 #ebe1cf,
+  5px 0 0 #c9b89c,
+  8px 0 0 #e3d7c3,
+  9px 0 0 #bfa988;
+}
+
+.psp-head-pag{text-align:center;margin-bottom:.75rem}
+.psp-tit{
+ display:inline-block;
+ background:linear-gradient(90deg,#4b0b15,#6e1322,#4b0b15);
+ color:#f4dca0;
+ font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;
+ padding:.32rem 1.1rem;margin:0;
+ border-radius:2px;
+ box-shadow:0 2px 6px rgba(0,0,0,.18);
+ border:1px solid rgba(212,175,55,.4);
+}
+.psp-ayuda{font-size:.63rem;color:#5a4638;margin:.4rem 0 0;font-style:italic;border-bottom:1px solid rgba(105,18,32,.2);padding-bottom:.35rem}
+
+.psp-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+.psp-item{display:flex;flex-direction:column;align-items:center;gap:.28rem;font-size:.58rem;letter-spacing:.02em;text-align:center;color:#5c4a3e}
+.psp-casilla{
+ position:relative;width:100%;aspect-ratio:1.15/1;
+ border:1.5px solid rgba(90,65,50,.35);
+ background:rgba(255,253,249,.65);
+ display:grid;place-items:center;
+ font-size:1.05rem;color:rgba(90,65,50,.32);
+ border-radius:8px;
+ transition:all .3s ease;
+}
+.psp-ok{
+ position:absolute;bottom:-.3rem;right:-.3rem;
+ font-size:.48rem;background:#5e0f1c;color:#f3d88b;
+ width:16px;height:16px;border-radius:50%;
+ display:grid;place-items:center;
+ opacity:0;transform:scale(.3) rotate(-25deg);
+ transition:all .3s cubic-bezier(0.34,1.56,0.64,1);
+ border:1px solid #d4af37;
+}
+.psp-item.on .psp-casilla{
+ border-color:#691220;
+ background:radial-gradient(circle,rgba(105,18,32,.09) 0%,rgba(255,252,245,.9) 75%);
+ color:#691220;
+ box-shadow:inset 0 0 0 2px rgba(105,18,32,.15);
+ animation:estamparSello .45s cubic-bezier(0.22,1,0.36,1);
+}
+.psp-item.on .psp-casilla i:first-child{transform:rotate(-6deg) scale(1.08)}
+.psp-item.on span{color:#4b0b15;font-weight:700}
+.psp-item.on .psp-ok{opacity:1;transform:scale(1) rotate(0deg)}
+
+@keyframes estamparSello{
+ 0%{transform:scale(1.35) rotate(-10deg);opacity:.4}
+ 60%{transform:scale(.94) rotate(2deg);opacity:1}
+ 100%{transform:scale(1) rotate(0deg)}
+}
+
+.psp-pie{
+ margin-top:.85rem;padding-top:.65rem;
+ border-top:1px dashed rgba(105,18,32,.3);
+ display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+}
+.psp-frase{
+ background:#4b0b15;color:#f4dca0;
+ font-size:.54rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+ padding:.42rem .65rem;line-height:1.3;
+ border-left:3px solid #d4af37;
+ border-radius:2px;
+}
+.psp-sello{
+ border:2px double #691220;color:#691220;
+ border-radius:50%;width:58px;height:58px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;font-size:.44rem;font-weight:800;letter-spacing:.04em;line-height:1.15;
+ transform:rotate(-11deg);flex:0 0 auto;
+ background:radial-gradient(circle,rgba(105,18,32,.07),transparent 70%);
+ box-shadow:0 0 0 2px rgba(105,18,32,.15);
+ animation:estamparSello .5s ease;
+}
+.psp-sello i{font-size:.75rem;margin-bottom:2px}
+
+.psp-pagina::-webkit-scrollbar{width:5px}
+.psp-pagina::-webkit-scrollbar-thumb{background:rgba(105,18,32,.3);border-radius:4px}
+
+@media (max-width:620px){
+ .psp-pop{height:auto;max-height:78vh;width:min(380px,92vw)}
+ .psp-libro{grid-template-columns:1fr;display:block;transform:none!important}
+ .psp-tapa-wrap{display:none}
+ .psp-pagina{border-radius:12px;border-left:1px solid #cbbba0;max-height:74vh;padding:1.1rem}
+ .psp-grid{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+ .psp-pop,.psp-libro,.psp-tapa-wrap{transition:none!important}
+ .psp-item.on .psp-casilla,.psp-sello{animation:none}
+}
+
 .instalar{position:fixed;right:1.2rem;bottom:1.2rem;z-index:90;display:flex;align-items:center;gap:.5rem;padding:.7rem 1.2rem;background:var(--negro,#1a1a1a);color:#fff;border:none;font-size:.7rem;letter-spacing:.08em;font-weight:600;box-shadow:0 10px 30px -14px rgba(0,0,0,.5);cursor:pointer;border-radius:30px}
 .instalar:hover{opacity:.9}
 .instalar:disabled{opacity:.6;cursor:wait}
@@ -63,10 +283,11 @@ w.avisarAdmin=(tipo,detalle)=>{
 
 w.DATOS.catch(()=>w.toast('No se pudieron cargar los datos del sitio. Ábrelo desde un servidor, no con doble clic en el archivo.'));
 
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:+cuerpo.dataset.umbral||.1});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:num(cuerpo.dataset.umbral,.1)});
 const vigilar=()=>$$('.rv:not(.in)').forEach(el=>io.observe(el));
+w.vigilar=vigilar;
 if(cuerpo.dataset.reveal==='inmediato')vigilar();
-w.alCargar(()=>setTimeout(()=>{const l=$('#loader');if(l)l.classList.add('off');vigilar()},+cuerpo.dataset.carga||900));
+w.alCargar(()=>setTimeout(()=>{const l=$('#loader');if(l)l.classList.add('off');vigilar()},num(cuerpo.dataset.carga,900)));
 
 let previo=null;
 const modal=d.createElement('div');
@@ -74,12 +295,12 @@ modal.className='modal';modal.id='modal';modal.setAttribute('role','dialog');mod
 modal.innerHTML='<div class="mbox"><button class="mx" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button><figure class="slot" id="mImg"><i class="fa-regular fa-image"></i></figure><div class="mtxt"><h3 id="mT"></h3><div class="meta" id="mM"></div><p id="mD"></p><div class="thumbs" id="mTh"><figure class="slot"><i class="fa-regular fa-image"></i></figure><figure class="slot"><i class="fa-regular fa-image"></i></figure><figure class="slot"><i class="fa-regular fa-image"></i></figure></div></div></div>';
 d.body.appendChild(modal);
 w.modal=modal;
-w.closeM=()=>{modal.classList.remove('on');if(previo&&d.contains(previo))previo.focus()};
+w.closeM=()=>{modal.classList.remove('on');bloquear(false);if(previo&&d.contains(previo))previo.focus()};
 w.openM=o=>{
  $('#mT').textContent=o.n;$('#mM').textContent=o.r;$('#mD').textContent=o.d;$('#mImg').dataset.slot=o.k;
  $('#mTh').style.display=o.th===false?'none':'';
  if(!modal.classList.contains('on'))previo=d.activeElement;
- modal.classList.add('on');modal.querySelector('.mx').focus();
+ modal.classList.add('on');bloquear(true);modal.querySelector('.mx').focus();
 };
 modal.onclick=e=>{if(e.target===modal)w.closeM()};
 modal.querySelector('.mx').onclick=w.closeM;
@@ -96,7 +317,7 @@ addEventListener('keydown',e=>{
 function armarNav(nav,S){
  const items=esInicio?S.menuInicio:S.menu;
  const lis=items.map(m=>{
-  const act=!esInicio&&m.u.toLowerCase()===archivoActual?' class="act"':'';
+  const act=!esInicio&&sinExt(m.u.split(/[?#]/)[0])===archivoActual?' class="act"':'';
   return `<li><a href="${esc(m.u)}"${act}>${esc(m.t)}</a></li>`;
  }).join('');
  nav.innerHTML=`<a href="${esInicio?'#inicio':esc(S.inicio)}" class="logo" aria-label="CETIS 69"><span class="mark" ${esInicio?'':'role="img" '}aria-hidden="true"></span>CETIS 69</a><ul class="menu" id="menu">${lis}<li><button type="button" class="busq" id="busq" aria-label="Buscar en el sitio (tecla /)" title="Buscar (tecla /)"><i class="fa-solid fa-magnifying-glass"></i></button></li></ul><button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>`;
@@ -168,14 +389,26 @@ function armarBuscador(D){
  const items=indice(D);
  const panel=d.createElement('div');
  panel.className='bq';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Buscar en el sitio');
- panel.innerHTML='<div class="bq-box"><div class="bq-in"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="bqIn" placeholder="Buscar en todo el museo" aria-label="Buscar en todo el museo" autocomplete="off"><kbd>ESC</kbd></div><ul class="bq-list" id="bqLista" role="listbox"></ul></div>';
+ panel.innerHTML='<div class="bq-box"><div class="bq-in"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="bqIn" role="combobox" aria-controls="bqLista" aria-expanded="true" aria-autocomplete="list" placeholder="Buscar en todo el museo" aria-label="Buscar en todo el museo" autocomplete="off"><kbd>ESC</kbd></div><ul class="bq-list" id="bqLista" role="listbox"></ul></div>';
  d.body.appendChild(panel);
  const input=panel.querySelector('#bqIn'),lista=panel.querySelector('#bqLista');
  let sel=-1,retorno=null,res=[];
  const abierto=()=>panel.classList.contains('on');
+ const marcar=()=>{
+  lista.querySelectorAll('li[role=option]').forEach((li,i)=>{
+   li.setAttribute('aria-selected',String(i===sel));
+   li.firstElementChild.classList.toggle('on',i===sel);
+  });
+  if(sel>=0)input.setAttribute('aria-activedescendant','bq-o'+sel);
+  else input.removeAttribute('aria-activedescendant');
+ };
  const pintar=()=>{
-  if(!res.length){lista.innerHTML=input.value.trim()?'<li class="bq-vacio">Nada coincide con tu búsqueda.</li>':'<li class="bq-vacio">Escribe un nombre, un año o una palabra.</li>';return}
-  lista.innerHTML=res.map((r,i)=>`<li role="option"><a href="${esc(r.u)}"${i===sel?' class="on"':''}><small>${esc(r.k)}</small><b>${esc(r.t)}</b>${r.x?`<span>${esc(r.x.length>110?r.x.slice(0,107)+'…':r.x)}</span>`:''}</a></li>`).join('');
+  if(!res.length){
+   lista.innerHTML=input.value.trim()?'<li class="bq-vacio">Nada coincide con tu búsqueda.</li>':'<li class="bq-vacio">Escribe un nombre, un año o una palabra.</li>';
+   marcar();return;
+  }
+  lista.innerHTML=res.map((r,i)=>`<li role="option" id="bq-o${i}" aria-selected="false"><a href="${esc(r.u)}"><small>${esc(r.k)}</small><b>${esc(r.t)}</b>${r.x?`<span>${esc(r.x.length>110?r.x.slice(0,107)+'…':r.x)}</span>`:''}</a></li>`).join('');
+  marcar();
  };
  const buscar=()=>{
   const ts=norm(input.value).split(/\s+/).filter(Boolean);
@@ -206,7 +439,7 @@ function armarBuscador(D){
  const mover=n=>{
   if(!res.length)return;
   sel=(sel+n+res.length)%res.length;
-  lista.querySelectorAll('a').forEach((a,i)=>a.classList.toggle('on',i===sel));
+  marcar();
   const a=lista.querySelectorAll('a')[sel];
   if(a)a.scrollIntoView({block:'nearest'});
  };
@@ -228,7 +461,7 @@ function armarBuscador(D){
  if(boton)boton.addEventListener('click',abrir);
 }
 
-/* ---------- pasaporte digital ---------- */
+
 const KP='cetis69_pasaporte';
 const PARADAS=[
  {clave:'historia',etiqueta:'Historia',icono:'fa-landmark',pag:'index.html',sel:'#historia'},
@@ -243,8 +476,13 @@ const PARADAS=[
  {clave:'museo-3d',etiqueta:'Recorrido 3D',icono:'fa-cube',pag:'museo-3d.html'},
  {clave:'libro',etiqueta:'Libro de visitas',icono:'fa-feather',pag:'libro-visitas.html'}
 ];
-let sellos=[],cajaPasaporte=null;
-try{sellos=JSON.parse(localStorage.getItem(KP))||[]}catch(e){}
+const leerSellos=()=>{
+ try{
+  const s=JSON.parse(localStorage.getItem(KP));
+  return Array.isArray(s)?s.filter(k=>PARADAS.some(p=>p.clave===k)):[];
+ }catch(e){return []}
+};
+let sellos=leerSellos(),cajaPasaporte=null;
 const guardarPasaporte=()=>{try{localStorage.setItem(KP,JSON.stringify(sellos))}catch(e){}};
 
 function pintarPasaporte(){
@@ -256,7 +494,10 @@ function pintarPasaporte(){
 }
 
 function sellar(clave){
- if(sellos.includes(clave))return;
+
+ const g=leerSellos();
+ sellos=g.concat(sellos.filter(k=>!g.includes(k)));
+ if(sellos.includes(clave)){pintarPasaporte();return}
  sellos.push(clave);guardarPasaporte();
  const p=PARADAS.find(x=>x.clave===clave);
  if(p)w.toast('Sello obtenido: '+p.etiqueta);
@@ -264,20 +505,57 @@ function sellar(clave){
  if(sellos.length===PARADAS.length)setTimeout(()=>w.toast('¡Pasaporte completo! Recorriste todo el museo.'),2500);
 }
 
+addEventListener('storage',e=>{
+ if(e.key!==KP)return;
+ sellos=leerSellos();
+ pintarPasaporte();
+});
+
 function crearPasaporte(){
- if(archivoActual==='moderar.html'||$('.psp'))return null;
+ if(archivoActual==='moderar'||$('.psp'))return null;
  const box=d.createElement('div');box.className='psp';
- box.innerHTML='<button type="button" class="psp-btn" aria-expanded="false" aria-label="Pasaporte del museo"><i class="fa-solid fa-stamp" aria-hidden="true"></i><span class="psp-cont"></span></button>'+
+
+ const svgPantera=`<svg viewBox="0 0 120 120" aria-hidden="true">
+  <defs><linearGradient id="oroPsp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7e29c"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#9e7b22"/></linearGradient></defs>
+  <circle cx="60" cy="60" r="46" fill="none" stroke="url(#oroPsp)" stroke-width="7" stroke-dasharray="11 5"/>
+  <circle cx="60" cy="60" r="39" fill="#2c060c" stroke="url(#oroPsp)" stroke-width="2"/>
+  <path d="M35 44 L45 36 L58 38 L74 34 L84 44 L89 55 L82 62 L85 71 L74 75 L64 68 L52 76 L37 70 L32 56 Z" fill="#140306" stroke="url(#oroPsp)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M68 46 L76 48 L72 52 Z" fill="#f7e29c"/>
+  <path d="M76 58 L84 60 L78 65 L83 68 L74 69" fill="none" stroke="#f7e29c" stroke-width="1.8" stroke-linecap="round"/>
+ </svg>`;
+ box.innerHTML='<button type="button" class="psp-btn" aria-expanded="false" aria-label="Pasaporte del museo"><i class="fa-solid fa-passport" aria-hidden="true"></i><span class="psp-cont"></span></button>'+
   '<div class="psp-pop" role="group" aria-label="Pasaporte del museo">'+
-   '<div class="psp-tapa"><span class="mark" role="img" aria-label="CETIS 69" aria-hidden="true"></span><p class="psp-marca">MUDICET69</p><p class="psp-marca2">Museo Digital del CETIS 69</p><p class="psp-nombre">Pasaporte<br>Digital</p><p class="psp-lema">Explora · Aprende · Descubre</p></div>'+
-   '<div class="psp-pagina"><p class="psp-tit">Registro de sesiones</p><p class="psp-ayuda">Marca cada sección que visites en el museo digital.</p><ul class="psp-grid">'+
-    PARADAS.map(p=>'<li class="psp-item" data-clave="'+p.clave+'"><div class="psp-casilla"><i class="fa-solid '+p.icono+'" aria-hidden="true"></i><i class="fa-solid fa-check psp-ok" aria-hidden="true"></i></div><span>'+esc(p.etiqueta)+'</span></li>').join('')+
-    '</ul><div class="psp-pie"><span>Tu exploración también deja huella</span><div class="psp-sello" hidden>MUDICET69<br>CETIS 69</div></div></div>'+
+   '<div class="psp-libro">'+
+    '<div class="psp-tapa-wrap">'+
+     '<div class="psp-tapa">'+
+      '<div class="psp-tapa-head"><p class="psp-marca">MUDICET69</p><p class="psp-marca2">Museo Digital del CETIS 69</p></div>'+
+      '<div class="psp-emblema"><img src="icono-512.jpg" alt="Pantera CETIS 69"><div class="psp-respaldo" style="display:none;width:100%;height:100%">'+svgPantera+'</div></div>'+
+      '<div class="psp-tapa-foot"><p class="psp-nombre">Pasaporte<br>Digital</p><div class="psp-estrella"><i class="fa-solid fa-star"></i></div><p class="psp-lema">Explora · Aprende · Descubre</p><span class="psp-chip" aria-hidden="true"></span></div>'+
+     '</div>'+
+     '<div class="psp-tapa-back" aria-hidden="true"><p><b>MUDICET69</b>Este pasaporte<br>pertenece a un<br>explorador del museo</p></div>'+
+    '</div>'+
+    '<div class="psp-pagina">'+
+     '<div class="psp-head-pag"><p class="psp-tit">Registro de Sesiones</p><p class="psp-ayuda">Marca cada sección que visites en el museo digital.</p></div>'+
+     '<ul class="psp-grid">'+
+      PARADAS.map(p=>'<li class="psp-item" data-clave="'+p.clave+'"><div class="psp-casilla"><i class="fa-solid '+p.icono+'" aria-hidden="true"></i><i class="fa-solid fa-check psp-ok" aria-hidden="true"></i></div><span>'+esc(p.etiqueta)+'</span></li>').join('')+
+     '</ul>'+
+     '<div class="psp-pie"><div class="psp-frase">Tu exploración también deja huella</div><div class="psp-sello" hidden><i class="fa-solid fa-paw"></i><span>MUDICET69<br>CETIS 69</span></div></div>'+
+    '</div>'+
+   '</div>'+
   '</div>';
  d.body.appendChild(box);
+ const img=box.querySelector('.psp-emblema img');
+ img.addEventListener('error',()=>{img.style.display='none';box.querySelector('.psp-respaldo').style.display='block'});
  const btn=box.querySelector('.psp-btn');
- btn.addEventListener('click',()=>btn.setAttribute('aria-expanded',String(box.classList.toggle('open'))));
- d.addEventListener('click',e=>{if(box.classList.contains('open')&&!box.contains(e.target))box.classList.remove('open')});
+ const poner=abrir=>{
+  box.classList.toggle('open',abrir);
+  btn.setAttribute('aria-expanded',String(abrir));
+ };
+ btn.addEventListener('click',()=>poner(!box.classList.contains('open')));
+ d.addEventListener('click',e=>{if(box.classList.contains('open')&&!box.contains(e.target))poner(false)});
+ addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&box.classList.contains('open')&&!modal.classList.contains('on')){poner(false);btn.focus()}
+ });
  return box;
 }
 
@@ -285,20 +563,21 @@ function iniciarPasaporte(){
  cajaPasaporte=crearPasaporte();
  if(!cajaPasaporte)return;
  pintarPasaporte();
- const directa=PARADAS.find(p=>p.pag===archivoActual&&!p.sel);
+ const directa=PARADAS.find(p=>!p.sel&&sinExt(p.pag)===archivoActual);
  if(directa)sellar(directa.clave);
  if(esInicio)PARADAS.filter(p=>p.pag==='index.html'&&p.sel).forEach(p=>{
   const el=$(p.sel);
   if(!el)return;
-  const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sellar(p.clave);obs.disconnect()}}),{threshold:.4});
+ 
+  const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sellar(p.clave);obs.disconnect()}}),{rootMargin:'-35% 0px -35% 0px',threshold:0});
   obs.observe(el);
  });
 }
 
-/* ---------- instalar app ---------- */
+
 let promptInstalar=null,botonInstalar=null;
 function crearBotonInstalar(){
- if(botonInstalar||archivoActual==='moderar.html'||d.documentElement.classList.contains('kiosco'))return null;
+ if(botonInstalar||archivoActual==='moderar'||d.documentElement.classList.contains('kiosco'))return null;
  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)return null;
  const b=d.createElement('button');
  b.type='button';b.className='instalar';b.hidden=true;
@@ -344,7 +623,7 @@ function armarKiosco(D){
  setInterval(()=>{
   if(Date.now()-ultimo<espera)return;
   ultimo=Date.now();
-  if(modal.classList.contains('on')){modal.classList.remove('on');previo=null}
+  if(modal.classList.contains('on')){modal.classList.remove('on');bloquear(false);previo=null}
   const bq=$('.bq.on');if(bq)bq.classList.remove('on');
   if(d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(()=>{});
   if(sellos.length){sellos=[];try{localStorage.removeItem(KP)}catch(e){}pintarPasaporte()}
@@ -355,10 +634,12 @@ function armarKiosco(D){
 
 w.DATOS.then(D=>{
  const S=D.sitio,nav=$('#nav'),pie=$('footer');
- if(nav)armarNav(nav,S);
- if(pie)armarPie(pie,S);
- armarBuscador(D);
-}).catch(()=>{});
+
+ [()=>{if(nav)armarNav(nav,S)},()=>{if(pie)armarPie(pie,S)},()=>armarBuscador(D)].forEach(f=>{
+  try{f()}catch(e){console.error('[comun]',e)}
+ });
+ w.vigilar();
+}).catch(e=>console.error('[comun] datos',e));
 w.DATOS.catch(()=>({})).then(armarKiosco);
 
 w.alCargar(iniciarPasaporte);
