@@ -112,6 +112,7 @@ const CONFIG = {
 
   arboles: {
     activo: true,
+    archivo: "arbol.glb",
     archivoMovil: "arbol-ligero.glb",
     patron: /^maceta/i,
     escala: 2.4,
