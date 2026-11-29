@@ -3522,9 +3522,37 @@ const rv = {
   indice: 0,
   paso: 0,
   escuchando: false,
+  modo: "tour", // "tour": recorrido automático · "libre": movimiento con gamepad
+  botonSalirAnt: false,
   stereo: new THREE.StereoCamera()
 };
 rv.stereo.eyeSep = 0.058;
+
+function gamepadDisponibleVR() {
+  if (!navigator.getGamepads) return false;
+  const pads = navigator.getGamepads();
+  for (const p of pads) if (p && p.connected) return true;
+  return false;
+}
+
+// Mientras haya un control Bluetooth conectado, el stick izquierdo mueve
+// la cámara (reutilizando el mismo canal "joy" del joystick táctil) y el
+// botón Start/Select sirve para salir del modo VR sin tocar la pantalla.
+function actualizarGamepadVR() {
+  if (rv.modo !== "libre" || !navigator.getGamepads) return;
+  const pads = navigator.getGamepads();
+  let gp = null;
+  for (const p of pads) { if (p && p.connected) { gp = p; break; } }
+  if (!gp) { joy.x = 0; joy.y = 0; return; }
+  const zonaMuerta = 0.15;
+  const ax = gp.axes[0] || 0;
+  const ay = gp.axes[1] || 0;
+  joy.x = Math.abs(ax) > zonaMuerta ? ax : 0;
+  joy.y = Math.abs(ay) > zonaMuerta ? ay : 0;
+  const salir = !!((gp.buttons[9] && gp.buttons[9].pressed) || (gp.buttons[8] && gp.buttons[8].pressed));
+  if (salir && !rv.botonSalirAnt) salirVR();
+  rv.botonSalirAnt = salir;
+}
 
 function alOrientarVR(e) {
   if (!vrActivo || e.alpha === null || e.alpha === undefined) return;
@@ -3598,6 +3626,7 @@ function salirVR() {
   if (screen.orientation && screen.orientation.unlock) {
     try { screen.orientation.unlock(); } catch (e) { /* no soportado */ }
   }
+  rv.botonSalirAnt = false;
   if (window.toast) window.toast("Recorrido en VR terminado.");
 }
 
@@ -3628,16 +3657,22 @@ async function iniciarVR() {
     try { await screen.orientation.lock("landscape"); } catch (e) { /* el usuario gira manualmente */ }
   }
   activarEscuchaVR();
-  rv.indice = 0;
   rv.calibrado = false;
-  capaVR.textContent = "Gira tu celular en horizontal, colócalo en el visor y acomódatelo. El recorrido empieza en unos segundos…";
+  capaVR.textContent = "Gira tu celular en horizontal, colócalo en el visor y acomódatelo. Si vas a usar un control, presiona cualquier botón para activarlo. Empezamos en unos segundos…";
   capaVR.classList.add("on");
   setTimeout(() => {
     capaVR.textContent = "";
     visor.classList.add("vr");
     vrActivo = true;
     ajustarTamano();
-    pasoTourVR();
+    rv.modo = gamepadDisponibleVR() ? "libre" : "tour";
+    rv.botonSalirAnt = false;
+    if (rv.modo === "libre") {
+      if (window.toast) window.toast("Control detectado: muévete con el stick. Start o Select para salir.");
+    } else {
+      rv.indice = 0;
+      pasoTourVR();
+    }
   }, 4500);
 }
 
@@ -3661,6 +3696,7 @@ function animar(ahora) {
     return;
   }
   const segundos = ahora / 1000;
+  if (vrActivo) actualizarGamepadVR();
   if (activo && listo && !ui.modal) {
     if (vuelo.activo) actualizarVuelo(dt);
     else if (vuelo.aterrizaY !== null) actualizarAterrizaje(dt);
