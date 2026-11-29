@@ -43,7 +43,7 @@ export const PUNTOS = [
     objeto: "^mural2$",
     titulo: "Mural lateral",
     etiqueta: "Arte",
-    texto: "Este segundo mural es, igual que el anterior, una pieza ilustrativa creada para el recorrido virtual y no la fotografía de un mural existente. Puede usarse para representar otro momento de la vida escolar: una generación egresada, una especialidad en particular o un mensaje de la comunidad estudiantil. Conviene reemplazarlo con la imagen y la historia reales en cuanto el equipo las tenga.",
+    texto: "Este mural se encuentra en el CETis 69 fue echo en 2025 es un mural representativo a los alumnos del cetis",
     distancia: 70
   },
   {
@@ -187,9 +187,14 @@ export const GALERIAS = [
     separacion: 1.2,
     lado: 1,
     imagenes: [
-      { archivo: "fotos/foto1.jpg", titulo: "Foto 1", texto: "✏️ Descripción de la foto 1." },
-      { archivo: "fotos/foto2.jpg", titulo: "Foto 2", texto: "✏️ Descripción de la foto 2." },
-      { archivo: "fotos/foto3.jpg", titulo: "Foto 3", texto: "✏️ Descripción de la foto 3." }
+      { archivo: "1.jpg", titulo: "Foto 1", texto: "Foto de los alumnos de la decada de los 2020" },
+      { archivo: "2.jpg", titulo: "Foto 2", texto: "Alumnos en salon de clases" },
+      { archivo: "3.jpg", titulo: "Foto 3", texto: "Alumnos y docentes en comunidad" },
+       { archivo: "4.jpg", titulo: "Foto 4", texto: "Foto de la feria vocacional 2024" },
+      { archivo: "aniversario.jpeg", titulo: "Foto 5", texto: "Celebración de los 45 años del cetis" },
+       { archivo: "2010.jpeg", titulo: "Foto 6", texto: "Entrega de la nueva cancha civica que fue al beneficio de mas de 3000 alumnos 2017" },
+        { archivo: "1980.jpeg", titulo: "Foto 7", texto: "unas de las primeras imagenes del cetis 69 en sus inicios" },
+         { archivo: "cetis69.jpg", titulo: "Foto 8", texto: "vista de lo que es hoy el plantel cetis 69" }
     ]
   }
 ];
