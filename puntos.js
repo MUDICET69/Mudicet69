@@ -187,9 +187,17 @@ export const GALERIAS = [
     separacion: 1.2,
     lado: 1,
     imagenes: [
-      { archivo: "fotos/foto1.jpg", titulo: "Foto 1", texto: "✏️ Descripción de la foto 1." },
-      { archivo: "fotos/foto2.jpg", titulo: "Foto 2", texto: "✏️ Descripción de la foto 2." },
-      { archivo: "fotos/foto3.jpg", titulo: "Foto 3", texto: "✏️ Descripción de la foto 3." }
+      { archivo: "1980.jpeg", titulo: "Década de 1980", texto: "Fotografía del archivo histórico del CETIS 69 de la década de 1980, los primeros años del plantel." },
+      { archivo: "1990.jpeg", titulo: "Década de 1990", texto: "Fotografía del archivo histórico del CETIS 69 de la década de 1990." },
+      { archivo: "1992.jpeg", titulo: "1992", texto: "Imagen de archivo del CETIS 69 tomada en 1992." },
+      { archivo: "2000.jpeg", titulo: "Década de 2000", texto: "Fotografía del plantel del CETIS 69 en la década de 2000." },
+      { archivo: "2010.jpg", titulo: "Década de 2010", texto: "Fotografía de la comunidad del CETIS 69 en la década de 2010." },
+      { archivo: "aniversario.jpeg", titulo: "Aniversario", texto: "Celebración de un aniversario del CETIS 69." },
+      { archivo: "alumnos.jpg", titulo: "Alumnos", texto: "Estudiantes del CETIS 69 reunidos al aire libre." },
+      { archivo: "baile.jpg", titulo: "Evento cultural", texto: "Evento de la comunidad del CETIS 69 en el área techada." },
+      { archivo: "comunidad.jpg", titulo: "Desfile", texto: "Contingente de la comunidad del CETIS 69 durante un desfile." },
+      { archivo: "panteras.jpg", titulo: "Orgullo Pantera", texto: "Estudiantes animando con pancartas del CETIS 69." },
+      { archivo: "cetis69.jpg", titulo: "El plantel", texto: "Entrada del plantel del CETIS 69." }
     ]
   }
 ];
