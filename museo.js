@@ -113,6 +113,7 @@ const CONFIG = {
 
   arboles: {
     activo: true,
+    archivo: "arbol.glb",
     archivoMovil: "arbol-ligero.glb",
     patron: /^maceta/i,
     escala: 2.4,
@@ -553,7 +554,6 @@ function aplicarAmbiente(clave) {
     luz.intensity = CONFIG.intensidadPostes * a.lamparas;
     bulbo.visible = a.lamparas > 0;
   });
-  // Una luz con intensidad 0 igual se calcula en cada píxel: la apagamos del todo.
   [...lamparas, ...lucesAuditorio, ...lucesExtra.reales, ...reflectoresLuz.map((r) => r.luz), ...postesLuz.map((p) => p.luz)]
     .forEach((luz) => { luz.visible = luz.intensity > 0; });
   aplicarCielo(a);
@@ -685,7 +685,6 @@ function prepararModelo(raiz) {
     obj.receiveShadow = true;
     const caja = new THREE.Box3().setFromObject(obj);
     const tam = caja.getSize(new THREE.Vector3());
-    // Solo lo grande proyecta sombra; lo chico no se nota y cuesta un dibujado extra en cada cuadro.
     obj.castShadow = !obj.material.transparent && Math.max(tam.x, tam.y, tam.z) > 1.5;
     piezas.push({ obj, caja, centro: caja.getCenter(new THREE.Vector3()) });
   });
@@ -1706,7 +1705,7 @@ const joy = { x: 0, y: 0 };
 let activo = false;
 let listo = false;
 let paradas = [];
-let vrActivo = false; // modo VR (Cardboard): true mientras se renderiza en estéreo
+let vrActivo = false;
 
 function ajustarTamano() {
   const ancho = visor.clientWidth;
@@ -2244,7 +2243,7 @@ function adaptarResolucion(ms) {
 function ajustarResolucion() {
   if (resAuto.bloqueada) return;
   const normal = Math.min(window.devicePixelRatio, DENSIDAD_MAX);
-  // Nunca bajar de ~1.25 píxeles por punto: por debajo de eso la imagen se ve pixelada.
+
   const objetivo = Math.max(Math.min(normal, 1.25), normal * resAuto.niveles[resAuto.i]);
   if (renderer.getPixelRatio() === objetivo) return;
   renderer.setPixelRatio(objetivo);
@@ -2370,9 +2369,7 @@ function finalizarCarga() {
   }, 450);
 }
 
-// El BVH solo funciona bien con posiciones float32. Si el modelo vino cuantizado
-// (enteros de 16 bits), las convertimos una vez. Si no, esas mallas hacían
-// raycasts por fuerza bruta en cada cuadro.
+
 function aFloat32(geometria) {
   const pos = geometria.attributes.position;
   if (pos.array instanceof Float32Array && !pos.normalized && !pos.isInterleavedBufferAttribute) return;
@@ -3489,7 +3486,7 @@ botonVuelo.addEventListener("click", alternarVuelo);
   ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => b.addEventListener(ev, soltar));
 });
 
-/* ---------- Modo VR (Cardboard, solo celular) ---------- */
+
 const vrSoportado = esTactil && typeof window.DeviceOrientationEvent !== "undefined";
 
 const estiloVR = document.createElement("style");
@@ -3527,9 +3524,6 @@ function anguloPantallaVR() {
   return 0;
 }
 
-// Convierte alpha/beta/gamma del sensor del teléfono en el cuaternión de la
-// cámara, igual que el DeviceOrientationControls clásico de three.js: pensado
-// para un celular sostenido en el visor, con la pantalla viendo al usuario.
 function quatDesdeOrientacionVR(alpha, beta, gamma) {
   vrEulerDisp.set(beta * DEG_VR, alpha * DEG_VR, -gamma * DEG_VR, "YXZ");
   vrQuat.setFromEuler(vrEulerDisp);
@@ -3542,10 +3536,7 @@ const rv = {
   calibrado: false,
   offsetYaw: 0,
   offsetPitch: 0,
-  indice: 0,
-  paso: 0,
   escuchando: false,
-  modo: "tour", // "tour": recorrido automático · "libre": movimiento con gamepad
   botonSalirAnt: false,
   stereo: new THREE.StereoCamera()
 };
@@ -3558,11 +3549,9 @@ function gamepadDisponibleVR() {
   return false;
 }
 
-// Mientras haya un control Bluetooth conectado, el stick izquierdo mueve
-// la cámara (reutilizando el mismo canal "joy" del joystick táctil) y el
-// botón Start/Select sirve para salir del modo VR sin tocar la pantalla.
+
 function actualizarGamepadVR() {
-  if (rv.modo !== "libre" || !navigator.getGamepads) return;
+  if (!navigator.getGamepads) return;
   const pads = navigator.getGamepads();
   let gp = null;
   for (const p of pads) { if (p && p.connected) { gp = p; break; } }
@@ -3582,8 +3571,7 @@ function alOrientarVR(e) {
   const q = quatDesdeOrientacionVR(e.alpha, e.beta || 0, e.gamma || 0);
   vrEulerCam.setFromQuaternion(q, "YXZ");
   if (!rv.calibrado) {
-    // Primera lectura tras entrar o teletransportarse: lo que el celular ve
-    // ahora se vuelve "al frente", sin importar hacia dónde apunte el sensor.
+ 
     rv.calibrado = true;
     rv.offsetYaw = yaw - vrEulerCam.y;
     rv.offsetPitch = pitch - vrEulerCam.x;
@@ -3597,25 +3585,6 @@ function activarEscuchaVR() {
   if (rv.escuchando) return;
   rv.escuchando = true;
   window.addEventListener("deviceorientation", alOrientarVR);
-}
-
-function destelloVR(cb) {
-  capaVR.classList.add("on");
-  setTimeout(() => {
-    if (cb) cb();
-    setTimeout(() => capaVR.classList.remove("on"), 60);
-  }, 420);
-}
-
-function pasoTourVR() {
-  if (!vrActivo) return;
-  if (rv.indice >= paradas.length) { salirVR(); return; }
-  destelloVR(() => {
-    irA(paradas[rv.indice]);
-    rv.calibrado = false;
-  });
-  rv.indice++;
-  rv.paso = setTimeout(pasoTourVR, 7000);
 }
 
 function renderizarVR() {
@@ -3637,7 +3606,6 @@ function renderizarVR() {
 function salirVR() {
   if (!vrActivo) return;
   vrActivo = false;
-  clearTimeout(rv.paso);
   capaVR.classList.remove("on");
   capaVR.textContent = "";
   visor.classList.remove("vr");
@@ -3650,13 +3618,12 @@ function salirVR() {
     try { screen.orientation.unlock(); } catch (e) { /* no soportado */ }
   }
   rv.botonSalirAnt = false;
-  if (window.toast) window.toast("Recorrido en VR terminado.");
+  if (window.toast) window.toast("Saliste del modo VR.");
 }
 
 async function iniciarVR() {
   if (!vrSoportado) { if (window.toast) window.toast("Tu celular no permite el modo VR."); return; }
   if (!listo) { if (window.toast) window.toast("Espera a que el museo termine de cargar."); return; }
-  if (!paradas.length) { if (window.toast) window.toast("Todavía no hay paradas para el recorrido VR."); return; }
   if (!activo) entrar();
   if (ui.modal) { if (window.toast) window.toast("Cierra primero la guía rápida y vuelve a tocar VR."); return; }
   if (typeof DeviceOrientationEvent.requestPermission === "function") {
@@ -3684,22 +3651,24 @@ async function iniciarVR() {
   capaVR.textContent = "Gira tu celular en horizontal, colócalo en el visor y acomódatelo. Si vas a usar un control, presiona cualquier botón para activarlo. Empezamos en unos segundos…";
   capaVR.classList.add("on");
   setTimeout(() => {
-    capaVR.textContent = "";
+    capaVR.classList.remove("on"); 
+    setTimeout(() => { capaVR.textContent = ""; }, 500);
     visor.classList.add("vr");
     vrActivo = true;
     ajustarTamano();
-    rv.modo = gamepadDisponibleVR() ? "libre" : "tour";
     rv.botonSalirAnt = false;
-    if (rv.modo === "libre") {
+    if (gamepadDisponibleVR()) {
       if (window.toast) window.toast("Control detectado: muévete con el stick. Start o Select para salir.");
-    } else {
-      rv.indice = 0;
-      pasoTourVR();
+    } else if (window.toast) {
+      window.toast("Mira alrededor girando el celular. Para moverte, conecta un control.");
     }
   }, 4500);
 }
 
 botonVR.addEventListener("click", iniciarVR);
+visor.addEventListener("touchend", () => {
+  if (vrActivo && !gamepadDisponibleVR()) salirVR();
+});
 document.addEventListener("fullscreenchange", () => {
   if (vrActivo && !document.fullscreenElement) salirVR();
 });
@@ -3710,7 +3679,7 @@ const tamanoBuffer = new THREE.Vector2();
 let ultimoCuadro = -Infinity;
 
 function animar(ahora) {
-  // Límite de cuadros: 30 en celulares (se siente bien y no calienta), 60 en computadoras.
+ 
   if (ahora - ultimoCuadro < intervaloCuadro - 4) {
     requestAnimationFrame(animar);
     return;
