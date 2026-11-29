@@ -112,7 +112,6 @@ const CONFIG = {
 
   arboles: {
     activo: true,
-    archivo: "",
     archivoMovil: "arbol-ligero.glb",
     patron: /^maceta/i,
     escala: 2.4,
@@ -1700,13 +1699,14 @@ const joy = { x: 0, y: 0 };
 let activo = false;
 let listo = false;
 let paradas = [];
+let vrActivo = false; // modo VR (Cardboard): true mientras se renderiza en estéreo
 
 function ajustarTamano() {
   const ancho = visor.clientWidth;
   const alto = visor.clientHeight;
   if (!ancho || !alto) return;
   renderer.setSize(ancho, alto, false);
-  camara.aspect = ancho / alto;
+  camara.aspect = vrActivo ? (ancho / 2) / alto : ancho / alto;
   camara.updateProjectionMatrix();
 }
 new ResizeObserver(ajustarTamano).observe(visor);
@@ -3465,6 +3465,186 @@ botonVuelo.addEventListener("click", alternarVuelo);
   ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => b.addEventListener(ev, soltar));
 });
 
+/* ---------- Modo VR (Cardboard, solo celular) ---------- */
+const vrSoportado = esTactil && typeof window.DeviceOrientationEvent !== "undefined";
+
+const estiloVR = document.createElement("style");
+estiloVR.textContent =
+  ".visor.vr .hud,.visor.vr .mapa,.visor.vr .joystick,.visor.vr #sugerencia,.visor.vr #botonSentar,.visor.vr #extras,.visor.vr #badgeVuelo,.visor.vr #controlesVuelo{display:none!important}" +
+  ".vr-capa{position:absolute;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;text-align:center;padding:2.2rem;color:#fff;font-family:inherit;font-size:1.15rem;font-weight:600;line-height:1.55;opacity:0;pointer-events:none;transition:opacity .5s ease}" +
+  ".vr-capa.on{opacity:1;pointer-events:auto}" +
+  "#botonVR[hidden]{display:none!important}";
+document.head.appendChild(estiloVR);
+
+const capaVR = document.createElement("div");
+capaVR.className = "vr-capa";
+visor.appendChild(capaVR);
+
+const botonVR = document.createElement("button");
+botonVR.type = "button";
+botonVR.id = "botonVR";
+botonVR.hidden = !vrSoportado;
+botonVR.innerHTML = '<i class="fa-solid fa-vr-cardboard"></i> VR';
+const derechaHud = document.querySelector(".hud .derecha");
+const refAmbientesVR = document.getElementById("ambientes");
+if (derechaHud) derechaHud.insertBefore(botonVR, refAmbientesVR);
+
+const DEG_VR = Math.PI / 180;
+const vrZee = new THREE.Vector3(0, 0, 1);
+const vrEulerDisp = new THREE.Euler();
+const vrQ0 = new THREE.Quaternion();
+const vrQ1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
+const vrQuat = new THREE.Quaternion();
+const vrEulerCam = new THREE.Euler();
+
+function anguloPantallaVR() {
+  if (screen.orientation && typeof screen.orientation.angle === "number") return screen.orientation.angle * DEG_VR;
+  if (typeof window.orientation === "number") return window.orientation * DEG_VR;
+  return 0;
+}
+
+// Convierte alpha/beta/gamma del sensor del teléfono en el cuaternión de la
+// cámara, igual que el DeviceOrientationControls clásico de three.js: pensado
+// para un celular sostenido en el visor, con la pantalla viendo al usuario.
+function quatDesdeOrientacionVR(alpha, beta, gamma) {
+  vrEulerDisp.set(beta * DEG_VR, alpha * DEG_VR, -gamma * DEG_VR, "YXZ");
+  vrQuat.setFromEuler(vrEulerDisp);
+  vrQuat.multiply(vrQ1);
+  vrQuat.multiply(vrQ0.setFromAxisAngle(vrZee, -anguloPantallaVR()));
+  return vrQuat;
+}
+
+const rv = {
+  calibrado: false,
+  offsetYaw: 0,
+  offsetPitch: 0,
+  indice: 0,
+  paso: 0,
+  escuchando: false,
+  stereo: new THREE.StereoCamera()
+};
+rv.stereo.eyeSep = 0.058;
+
+function alOrientarVR(e) {
+  if (!vrActivo || e.alpha === null || e.alpha === undefined) return;
+  const q = quatDesdeOrientacionVR(e.alpha, e.beta || 0, e.gamma || 0);
+  vrEulerCam.setFromQuaternion(q, "YXZ");
+  if (!rv.calibrado) {
+    // Primera lectura tras entrar o teletransportarse: lo que el celular ve
+    // ahora se vuelve "al frente", sin importar hacia dónde apunte el sensor.
+    rv.calibrado = true;
+    rv.offsetYaw = yaw - vrEulerCam.y;
+    rv.offsetPitch = pitch - vrEulerCam.x;
+    return;
+  }
+  yaw = vrEulerCam.y + rv.offsetYaw;
+  pitch = Math.max(-1.45, Math.min(1.45, vrEulerCam.x + rv.offsetPitch));
+}
+
+function activarEscuchaVR() {
+  if (rv.escuchando) return;
+  rv.escuchando = true;
+  window.addEventListener("deviceorientation", alOrientarVR);
+}
+
+function destelloVR(cb) {
+  capaVR.classList.add("on");
+  setTimeout(() => {
+    if (cb) cb();
+    setTimeout(() => capaVR.classList.remove("on"), 60);
+  }, 420);
+}
+
+function pasoTourVR() {
+  if (!vrActivo) return;
+  if (rv.indice >= paradas.length) { salirVR(); return; }
+  destelloVR(() => {
+    irA(paradas[rv.indice]);
+    rv.calibrado = false;
+  });
+  rv.indice++;
+  rv.paso = setTimeout(pasoTourVR, 7000);
+}
+
+function renderizarVR() {
+  camara.updateMatrixWorld();
+  rv.stereo.update(camara);
+  const ancho = visor.clientWidth;
+  const alto = visor.clientHeight;
+  const mitad = ancho / 2;
+  renderer.setScissorTest(true);
+  renderer.setScissor(0, 0, mitad, alto);
+  renderer.setViewport(0, 0, mitad, alto);
+  renderer.render(escena, rv.stereo.cameraL);
+  renderer.setScissor(mitad, 0, ancho - mitad, alto);
+  renderer.setViewport(mitad, 0, ancho - mitad, alto);
+  renderer.render(escena, rv.stereo.cameraR);
+  renderer.setScissorTest(false);
+}
+
+function salirVR() {
+  if (!vrActivo) return;
+  vrActivo = false;
+  clearTimeout(rv.paso);
+  capaVR.classList.remove("on");
+  capaVR.textContent = "";
+  visor.classList.remove("vr");
+  ajustarTamano();
+  if (document.fullscreenElement) {
+    const salirFs = document.exitFullscreen || document.webkitExitFullscreen;
+    if (salirFs) salirFs.call(document).catch(() => {});
+  }
+  if (screen.orientation && screen.orientation.unlock) {
+    try { screen.orientation.unlock(); } catch (e) { /* no soportado */ }
+  }
+  if (window.toast) window.toast("Recorrido en VR terminado.");
+}
+
+async function iniciarVR() {
+  if (!vrSoportado) { if (window.toast) window.toast("Tu celular no permite el modo VR."); return; }
+  if (!listo) { if (window.toast) window.toast("Espera a que el museo termine de cargar."); return; }
+  if (!paradas.length) { if (window.toast) window.toast("Todavía no hay paradas para el recorrido VR."); return; }
+  if (!activo) entrar();
+  if (ui.modal) { if (window.toast) window.toast("Cierra primero la guía rápida y vuelve a tocar VR."); return; }
+  if (typeof DeviceOrientationEvent.requestPermission === "function") {
+    try {
+      const permiso = await DeviceOrientationEvent.requestPermission();
+      if (permiso !== "granted") {
+        if (window.toast) window.toast("Sin permiso de orientación, no se puede activar el modo VR.");
+        return;
+      }
+    } catch (e) {
+      if (window.toast) window.toast("No se pudo activar el sensor de orientación.");
+      return;
+    }
+  }
+  try {
+    const solicitar = visor.requestFullscreen || visor.webkitRequestFullscreen;
+    const p = solicitar && solicitar.call(visor);
+    if (p && p.then) await p.catch(() => {});
+  } catch (e) { /* se queda sin pantalla completa */ }
+  if (screen.orientation && screen.orientation.lock) {
+    try { await screen.orientation.lock("landscape"); } catch (e) { /* el usuario gira manualmente */ }
+  }
+  activarEscuchaVR();
+  rv.indice = 0;
+  rv.calibrado = false;
+  capaVR.textContent = "Gira tu celular en horizontal, colócalo en el visor y acomódatelo. El recorrido empieza en unos segundos…";
+  capaVR.classList.add("on");
+  setTimeout(() => {
+    capaVR.textContent = "";
+    visor.classList.add("vr");
+    vrActivo = true;
+    ajustarTamano();
+    pasoTourVR();
+  }, 4500);
+}
+
+botonVR.addEventListener("click", iniciarVR);
+document.addEventListener("fullscreenchange", () => {
+  if (vrActivo && !document.fullscreenElement) salirVR();
+});
+
 let anterior = performance.now();
 const tamanoBuffer = new THREE.Vector2();
 
@@ -3500,8 +3680,8 @@ function animar(ahora) {
   });
 
   camara.rotation.set(pitch, yaw, 0);
-  renderer.render(escena, camara);
-  if (visor.classList.contains("inmersivo")) dibujarMapa();
+  if (vrActivo) renderizarVR(); else renderer.render(escena, camara);
+  if (visor.classList.contains("inmersivo") && !vrActivo) dibujarMapa();
   actualizarAudio();
   actualizarPantallaVideo();
   actualizarExterior();
@@ -4009,7 +4189,7 @@ joystick.addEventListener("touchstart", (e) => {
 }, { passive: false });
 
 visor.addEventListener("touchstart", (e) => {
-  if (!activo || ui.modal) return;
+  if (!activo || ui.modal || vrActivo) return;
   for (const toque of e.changedTouches) {
     if (toque.target.closest(".joystick, .hud, .cubierta, .mv-modal, #botonSentar, #controlesVuelo, #panelPro, #panelAdmin")) continue;
     if (idMirada === null) {
@@ -4020,7 +4200,7 @@ visor.addEventListener("touchstart", (e) => {
 }, { passive: false });
 
 visor.addEventListener("touchmove", (e) => {
-  if (!activo || ui.modal) return;
+  if (!activo || ui.modal || vrActivo) return;
   e.preventDefault();
   for (const toque of e.changedTouches) {
     if (toque.identifier === idJoystick) {
