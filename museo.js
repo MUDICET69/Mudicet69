@@ -1,3 +1,4 @@
+
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -112,7 +113,6 @@ const CONFIG = {
 
   arboles: {
     activo: true,
-    archivo: "arbol.glb",
     archivoMovil: "arbol-ligero.glb",
     patron: /^maceta/i,
     escala: 2.4,
@@ -293,8 +293,9 @@ setTimeout(() => {
 
 if (esTactil) visor.classList.add("tactil");
 
-const renderer = new THREE.WebGLRenderer({ antialias: !esTactil, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, esTactil ? 1.5 : 2));
+const DENSIDAD_MAX = 2;
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, DENSIDAD_MAX));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
@@ -552,6 +553,9 @@ function aplicarAmbiente(clave) {
     luz.intensity = CONFIG.intensidadPostes * a.lamparas;
     bulbo.visible = a.lamparas > 0;
   });
+  // Una luz con intensidad 0 igual se calcula en cada píxel: la apagamos del todo.
+  [...lamparas, ...lucesAuditorio, ...lucesExtra.reales, ...reflectoresLuz.map((r) => r.luz), ...postesLuz.map((p) => p.luz)]
+    .forEach((luz) => { luz.visible = luz.intensity > 0; });
   aplicarCielo(a);
   materialesFuente.forEach(sincronizarFuente);
   escena.fog = new THREE.Fog(a.niebla, 200, 900);
@@ -678,9 +682,11 @@ function prepararModelo(raiz) {
   raiz.traverse((obj) => {
     if (!obj.isMesh || !obj.visible) return;
     pintar(obj);
-    obj.castShadow = !obj.material.transparent;
     obj.receiveShadow = true;
     const caja = new THREE.Box3().setFromObject(obj);
+    const tam = caja.getSize(new THREE.Vector3());
+    // Solo lo grande proyecta sombra; lo chico no se nota y cuesta un dibujado extra en cada cuadro.
+    obj.castShadow = !obj.material.transparent && Math.max(tam.x, tam.y, tam.z) > 1.5;
     piezas.push({ obj, caja, centro: caja.getCenter(new THREE.Vector3()) });
   });
   piezasModelo = piezas;
@@ -2175,7 +2181,7 @@ function actualizarPantallaVideo() {
   if (!cerca) {
     if (!v.paused) v.pause();
     renderer.shadowMap.autoUpdate = true;
-    ajustarResolucion(false);
+    ajustarResolucion();
     return;
   }
   if (!v.getAttribute("src")) {
@@ -2210,11 +2216,12 @@ function actualizarPantallaVideo() {
   }
   if (CONFIG.pantallaVideo.ahorro) {
     renderer.shadowMap.autoUpdate = !dentro;
-    ajustarResolucion(dentro);
+    ajustarResolucion();
   }
 }
 
-const resAuto = { niveles: [1, 0.85, 0.7, 0.55], i: 0, acum: 0, n: 0, espera: 0, sinSubir: 0, bloqueada: false };
+const resAuto = { niveles: [1, 0.85, 0.7], i: 0, acum: 0, n: 0, espera: 0, sinSubir: 0, bloqueada: false };
+const intervaloCuadro = 1000 / (esTactil ? 30 : 60);
 
 function adaptarResolucion(ms) {
   if (resAuto.bloqueada || !listo || !activo) return;
@@ -2225,19 +2232,20 @@ function adaptarResolucion(ms) {
   resAuto.n = 0;
   const t = performance.now();
   if (t < resAuto.espera) return;
-  if (prom > 26 && resAuto.i < resAuto.niveles.length - 1) {
+  if (prom > intervaloCuadro * 1.4 && resAuto.i < resAuto.niveles.length - 1) {
     resAuto.i++;
     resAuto.sinSubir = t + 15000;
-  } else if (prom < 19 && resAuto.i > 0 && t > resAuto.sinSubir) resAuto.i--;
+  } else if (prom < intervaloCuadro * 1.1 && resAuto.i > 0 && t > resAuto.sinSubir) resAuto.i--;
   else return;
   resAuto.espera = t + 2500;
-  ajustarResolucion(false);
+  ajustarResolucion();
 }
 
-function ajustarResolucion(ligera) {
+function ajustarResolucion() {
   if (resAuto.bloqueada) return;
-  const normal = Math.min(window.devicePixelRatio, esTactil ? 1.5 : 2);
-  const objetivo = Math.max(0.5, (ligera ? 1 : normal) * resAuto.niveles[resAuto.i]);
+  const normal = Math.min(window.devicePixelRatio, DENSIDAD_MAX);
+  // Nunca bajar de ~1.25 píxeles por punto: por debajo de eso la imagen se ve pixelada.
+  const objetivo = Math.max(Math.min(normal, 1.25), normal * resAuto.niveles[resAuto.i]);
   if (renderer.getPixelRatio() === objetivo) return;
   renderer.setPixelRatio(objetivo);
   ajustarTamano();
@@ -2362,6 +2370,21 @@ function finalizarCarga() {
   }, 450);
 }
 
+// El BVH solo funciona bien con posiciones float32. Si el modelo vino cuantizado
+// (enteros de 16 bits), las convertimos una vez. Si no, esas mallas hacían
+// raycasts por fuerza bruta en cada cuadro.
+function aFloat32(geometria) {
+  const pos = geometria.attributes.position;
+  if (pos.array instanceof Float32Array && !pos.normalized && !pos.isInterleavedBufferAttribute) return;
+  const f = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    f[i * 3] = pos.getX(i);
+    f[i * 3 + 1] = pos.getY(i);
+    f[i * 3 + 2] = pos.getZ(i);
+  }
+  geometria.setAttribute("position", new THREE.BufferAttribute(f, 3));
+}
+
 function construirColisiones() {
   if (!bvhActivo) return;
   const hechas = new Set();
@@ -2369,8 +2392,8 @@ function construirColisiones() {
     const geometria = malla.geometry;
     if (!geometria || hechas.has(geometria) || geometria.boundsTree) return;
     hechas.add(geometria);
-    const posicion = geometria.attributes.position;
-    if (!posicion || posicion.isInterleavedBufferAttribute || posicion.normalized || !(posicion.array instanceof Float32Array)) return;
+    if (!geometria.attributes.position) return;
+    aFloat32(geometria);
     try {
       geometria.computeBoundsTree();
     } catch (error) {
@@ -3522,9 +3545,37 @@ const rv = {
   indice: 0,
   paso: 0,
   escuchando: false,
+  modo: "tour", // "tour": recorrido automático · "libre": movimiento con gamepad
+  botonSalirAnt: false,
   stereo: new THREE.StereoCamera()
 };
 rv.stereo.eyeSep = 0.058;
+
+function gamepadDisponibleVR() {
+  if (!navigator.getGamepads) return false;
+  const pads = navigator.getGamepads();
+  for (const p of pads) if (p && p.connected) return true;
+  return false;
+}
+
+// Mientras haya un control Bluetooth conectado, el stick izquierdo mueve
+// la cámara (reutilizando el mismo canal "joy" del joystick táctil) y el
+// botón Start/Select sirve para salir del modo VR sin tocar la pantalla.
+function actualizarGamepadVR() {
+  if (rv.modo !== "libre" || !navigator.getGamepads) return;
+  const pads = navigator.getGamepads();
+  let gp = null;
+  for (const p of pads) { if (p && p.connected) { gp = p; break; } }
+  if (!gp) { joy.x = 0; joy.y = 0; return; }
+  const zonaMuerta = 0.15;
+  const ax = gp.axes[0] || 0;
+  const ay = gp.axes[1] || 0;
+  joy.x = Math.abs(ax) > zonaMuerta ? ax : 0;
+  joy.y = Math.abs(ay) > zonaMuerta ? ay : 0;
+  const salir = !!((gp.buttons[9] && gp.buttons[9].pressed) || (gp.buttons[8] && gp.buttons[8].pressed));
+  if (salir && !rv.botonSalirAnt) salirVR();
+  rv.botonSalirAnt = salir;
+}
 
 function alOrientarVR(e) {
   if (!vrActivo || e.alpha === null || e.alpha === undefined) return;
@@ -3598,6 +3649,7 @@ function salirVR() {
   if (screen.orientation && screen.orientation.unlock) {
     try { screen.orientation.unlock(); } catch (e) { /* no soportado */ }
   }
+  rv.botonSalirAnt = false;
   if (window.toast) window.toast("Recorrido en VR terminado.");
 }
 
@@ -3628,16 +3680,22 @@ async function iniciarVR() {
     try { await screen.orientation.lock("landscape"); } catch (e) { /* el usuario gira manualmente */ }
   }
   activarEscuchaVR();
-  rv.indice = 0;
   rv.calibrado = false;
-  capaVR.textContent = "Gira tu celular en horizontal, colócalo en el visor y acomódatelo. El recorrido empieza en unos segundos…";
+  capaVR.textContent = "Gira tu celular en horizontal, colócalo en el visor y acomódatelo. Si vas a usar un control, presiona cualquier botón para activarlo. Empezamos en unos segundos…";
   capaVR.classList.add("on");
   setTimeout(() => {
     capaVR.textContent = "";
     visor.classList.add("vr");
     vrActivo = true;
     ajustarTamano();
-    pasoTourVR();
+    rv.modo = gamepadDisponibleVR() ? "libre" : "tour";
+    rv.botonSalirAnt = false;
+    if (rv.modo === "libre") {
+      if (window.toast) window.toast("Control detectado: muévete con el stick. Start o Select para salir.");
+    } else {
+      rv.indice = 0;
+      pasoTourVR();
+    }
   }, 4500);
 }
 
@@ -3649,7 +3707,15 @@ document.addEventListener("fullscreenchange", () => {
 let anterior = performance.now();
 const tamanoBuffer = new THREE.Vector2();
 
+let ultimoCuadro = -Infinity;
+
 function animar(ahora) {
+  // Límite de cuadros: 30 en celulares (se siente bien y no calienta), 60 en computadoras.
+  if (ahora - ultimoCuadro < intervaloCuadro - 4) {
+    requestAnimationFrame(animar);
+    return;
+  }
+  ultimoCuadro = ahora;
   const crudo = ahora - anterior;
   const dt = Math.min(crudo / 1000, 0.1);
   anterior = ahora;
@@ -3661,6 +3727,7 @@ function animar(ahora) {
     return;
   }
   const segundos = ahora / 1000;
+  if (vrActivo) actualizarGamepadVR();
   if (activo && listo && !ui.modal) {
     if (vuelo.activo) actualizarVuelo(dt);
     else if (vuelo.aterrizaY !== null) actualizarAterrizaje(dt);
@@ -4580,7 +4647,7 @@ function vincularPanel() {
   $("ppRes").addEventListener("change", (e) => {
     resolucionForzada = e.target.value === "auto" ? null : parseFloat(e.target.value);
     resAuto.bloqueada = resolucionForzada !== null;
-    renderer.setPixelRatio(resolucionForzada ?? Math.min(window.devicePixelRatio, esTactil ? 1.5 : 2));
+    renderer.setPixelRatio(resolucionForzada ?? Math.min(window.devicePixelRatio, DENSIDAD_MAX));
     ajustarTamano();
   });
   $("ppHora").addEventListener("input", (e) => {
