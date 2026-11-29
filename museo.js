@@ -112,7 +112,7 @@ const CONFIG = {
 
   arboles: {
     activo: true,
-    archivo: "arbol.glb",
+    archivo: "",
     archivoMovil: "arbol-ligero.glb",
     patron: /^maceta/i,
     escala: 2.4,
@@ -1732,7 +1732,6 @@ cargador.load(
   CONFIG.modelo,
   (gltf) => {
     escena.add(gltf.scene);
-    try { window.dispatchEvent(new CustomEvent("museo:modelo", { detail: gltf.scene })); } catch (error) { /* mejoras opcionales */ }
     gltf.scene.traverse((obj) => {
       if (!obj.isMesh) return;
       if (nombreCoincide(obj, /^sky/i)) {
@@ -3318,10 +3317,7 @@ function crearGaleria(cfg) {
   if (!cfg.activo || !(cfg.imagenes || []).length) return;
   const lector = new THREE.TextureLoader();
   Promise.all(cfg.imagenes.map((img, i) => new Promise((resolver) => {
-    lector.load(img.archivo, (textura) => {
-      try { window.dispatchEvent(new CustomEvent("museo:textura", { detail: textura })); } catch (error) { /* mejoras opcionales */ }
-      resolver({ img, i, textura });
-    }, undefined, () => {
+    lector.load(img.archivo, (textura) => resolver({ img, i, textura }), undefined, () => {
       console.warn("No se encontró " + img.archivo);
       resolver(null);
     });
@@ -4463,19 +4459,3 @@ function prepararAcceso() {
   document.getElementById("loginClave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrarAdmin(); });
 }
 prepararAcceso();
-
-
-
-try {
-  window.__museo = {
-    THREE, renderer, escena, camara, CONFIG, esTactil, visor, resAuto, centroPantalla,
-    irA, apuntar, abrirInfo, entrar, ajustarResolucion, ajustarTamano,
-    get paradas() { return paradas; },
-    get listo() { return listo; },
-    get activo() { return activo; },
-    get modal() { return ui.modal; }
-  };
-  window.dispatchEvent(new Event("museo:api"));
-} catch (error) {
-  console.warn("[mejoras] no se pudo exponer la API", error);
-}
