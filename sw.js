@@ -1,4 +1,4 @@
-const VERSION='museo-cetis69-v14';
+const VERSION='museo-cetis69-v15';
 const PESADOS='museo-cetis69-pesados-v1';   
 const EXTRA='museo-cetis69-extra-v1';       
 const MAX_EXTRA=60;
@@ -8,7 +8,7 @@ const NUCLEO=[
  'estilos.css','museo.css','paginas.css','nix.css',
  'comun.js','museo.js','puntos.js','nix.js','nix-cerebro.js','nix-ai.js','firebase-museo.js',
  'datos.json','manifest.webmanifest',
- 'icono-192.png','icono-512.png','icono-512.jpg','nix-avatar-sm.png','hero-fachada.jpg','fondo-nav.jpg',
+ 'icono-180.png','icono-192.png','icono-512.png','icono-512.jpg','nix-avatar-sm.png','hero-fachada.jpg','fondo-nav.jpg',
  '1980.jpeg','1990.jpeg','1992.jpeg','2000.jpeg','2010.jpg','alumnos.jpg','aniversario.jpeg','baile.jpg','cetis69.jpg','comunidad.jpg','panteras.jpg'
 ];
 const LISTA_PESADOS=['arbol.glb','cetis69.glb','fuente.glb','museo3.1.glb','pantera.glb','pasto.glb','mapa-museo3D.png'];
