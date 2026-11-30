@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Preguntas de NIX · Moderación</title>
+<style>
+:root{--guinda:#7a122e;--linea:#e2dddd;--gris:#6b6669}
+*{box-sizing:border-box}
+body{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#222;background:#f6f4f4}
+header{background:var(--guinda);color:#fff;padding:1rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+header b{letter-spacing:.06em}
+main{max-width:920px;margin:1.5rem auto;padding:0 1rem}
+.card{background:#fff;border:1px solid var(--linea);padding:1rem 1.2rem;margin-bottom:1rem}
+.card h2{margin:0 0 .6rem;font-size:1rem;color:var(--guinda)}
+.fila{display:flex;gap:.8rem;align-items:flex-start;padding:.7rem 0;border-top:1px solid var(--linea)}
+.fila:first-child{border-top:0}
+.fila p{margin:.2rem 0;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+.n{min-width:2.4rem;font-weight:700;color:var(--guinda);font-size:1.1rem;text-align:center;flex:none}
+.meta{font-size:.72rem;color:var(--gris)}
+.cuerpo{flex:1;min-width:0}
+button{font:inherit;font-size:.75rem;padding:.45rem .8rem;border:1px solid var(--guinda);background:#fff;color:var(--guinda);cursor:pointer;flex:none}
+button:hover{background:var(--guinda);color:#fff}
+.primario{background:var(--guinda);color:#fff}
+.primario:hover{background:#5c0d22}
+input{font:inherit;padding:.6rem;border:1px solid var(--linea);width:100%;margin:.3rem 0}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap}
+.err{color:#b3261e;font-size:.85rem}
+.vacio{color:var(--gris);font-size:.9rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>NIX · Preguntas y valoraciones</b><span id="quien" class="meta"></span></header>
+<main>
+  <section id="login" class="card" hidden>
+    <h2>Acceso de moderación</h2>
+    <input id="em" type="email" placeholder="Correo" autocomplete="username">
+    <input id="pw" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <button class="primario" id="entrar" type="button">Entrar</button>
+    <p id="errLogin" class="err" hidden></p>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="barra">
+      <p class="meta" id="resumen">Cargando…</p>
+      <button id="recargar" type="button">Actualizar</button>
+    </div>
+    <div class="card">
+      <h2>Preguntas sin respuesta</h2>
+      <p class="meta">Agrupadas por texto. Agrega contenido al museo para responderlas y luego marca como revisadas.</p>
+      <div id="sinRes"></div>
+    </div>
+    <div class="card">
+      <h2>Respuestas que no sirvieron</h2>
+      <div id="noUtil"></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+const FBURL='https://www.gstatic.com/firebasejs/10.12.1/';
+const CFG={apiKey:'AIzaSyAZ3EV-CTyH3bdPeMTcPAexWLmRLmoCSEg',authDomain:'amprg-28da9.firebaseapp.com',projectId:'amprg-28da9',storageBucket:'amprg-28da9.firebasestorage.app',messagingSenderId:'425308243013',appId:'1:425308243013:web:40661cf1b6fccb1ed50f2c'};
+const $=s=>document.querySelector(s);
+const [A,F,S]=await Promise.all([import(FBURL+'firebase-app.js'),import(FBURL+'firebase-auth.js'),import(FBURL+'firebase-firestore.js')]);
+const app=A.getApps().length?A.getApp():A.initializeApp(CFG);
+const auth=F.getAuth(app), db=S.getFirestore(app);
+let quien='';
+
+function errLogin(t){const p=$('#errLogin');p.textContent=t;p.hidden=false}
+
+F.onAuthStateChanged(auth,async user=>{
+  if(!user){$('#panel').hidden=true;$('#login').hidden=false;return}
+  try{
+    const mail=String(user.email||'').toLowerCase();
+    const adm=await S.getDoc(S.doc(db,'admins',mail));
+    if(!adm.exists()||adm.data().activo===false){
+      errLogin('Esta cuenta no tiene permiso de moderación.');
+      await F.signOut(auth);
+      return;
+    }
+    quien=mail;$('#quien').textContent=mail;
+    $('#login').hidden=true;$('#panel').hidden=false;
+    cargar();
+  }catch(e){
+    console.error(e);errLogin('No se pudo verificar tu cuenta. Revisa tu conexión.');
+  }
+});
+
+$('#entrar').addEventListener('click',async()=>{
+  $('#errLogin').hidden=true;
+  try{await F.signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value)}
+  catch(e){errLogin('Correo o contraseña incorrectos.')}
+});
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#entrar').click()});
+$('#recargar').addEventListener('click',cargar);
+$('#login').hidden=false;
+
+const normal=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+const fechaDe=ts=>ts&&ts.toDate?ts.toDate().toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}):'';
+
+function fila(numero,cuerpo,accion){
+  const d=document.createElement('div');d.className='fila';
+  const n=document.createElement('div');n.className='n';n.textContent=numero;
+  const c=document.createElement('div');c.className='cuerpo';
+  c.append(...cuerpo);
+  d.append(n,c,accion);
+  return d;
+}
+function parrafo(texto,clase){const p=document.createElement('p');if(clase)p.className=clase;p.textContent=texto;return p}
+function boton(texto,onclick,primario){
+  const b=document.createElement('button');b.type='button';b.textContent=texto;
+  if(primario)b.className='primario';
+  b.addEventListener('click',onclick);return b;
+}
+
+async function borrar(ids){
+  if(!confirm('¿Eliminar '+ids.length+' registro(s)?'))return;
+  try{
+    for(let i=0;i<ids.length;i+=400){
+      const lote=S.writeBatch(db);
+      ids.slice(i,i+400).forEach(id=>lote.delete(S.doc(db,'nixFeedback',id)));
+      await lote.commit();
+    }
+    cargar();
+  }catch(e){console.error(e);alert('No se pudo eliminar. Revisa tu conexión.')}
+}
+
+function pintar(contenedor,grupos,vacio){
+  contenedor.textContent='';
+  if(!grupos.length){const p=document.createElement('p');p.className='vacio';p.textContent=vacio;contenedor.append(p);return}
+  grupos.forEach((g,i)=>{
+    contenedor.append(fila(g.veces,[
+      parrafo(g.pregunta),
+      parrafo('Última vez: '+g.ultima,'meta')
+    ],boton('Marcar revisada',()=>borrar(g.ids),true)));
+  });
+}
+
+async function cargar(){
+  $('#resumen').textContent='Cargando…';
+  try{
+    const s=await S.getDocs(S.query(S.collection(db,'nixFeedback'),S.orderBy('creado','desc'),S.limit(500)));
+    const docs=s.docs.map(d=>({id:d.id,...d.data(),fecha:fechaDe(d.data().creado)}));
+    const sin=docs.filter(x=>x.tipo==='sin_respuesta');
+    const no=docs.filter(x=>x.tipo==='no_util');
+    const util=docs.filter(x=>x.tipo==='util').length;
+
+    const mapa=new Map();
+    sin.forEach(x=>{
+      const k=normal(x.pregunta)||'(vacía)';
+      if(!mapa.has(k))mapa.set(k,{pregunta:x.pregunta||'(vacía)',ids:[],veces:0,ultima:x.fecha});
+      const g=mapa.get(k);g.ids.push(x.id);g.veces++;
+    });
+    const grupos=[...mapa.values()].sort((a,b)=>b.veces-a.veces);
+    pintar($('#sinRes'),grupos,'No hay preguntas sin respuesta.');
+
+    const contNo=$('#noUtil');contNo.textContent='';
+    if(!no.length){const p=document.createElement('p');p.className='vacio';p.textContent='No hay respuestas marcadas como no útiles.';contNo.append(p)}
+    no.forEach(x=>{
+      contNo.append(fila('',[
+        parrafo('Pregunta: '+(x.pregunta||'(vacía)')),
+        parrafo('Respuesta: '+(x.respuesta||'(vacía)'),'meta'),
+        parrafo((x.fecha||'')+(x.pagina?' · '+x.pagina:''),'meta')
+      ],boton('Eliminar',()=>borrar([x.id]))));
+    });
+
+    $('#resumen').textContent=sin.length+' sin respuesta · '+no.length+' no útiles · '+util+' útiles (últimos '+docs.length+' registros)';
+  }catch(e){
+    console.error(e);
+    $('#resumen').textContent='No se pudieron cargar los registros. Revisa las reglas y que tu cuenta esté en admins.';
+  }
+}
+</script>
+</body>
+</html>
