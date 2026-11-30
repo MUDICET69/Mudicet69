@@ -26,7 +26,18 @@
 DATOS.then(D=>{
 const it=D.premios;
 let f='all';const g=$('#grid');
-function draw(){g.innerHTML='';it.forEach((o,i)=>{if(f!=='all'&&o.c!==f)return;const b=document.createElement('button');b.className='gc';b.innerHTML=`<figure class="slot" data-slot="salon-${i+1}"><i class="fa-solid fa-${o.c==='d'?'trophy':'music'}"></i></figure><div class="gb"><span class="badge">${o.l} · ${o.y}</span><h3>${o.n}</h3><p>${o.p}</p></div>`;b.onclick=()=>openM({n:o.n,r:o.l+' · '+o.y+' · '+o.p,d:o.d,k:'salon-'+(i+1)});g.append(b)})}
+function draw(){
+ g.innerHTML='';
+ const vis=it.map((o,i)=>({o,i})).filter(x=>f==='all'||x.o.c===f);
+ if(!vis.length){g.innerHTML='<p class="lead">Próximamente publicaremos los reconocimientos de esta categoría.</p>';return}
+ vis.forEach(({o,i})=>{
+  const b=document.createElement('button');
+  b.className='gc';b.id='premio-'+(i+1);b.setAttribute('data-abrir','');
+  b.innerHTML=`<figure class="slot" data-slot="salon-${i+1}"><i class="fa-solid fa-${o.c==='d'?'trophy':'music'}"></i></figure><div class="gb"><span class="badge">${o.l} · ${o.y}</span><h3>${o.n}</h3><p>${o.p}</p></div>`;
+  b.onclick=()=>openM({n:o.n,r:o.l+' · '+o.y+' · '+o.p,d:o.d,k:'salon-'+(i+1)});
+  g.append(b);
+ });
+}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));draw()});
 draw();
 });
