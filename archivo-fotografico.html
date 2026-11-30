@@ -124,7 +124,7 @@ function draw(){
  mas.innerHTML='';
  P.forEach(o=>{
   if(f!=='all'&&o.d!==f)return;
-  const b=document.createElement('div');b.className='ph';b.tabIndex=0;b.setAttribute('role','button');b.style.aspectRatio=o.r;
+  const b=document.createElement('div');b.className='ph';b.tabIndex=0;if(o.k){b.id=o.k;b.dataset.abrir=''}b.setAttribute('role','button');b.style.aspectRatio=o.r;
   const fg=document.createElement('figure');fg.className='slot';
   if(o.u){
    const im=document.createElement('img');im.src=o.th||o.u;im.alt=o.c;im.loading='lazy';im.decoding='async';fg.append(im);
@@ -136,7 +136,7 @@ function draw(){
   cp.textContent=o.nom?o.c+' · '+o.anio+' · '+o.nom+(o.pend?' · En revisión':''):o.c+' · '+o.d+'0s';
   b.append(fg,cp);
   b.onclick=()=>{
-   openM({n:o.c,r:o.nom?o.anio+' · Aportó '+o.nom+(o.pend?' · En revisión':''):o.d+'0s',d:o.desc||'Describe aquí el evento, la fecha y las personas que aparecen en la imagen.',k:o.k||'',th:false});
+   openM({n:o.c,r:o.nom?o.anio+' · Aportó '+o.nom+(o.pend?' · En revisión':''):o.d+'0s',d:o.desc||'Sin descripción por ahora.',k:o.k||'',th:false});
    pintarModal(o);
   };
   mas.append(b);
