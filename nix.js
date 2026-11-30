@@ -30,7 +30,20 @@ try{const g=JSON.parse(sessionStorage.getItem(KEY)||'null');if(g&&Array.isArray(
 const guardar=()=>{try{E.log=E.log.slice(-40);sessionStorage.setItem(KEY,JSON.stringify(E))}catch(e){}};
 
 let INI='index.html',cerebro=null,IA=null,iaActiva=false,btn,tip,panel,log,input,navT=0,ocupado=false,gen=0,mic=null,bV=null,rec=null,escuchando=false;
+let avatarBoton=null,avatarPanel=null,avatarPanelWrap=null,estadoNix=null,temporizadorExpresion=0;
 const SR=w.SpeechRecognition||w.webkitSpeechRecognition;
+const AVATAR_BASE='nix-avatar-sm.png';
+const EXPRESIONES={
+ idle:{file:null,status:'El guardián del conocimiento de MUDICET69'},
+ listening:{file:null,status:'Te escucho…'},
+ thinking:{file:'nix-pensando.webp',status:'Estoy pensando…'},
+ happy:{file:'nix-alegre.webp',status:'¡Qué gusto verte!'},
+ sad:{file:'nix-triste.webp',status:'Aquí estoy para ayudarte.'},
+ angry:{file:'nix-enojado.webp',status:'Modo serio activado.'},
+ confused:{file:'nix-confundido.webp',status:'Estoy intentando entender…'},
+ surprised:{file:'nix-sorprendido.webp',status:'¡Eso sí que me sorprende!'},
+ speaking:{file:'nix-hablando.gif',status:'Estoy hablando…'}
+};
 const TTS='speechSynthesis' in w&&'SpeechSynthesisUtterance' in w;
 const PLACEHOLDER='Pregunta sobre el museo…';
 
@@ -120,23 +133,110 @@ function escribiendo(){
  return e;
 }
 
-/* ---------- voz: leer respuestas y dictar preguntas ---------- */
+
+function instalarEstilosExpresiones(){
+ if(d.getElementById('nix-expression-style'))return;
+ const st=el('style');st.id='nix-expression-style';
+ st.textContent=`
+  #nix-btn img,#nix-panel .nix-av img{transition:opacity .18s ease,transform .2s ease,filter .2s ease}
+  #nix-btn[data-nix-expression="listening"] img,#nix-panel .nix-av[data-nix-expression="listening"] img{animation:nix-listen-pulse 1.2s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(38,210,148,.9))}
+  @keyframes nix-listen-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
+  @media(prefers-reduced-motion:reduce){#nix-btn img,#nix-panel .nix-av img{transition:none}#nix-btn[data-nix-expression="listening"] img,#nix-panel .nix-av[data-nix-expression="listening"] img{animation:none}}
+ `;
+ d.head.appendChild(st);
+}
+function cambiarImagenExpresion(img,archivo){
+ if(!img)return;
+ const src=archivo?('nix-expresiones/'+archivo):AVATAR_BASE;
+ if(img.dataset.nixSrc===src)return;
+ img.dataset.nixSrc=src;
+ img.onerror=()=>{img.onerror=null;img.src=AVATAR_BASE;img.dataset.nixSrc=AVATAR_BASE};
+ img.style.opacity='0.35';
+ img.src=src;
+ requestAnimationFrame(()=>{img.style.opacity='1'});
+}
+function setExpresion(nombre,duracion){
+ const estado=EXPRESIONES[nombre]?nombre:'idle';
+ clearTimeout(temporizadorExpresion);
+ const cfg=EXPRESIONES[estado];
+ [avatarBoton,avatarPanel].forEach(img=>cambiarImagenExpresion(img,cfg.file));
+ if(btn)btn.dataset.nixExpression=estado;
+ if(avatarPanelWrap)avatarPanelWrap.dataset.nixExpression=estado;
+ if(estadoNix)estadoNix.textContent=cfg.status;
+ if(duracion>0)temporizadorExpresion=setTimeout(()=>setExpresion('idle'),duracion);
+}
+function normalizarEmocion(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()}
+function comandoExpresion(t){
+ const q=normalizarEmocion(t);
+ const orden=/\b(ponte|modo|muestrate|muestra|actua|quiero verte)\b/.test(q);
+ if(!orden)return null;
+ if(/\b(feliz|alegre|contento|contenta)\b/.test(q))return 'happy';
+ if(/\b(triste|tristeza)\b/.test(q))return 'sad';
+ if(/\b(enojado|enojada|furioso|furiosa|molesto|molesta)\b/.test(q))return 'angry';
+ if(/\b(confundido|confundida|confusion)\b/.test(q))return 'confused';
+ if(/\b(sorprendido|sorprendida|sorpresa)\b/.test(q))return 'surprised';
+ if(/\b(pensando|piensa|pensar)\b/.test(q))return 'thinking';
+ return null;
+}
+function expresionConversacion(pregunta,respuesta){
+ const q=normalizarEmocion(pregunta),a=normalizarEmocion(respuesta);
+ if(/\b(sorprendeme|que sorpresa|wow|increible|no puede ser)\b/.test(q))return 'surprised';
+ if(/\b(estoy triste|me siento mal|estoy desanimado|estoy desanimada|que pena|me entristece)\b/.test(q))return 'sad';
+ if(/\b(no entiendo|no comprendo|estoy confundido|estoy confundida|no me queda claro)\b/.test(q))return 'confused';
+ if(/\b(gracias|te agradezco|muy amable|excelente|genial|perfecto|buenos dias|buenas tardes|buenas noches|hola|holi)\b/.test(q))return 'happy';
+ if(/\b(no tengo (esa )?informacion|todavia no esta|aun no esta|lo siento|no puedo leer la informacion|no hay registros)\b/.test(a))return 'sad';
+ if(/\b(no entendi|no comprendi|no estoy seguro de entender)\b/.test(a))return 'confused';
+ if(/\b(increible|sorprendente|extraordinario|extraordinaria|que interesante)\b/.test(a))return 'surprised';
+ return 'idle';
+}
+const TEXTOS_EXPRESION={
+ happy:'¡Claro! ¡Estoy de muy buen ánimo! ¿Qué descubrimos hoy?',
+ sad:'Oh… aquí sigo contigo. ¿En qué puedo ayudarte?',
+ angry:'¡Grr! Activé mi expresión de enojo. Pero tranquilo, sigo aquí para ayudarte.',
+ confused:'Mmm… ¡me dejaste pensando! ¿Me lo explicas de otra manera?',
+ surprised:'¡Wow! ¡Eso sí que me sorprende!',
+ thinking:'Dame un momento, estoy pensando.'
+};
+
+
 const vozOn=()=>{try{return sessionStorage.getItem('nix_voz')==='1'}catch(e){return false}};
-function cancelarVoz(){if(TTS)try{speechSynthesis.cancel()}catch(e){}}
-function hablar(t){
- if(!TTS||!vozOn())return;
+function cancelarVoz(){if(TTS)try{speechSynthesis.cancel()}catch(e){}} 
+
+function vozNix(){
+ if(!TTS)return null;
+ const vs=speechSynthesis.getVoices()||[];
+ const es=vs.filter(v=>/^es(?:[-_]|$)/i.test(v.lang));
+ if(!es.length)return null;
+
+ const masc=/(jorge|pablo|diego|raul|ra[uú]l|carlos|miguel|andres|andr[eé]s|antonio|daniel|hombre|masculin|male)/i;
+ return es.find(v=>masc.test(v.name))||
+        es.find(v=>/^es[-_]MX/i.test(v.lang))||
+        es.find(v=>/mexic|mexican/i.test(v.name))||es[0]||null;
+}
+function hablar(t,expresionFinal){
+ const final=EXPRESIONES[expresionFinal]?expresionFinal:'idle';
+ if(!TTS||!vozOn()){
+  setExpresion(final,final==='idle'?0:2600);
+  return;
+ }
  cancelarVoz();
  const limpio=String(t).replace(/\*\*/g,'').replace(/^•\s*/gm,'').replace(/\n+/g,'. ').slice(0,700);
  if(!limpio)return;
  const u=new SpeechSynthesisUtterance(limpio);
- u.lang='es-MX';u.rate=1;
+ u.lang='es-MX';
+ u.rate=1.04; 
+ u.pitch=0.98; 
+ const terminar=()=>setExpresion(final,final==='idle'?0:2600);
+ u.onstart=()=>setExpresion('speaking');
+ u.onend=terminar;
+ u.onerror=terminar;
  try{
-  const vs=speechSynthesis.getVoices()||[];
-  const v=vs.find(x=>/^es[-_]MX/i.test(x.lang))||vs.find(x=>/^es/i.test(x.lang));
+  const v=vozNix();
   if(v)u.voice=v;
   speechSynthesis.speak(u);
- }catch(e){}
+ }catch(e){terminar()}
 }
+if(TTS){try{speechSynthesis.getVoices();}catch(e){}}
 function pintarVoz(){
  if(!bV)return;
  const on=vozOn();
@@ -165,15 +265,16 @@ function dictar(){
  try{
   rec=new SR();
   rec.lang='es-MX';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  rec.onstart=()=>{escuchando=true;mic.classList.add('on');mic.setAttribute('aria-pressed','true');input.placeholder='Te escucho…'};
+  rec.onstart=()=>{escuchando=true;mic.classList.add('on');mic.setAttribute('aria-pressed','true');input.placeholder='Te escucho…';setExpresion('listening')};
   rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)final=t}input.value=t};
   rec.onerror=e=>{
-   if(e.error==='not-allowed'||e.error==='service-not-allowed')agregar({r:'n',t:'No tengo permiso para usar el micrófono. Actívalo en el navegador o escribe tu pregunta.',cards:[],chips:[]});
-   else if(e.error==='network')agregar({r:'n',t:'No pude usar el dictado en este momento. Escribe tu pregunta, por favor.',cards:[],chips:[]});
+   if(e.error==='not-allowed'||e.error==='service-not-allowed'){setExpresion('confused',2200);agregar({r:'n',t:'No tengo permiso para usar el micrófono. Actívalo en el navegador o escribe tu pregunta.',cards:[],chips:[]})}
+   else if(e.error==='network'){setExpresion('confused',2200);agregar({r:'n',t:'No pude usar el dictado en este momento. Escribe tu pregunta, por favor.',cards:[],chips:[]})}
   };
   rec.onend=()=>{
    escuchando=false;mic.classList.remove('on');mic.setAttribute('aria-pressed','false');input.placeholder=PLACEHOLDER;
    const v=(final||input.value).trim();
+   if(!v)setExpresion('idle');
    input.value='';
    if(v)enviar(v);
   };
@@ -186,9 +287,17 @@ async function enviar(txt){
  if(!txt||ocupado)return;
  clearTimeout(navT);
  cancelarVoz();
+ const modoExpresion=comandoExpresion(txt);
+ agregar({r:'u',t:txt});
+ if(modoExpresion){
+  const respuesta=TEXTOS_EXPRESION[modoExpresion]||TEXTOS_EXPRESION.thinking;
+  agregar({r:'n',t:respuesta,cards:[],chips:[]});
+  hablar(respuesta,modoExpresion);
+  return;
+ }
  ocupado=true;
  const g=gen;
- agregar({r:'u',t:txt});
+ setExpresion('thinking');
  const pt=escribiendo();
  let r;
  try{r=cerebro.responder(txt,E.ctx)}
@@ -201,8 +310,10 @@ async function enviar(txt){
  pt.remove();
  if(g!==gen)return;
  E.ctx=r.ctx||null;
- agregar({r:'n',t:ia||r.t,cards:r.cards||[],chips:r.chips||[],ia:!!ia});
- hablar(ia||r.t);
+ const respuesta=ia||r.t;
+ agregar({r:'n',t:respuesta,cards:r.cards||[],chips:r.chips||[],ia:!!ia});
+ const emocion=expresionConversacion(txt,respuesta);
+ hablar(respuesta,emocion);
  ocupado=false;
  if(r.ir)navT=setTimeout(()=>ir(r.ir.u),1100);
 }
@@ -221,6 +332,7 @@ function ir(u){
 function bienvenida(){
  const b=cerebro.bienvenida(pagina);
  agregar({r:'n',t:b.t,cards:[],chips:b.chips||[]});
+ setExpresion('happy',2400);
 }
 function repintar(){
  log.textContent='';
@@ -232,6 +344,7 @@ function repintar(){
 function reiniciar(){
  clearTimeout(navT);
  cancelarVoz();
+ setExpresion('idle');
  gen++;
  E.log=[];E.ctx=null;ocupado=false;
  log.textContent='';
@@ -259,6 +372,7 @@ function abrir(){
 }
 function cerrar(devolver){
  cancelarVoz();
+ setExpresion('idle');
  if(escuchando)try{rec.stop()}catch(e){}
  E.open=false;
  panel.classList.remove('on');
@@ -273,7 +387,7 @@ function montar(){
  btn=el('button');btn.id='nix-btn';btn.type='button';
  btn.setAttribute('aria-label','Abrir NIX AI, el asistente del museo');
  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','nix-panel');
- const im=el('img');im.src='nix-avatar-sm.png';im.alt='';im.width=160;im.height=160;im.decoding='async';
+ const im=el('img');im.src=AVATAR_BASE;im.alt='';im.width=160;im.height=160;im.decoding='async';avatarBoton=im;
  btn.append(im,el('span','nix-dot'));
  btn.querySelector('.nix-dot').setAttribute('aria-hidden','true');
 
@@ -284,8 +398,8 @@ function montar(){
  panel.setAttribute('role','dialog');panel.setAttribute('aria-label','NIX AI, asistente del museo');
 
  const h=el('div','nix-h');
- const av=el('span','nix-av');const im2=el('img');im2.src='nix-avatar-sm.png';im2.alt='';av.appendChild(im2);
- const ht=el('div','nix-ht');ht.append(el('b',null,'NIX AI'),el('small',null,'El guardián del conocimiento de MUDICET69'));
+ const av=el('span','nix-av');avatarPanelWrap=av;const im2=el('img');im2.src=AVATAR_BASE;im2.alt='';avatarPanel=im2;av.appendChild(im2);
+ const ht=el('div','nix-ht');estadoNix=el('small',null,'El guardián del conocimiento de MUDICET69');ht.append(el('b',null,'NIX AI'),estadoNix);
  const bR=el('button','nix-ib');bR.type='button';bR.setAttribute('aria-label','Empezar una conversación nueva');bR.title='Conversación nueva';bR.appendChild(icono('reset'));
  const bX=el('button','nix-ib');bX.type='button';bX.setAttribute('aria-label','Cerrar NIX AI');bX.title='Cerrar';bX.appendChild(icono('x',20));
  if(TTS){bV=el('button','nix-ib');bV.type='button';bV.addEventListener('click',alternarVoz)}
@@ -309,10 +423,12 @@ function montar(){
 
  panel.append(h,log,f);
  d.body.append(tip,btn,panel);
+ instalarEstilosExpresiones();
+ setExpresion('idle');
 
  try{if(d.documentElement.classList.contains('kiosco')&&w.__nixLeerKiosco&&sessionStorage.getItem('nix_voz')===null)sessionStorage.setItem('nix_voz','1')}catch(e){}
  pintarVoz();
- addEventListener('pagehide',cancelarVoz);
+ addEventListener('pagehide',()=>{cancelarVoz();setExpresion('idle')});
  btn.addEventListener('click',()=>E.open?cerrar():abrir());
  tip.addEventListener('click',abrir);
  bX.addEventListener('click',()=>cerrar());
