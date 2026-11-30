@@ -6,7 +6,8 @@ w.__nixUI=1;
 
 const KEY='nix_v1',TIPKEY='nix_tip';
 const esInicio=d.body.dataset.menu==='inicio';
-const pagina=(decodeURIComponent(location.pathname.split('/').pop()||'')||'index.html').toLowerCase();
+const decodificar=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
+const pagina=(decodificar(location.pathname.split('/').pop()||'')||'index.html').toLowerCase();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finoPuntero=matchMedia('(pointer: fine)').matches;
 const mobile=()=>matchMedia('(max-width:640px)').matches;
@@ -36,12 +37,12 @@ const AVATAR_BASE='nix-avatar-sm.png';
 const EXPRESIONES={
  idle:{file:null,status:'El guardián del conocimiento de MUDICET69'},
  listening:{file:null,status:'Te escucho…'},
- thinking:{file:'nix-pensando.webp',status:'Estoy pensando…'},
- happy:{file:'nix-alegre.webp',status:'¡Qué gusto verte!'},
- sad:{file:'nix-triste.webp',status:'Aquí estoy para ayudarte.'},
- angry:{file:'nix-enojado.webp',status:'Modo serio activado.'},
- confused:{file:'nix-confundido.webp',status:'Estoy intentando entender…'},
- surprised:{file:'nix-sorprendido.webp',status:'¡Eso sí que me sorprende!'},
+ thinking:{file:'nix-pensando.png',status:'Estoy pensando…'},
+ happy:{file:'nix-alegre.png',status:'¡Qué gusto verte!'},
+ sad:{file:'nix-triste.png',status:'Aquí estoy para ayudarte.'},
+ angry:{file:'nix-enojado.png',status:'Modo serio activado.'},
+ confused:{file:'nix-confundido.png',status:'Estoy intentando entender…'},
+ surprised:{file:'nix-sorprendido.png',status:'¡Eso sí que me sorprende!'},
  speaking:{file:'nix-hablando.gif',status:'Estoy hablando…'}
 };
 const TTS='speechSynthesis' in w&&'SpeechSynthesisUtterance' in w;
@@ -200,7 +201,7 @@ const TEXTOS_EXPRESION={
 
 
 const vozOn=()=>{try{return sessionStorage.getItem('nix_voz')==='1'}catch(e){return false}};
-function cancelarVoz(){if(TTS)try{speechSynthesis.cancel()}catch(e){}} 
+function cancelarVoz(){if(TTS)try{speechSynthesis.cancel()}catch(e){}}
 
 function vozNix(){
  if(!TTS)return null;
@@ -213,28 +214,46 @@ function vozNix(){
         es.find(v=>/^es[-_]MX/i.test(v.lang))||
         es.find(v=>/mexic|mexican/i.test(v.name))||es[0]||null;
 }
+function trozos(t){
+ const frases=String(t).match(/[^.!?]+[.!?]*\s*/g)||[String(t)];
+ const out=[];let acum='';
+ frases.forEach(f=>{
+  if((acum+f).length>160&&acum){out.push(acum.trim());acum=''}
+  acum+=f;
+ });
+ if(acum.trim())out.push(acum.trim());
+ const piezas=[];
+ out.forEach(x=>{
+  let r=x.trim();
+  while(r.length>220){
+   let c=r.lastIndexOf(' ',200);
+   if(c<50)c=200;
+   piezas.push(r.slice(0,c).trim());
+   r=r.slice(c).trim();
+  }
+  if(r)piezas.push(r);
+ });
+ return piezas.filter(Boolean);
+}
 function hablar(t,expresionFinal){
  const final=EXPRESIONES[expresionFinal]?expresionFinal:'idle';
- if(!TTS||!vozOn()){
-  setExpresion(final,final==='idle'?0:2600);
-  return;
- }
+ const fin=()=>setExpresion(final,final==='idle'?0:2600);
+ if(!TTS||!vozOn()){setExpresion(final,final==='idle'?0:2600);return}
  cancelarVoz();
  const limpio=String(t).replace(/\*\*/g,'').replace(/^•\s*/gm,'').replace(/\n+/g,'. ').slice(0,700);
- if(!limpio)return;
- const u=new SpeechSynthesisUtterance(limpio);
- u.lang='es-MX';
- u.rate=1.04; 
- u.pitch=0.98; 
- const terminar=()=>setExpresion(final,final==='idle'?0:2600);
- u.onstart=()=>setExpresion('speaking');
- u.onend=terminar;
- u.onerror=terminar;
- try{
-  const v=vozNix();
-  if(v)u.voice=v;
-  speechSynthesis.speak(u);
- }catch(e){terminar()}
+ const partes=trozos(limpio);
+ if(!partes.length)return;
+ const voz=vozNix();
+ let pendientes=partes.length,arrancado=false;
+ partes.forEach(p=>{
+  const u=new SpeechSynthesisUtterance(p);
+  u.lang='es-MX';u.rate=1.04;u.pitch=0.98;
+  if(voz)u.voice=voz;
+  u.onstart=()=>{if(!arrancado){arrancado=true;setExpresion('speaking')}};
+  const acabar=()=>{pendientes--;if(pendientes<=0)fin()};
+  u.onend=acabar;u.onerror=acabar;
+  try{speechSynthesis.speak(u)}catch(e){acabar()}
+ });
 }
 if(TTS){try{speechSynthesis.getVoices();}catch(e){}}
 function pintarVoz(){
