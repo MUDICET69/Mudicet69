@@ -1,4 +1,4 @@
-const VERSION='museo-cetis69-v15';
+const VERSION='museo-cetis69-v16';
 const PESADOS='museo-cetis69-pesados-v1';   
 const EXTRA='museo-cetis69-extra-v1';       
 const MAX_EXTRA=60;
@@ -8,6 +8,7 @@ const NUCLEO=[
  'estilos.css','museo.css','paginas.css','nix.css',
  'comun.js','museo.js','puntos.js','nix.js','nix-cerebro.js','nix-ai.js','firebase-museo.js',
  'datos.json','manifest.webmanifest',
+ 'nix-expresiones/nix-alegre.png','nix-expresiones/nix-confundido.png','nix-expresiones/nix-enojado.png','nix-expresiones/nix-hablando.gif','nix-expresiones/nix-pensando.png','nix-expresiones/nix-sorprendido.png','nix-expresiones/nix-triste.png',
  'icono-180.png','icono-192.png','icono-512.png','icono-512.jpg','nix-avatar-sm.png','hero-fachada.jpg','fondo-nav.jpg',
  '1980.jpeg','1990.jpeg','1992.jpeg','2000.jpeg','2010.jpg','alumnos.jpg','aniversario.jpeg','baile.jpg','cetis69.jpg','comunidad.jpg','panteras.jpg'
 ];
