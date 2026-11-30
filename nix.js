@@ -148,7 +148,7 @@ function instalarEstilosExpresiones(){
 }
 function cambiarImagenExpresion(img,archivo){
  if(!img)return;
- const src=archivo?('nix-expresiones/'+archivo):AVATAR_BASE;
+ const src=archivo?archivo:AVATAR_BASE;
  if(img.dataset.nixSrc===src)return;
  img.dataset.nixSrc=src;
  img.onerror=()=>{img.onerror=null;img.src=AVATAR_BASE;img.dataset.nixSrc=AVATAR_BASE};
