@@ -40,6 +40,7 @@
 .mshare:hover{background:var(--guinda);color:#fff}
 .fm .chk{display:flex;gap:.8rem;align-items:flex-start;font-size:.82rem;color:var(--gris);text-transform:none;letter-spacing:normal;font-weight:300}
 .fm .chk input{width:auto;padding:0;border:0;margin-top:.3rem;accent-color:var(--guinda)}
+.fm .chk[hidden]{display:none}
 .fm .ayuda{font-size:.74rem;color:var(--gris);letter-spacing:normal;text-transform:none;font-weight:300}
 .fm .btn:disabled{opacity:.6;cursor:wait}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
@@ -65,7 +66,7 @@
 <nav id="nav" class="solid"></nav>
 <header class="phead"><div class="rv"><div class="eyebrow">Memoria colectiva</div><h1 class="title">Archivo fotográfico y <b>de video</b></h1><p>Fotografías y videos de desfiles, semanas culturales, aniversarios y graduaciones. Si tienes un recuerdo, compártelo y ayuda a construir el museo.</p></div></header>
 <section><div class="tabs" id="tb"><button class="on" data-f="all">Todas</button><button data-f="198">1980s</button><button data-f="199">1990s</button><button data-f="200">2000s</button><button data-f="201">2010s</button><button data-f="202">2020s</button></div><div class="busca"><input type="search" id="q" placeholder="Buscar por evento, año, nombre o palabra" aria-label="Buscar en el archivo"><p class="estado" id="estado" aria-live="polite"></p></div><div class="mas" id="mas"></div></section>
-<section class="info" id="envia"><div class="rv"><div class="eyebrow">Manda tu recuerdo</div><h2 class="title">Comparte tu <b>fotografía</b> o video</h2></div><form id="f" class="fm" style="max-width:640px"><label>Nombre<input id="nm" required minlength="2" maxlength="60" autocomplete="name"></label><label>Año aproximado<input id="yr" type="number" min="1980" max="2026" required></label><label>Descripción o anécdota<textarea id="ds" required minlength="5" maxlength="300" rows="4"></textarea></label><label>Fotografía<input id="fl" type="file" accept="image/*" required><span class="ayuda">JPG, PNG o WebP. La reducimos automáticamente antes de subirla.</span></label><label>Enlace a un video (opcional)<input id="vd" type="url" maxlength="200" placeholder="https://youtu.be/…"><span class="ayuda">Si tu recuerdo es un video, súbelo a YouTube, Google Drive, Vimeo o Facebook, pega aquí el enlace y sube una captura como portada.</span></label><label class="chk"><input type="checkbox" id="cons" required> Autorizo que el museo publique este recuerdo citando a quien lo aportó.</label><button class="btn" type="submit">Enviar recuerdo <i class="fa-solid fa-paper-plane"></i></button><div class="ok" id="ok" role="status" hidden></div></form><p class="ayuda" style="margin-top:.8rem">Al enviar aceptas los <a href="terminos.html">Términos</a> y el <a href="aviso-privacidad.html">Aviso de privacidad</a> del museo.</p></section>
+<section class="info" id="envia"><div class="rv"><div class="eyebrow">Manda tu recuerdo</div><h2 class="title">Comparte tu <b>fotografía</b> o video</h2></div><form id="f" class="fm" style="max-width:640px"><label>Nombre<input id="nm" required minlength="2" maxlength="60" autocomplete="name"></label><label>Año aproximado<input id="yr" type="number" min="1980" max="2026" required></label><label>Descripción o anécdota<textarea id="ds" required minlength="5" maxlength="300" rows="4"></textarea></label><label>Fotografía<input id="fl" type="file" accept="image/*" required><span class="ayuda">JPG, PNG o WebP. La reducimos automáticamente antes de subirla.</span></label><label>Enlace a un video (opcional)<input id="vd" type="url" maxlength="200" placeholder="https://youtu.be/…"><span class="ayuda">Si tu recuerdo es un video, súbelo a YouTube, Google Drive, Vimeo o Facebook, pega aquí el enlace y sube una captura como portada.</span></label><fieldset style="border:0;padding:0;margin:1rem 0 0"><legend style="font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-bottom:.4rem">¿Aparece alguna persona menor de edad?</legend><label class="chk"><input type="radio" name="men" value="no" checked> No</label><label class="chk"><input type="radio" name="men" value="si"> Sí</label></fieldset><label class="chk" id="labelTutor" hidden><input type="checkbox" id="tutor"> Cuento con la autorización de la madre, padre o tutor de la persona menor de edad para publicar esta fotografía. Entiendo que el equipo puede pedirme comprobarla.</label><label class="chk"><input type="checkbox" id="cons" required> Autorizo que el museo publique este recuerdo citando a quien lo aportó.</label><button class="btn" type="submit">Enviar recuerdo <i class="fa-solid fa-paper-plane"></i></button><div class="ok" id="ok" role="status" hidden></div></form><p class="ayuda" style="margin-top:.8rem">Al enviar aceptas los <a href="terminos.html">Términos</a> y el <a href="aviso-privacidad.html">Aviso de privacidad</a> del museo.</p></section>
 <footer></footer>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="comun.js"></script>
@@ -169,6 +170,11 @@ tabs.forEach(b=>b.addEventListener('click',()=>{
 }));
 q.addEventListener('input',aplicar);
 
+const esMenor=()=>((document.querySelector('input[name="men"]:checked')||{}).value==='si');
+const tutorBox=$('#tutor'),tutorLbl=$('#labelTutor');
+function actualizarTutor(){const m=esMenor();tutorLbl.hidden=!m;if(!m)tutorBox.checked=false}
+document.querySelectorAll('input[name="men"]').forEach(r=>r.addEventListener('change',actualizarTutor));
+
 /* ---------- envío: ImgBB (imagen) + Firestore (datos) ---------- */
 fl.addEventListener('change',()=>{
  const a=fl.files[0];
@@ -202,6 +208,8 @@ form.addEventListener('submit',async e=>{
  const archivo=fl.files[0],video=$('#vd').value.trim();
  if(!archivo||!archivo.type.startsWith('image/')){aviso('Elige una fotografía (JPG, PNG o WebP).',true);return}
  if(video&&!okVideo(video)){aviso('El enlace del video debe ser de YouTube, Google Drive, Vimeo o Facebook.',true);return}
+ const menor=esMenor();
+ if(menor&&!tutorBox.checked){aviso('Si aparece una persona menor de edad, confirma que cuentas con la autorización de su madre, padre o tutor.',true);return}
  let ult=0;
  try{ult=+localStorage.getItem(KT)||0}catch(_){}
  if(Date.now()-ult<ESPERA){aviso('Espera un momento antes de enviar otro recuerdo.',true);return}
@@ -220,7 +228,8 @@ form.addEventListener('submit',async e=>{
   }
   if(!okUrl(subida.url))throw new Error('url inesperada');
   const S=await NUBE.cargar();
-  const reg={nombre,anio,descripcion:desc,imagen:subida.url,ratio:subida.ratio,consentimiento:true,aprobado:false,creado:S.serverTimestamp()};
+  const reg={nombre,anio,descripcion:desc,imagen:subida.url,ratio:subida.ratio,consentimiento:true,menores:menor,aprobado:false,creado:S.serverTimestamp()};
+  if(menor)reg.autorizacionTutor=true;
   if(okUrl(subida.thumb))reg.miniatura=subida.thumb;
   if(video)reg.video=video;
   await S.addDoc(S.collection(S.db,'archivo'),reg);
@@ -229,6 +238,7 @@ form.addEventListener('submit',async e=>{
   try{localStorage.setItem(KT,String(Date.now()))}catch(_){}
   subida=null;
   form.reset();
+  actualizarTutor();
   armar();
   aviso('Gracias. Tu recuerdo fue recibido y se publicará cuando sea revisado.');
  }catch(err){
