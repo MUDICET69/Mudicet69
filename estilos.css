@@ -213,3 +213,11 @@ footer .logo{color:#fff;margin-bottom:1rem}
  body[data-menu="inicio"] .menu.open{transform:none}
  body[data-menu="inicio"] .burger{display:block;z-index:100}
 }
+.slot > img.foto-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
