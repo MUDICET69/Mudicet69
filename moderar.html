@@ -81,7 +81,8 @@
  </div>
  <div class="tabs" id="vistas" role="group" aria-label="Vista"><button class="on" data-v="pend" aria-pressed="true">Pendientes <b id="cP"></b></button><button data-v="pub" aria-pressed="false">Publicados <b id="cU"></b></button><button data-v="pap" aria-pressed="false">Papelera <b id="cX"></b></button></div>
  <div class="herr"><input type="search" id="bus" placeholder="Buscar por nombre o texto" aria-label="Buscar"><label><input type="checkbox" id="soloAl"> Solo con alertas</label></div>
- <div class="lote acc" id="lote" hidden><span id="nSel"></span><button type="button" class="ap" id="lA"></button><button type="button" class="pel" id="lB"></button><button type="button" id="lN">Quitar selección</button></div>
+ <div class="herr"><button type="button" id="purgar" class="pel">Eliminar envíos de más de 30 días</button><small class="nota">Borra los envíos pendientes y los de la papelera que tengan más de 30 días. Los aprobados no se tocan.</small></div>
+  <div class="lote acc" id="lote" hidden><span id="nSel"></span><button type="button" class="ap" id="lA"></button><button type="button" class="pel" id="lB"></button><button type="button" id="lN">Quitar selección</button></div>
  <p class="estado" id="estadoP" role="status" style="font-size:.78rem;color:var(--gris)"></p>
 
  <h2 class="sec" id="hL" tabindex="-1">Libro de visitas <span id="nL"></span></h2>
@@ -227,6 +228,7 @@ function alertas(o,col){
  const k=nrm(t).replace(/\W/g,'');
  if(k&&RAW[col].no.concat(RAW[col].si).some(z=>z.id!==o.id&&nrm((col==='libro'?z.m:z.descripcion)||'').replace(/\W/g,'')===k))f.push('Duplicado');
  if(col==='archivo'&&o.consentimiento!==true)f.push('Sin consentimiento');
+  if(col==='archivo'&&o.menores===true){f.push('Menor de edad');if(o.autorizacionTutor!==true)f.push('Sin autorización de tutor')}
  return f;
 }
 
@@ -294,6 +296,7 @@ function acciones(col,o){
  if(vista==='pap'){box.append(boton('Restaurar','ap',h('restaurar')),confirmar('Borrar definitivamente',h('borrar')));return box}
  if(vista==='pub')box.append(boton('Despublicar','',h('despublicar')));
  else if(col==='archivo'&&o.consentimiento!==true)box.append(confirmar('Aprobar sin consentimiento',h('aprobar'),'ap'));
+  else if(col==='archivo'&&o.menores===true)box.append(confirmar('Aprobar: confirmo la autorización del tutor',h('aprobar'),'ap'));
  else box.append(boton('Aprobar','ap',h('aprobar')));
  box.append(boton('Mover a papelera','pel',h('rechazar')));
  return box;
@@ -322,7 +325,7 @@ function tarjeta(col,o){
   if(okVideo(o.video)){const a=el('a','enl','Ver video');a.href=o.video;a.target='_blank';a.rel='noopener noreferrer';t.append(a)}
  }
  const al=alertas(o,col);
- if(al.length){const c=el('div','chips');al.forEach(x=>c.append(el('span','chip'+(x==='Sin consentimiento'?' rojo':''),x)));t.insertBefore(c,fila.nextSibling)}
+ if(al.length){const c=el('div','chips');al.forEach(x=>c.append(el('span','chip'+(/^Sin /.test(x)?' rojo':''),x)));t.insertBefore(c,fila.nextSibling)}
  t.append(acciones(col,o));
  d.append(t);d.dataset.k=k;
  return d;
@@ -340,8 +343,8 @@ const elegidos=()=>COLS.flatMap(c=>visibles(c).filter(o=>sel.has(clave(c,o))).ma
 $('#lA').addEventListener('click',()=>{
  let it=elegidos();const a=vista==='pub'?'despublicar':vista==='pap'?'restaurar':'aprobar';
  if(a==='aprobar'){
-  const ok=it.filter(x=>!(x.col==='archivo'&&x.o.consentimiento!==true));
-  if(ok.length<it.length)toast((it.length-ok.length)+' sin consentimiento: apruébalos uno por uno.');
+  const ok=it.filter(x=>!(x.col==='archivo'&&(x.o.consentimiento!==true||x.o.menores===true)));
+  if(ok.length<it.length)toast((it.length-ok.length)+' requieren revisión individual (consentimiento o autorización de tutor): apruébalos uno por uno.');
   it=ok;
  }
  aplicar(a,it);
@@ -402,6 +405,38 @@ async function respaldo(tipo){
   descargar('respaldo-museo-'+dia+'.csv','text/csv;charset=utf-8','\ufeff'+[cols.map(cel).join(',')].concat(todo.map(o=>cols.map(c=>cel(o[c])).join(','))).join('\r\n'));
  }catch(e){fallo(e)}
 }
+
+const TXT_PURGA='Eliminar envíos de más de 30 días';
+async function purgarViejos(){
+ toast('Buscando envíos vencidos…');
+ const corte=new Date(Date.now()-30*24*3600*1000);
+ const vencidos=[];
+ try{
+  for(const col of COLS){
+   const s=await FD.getDocs(FD.query(FD.collection(db,col),FD.where('creado','<',corte),FD.limit(400)));
+   s.forEach(d=>{
+    if(d.data().aprobado!==true)vencidos.push({col,id:d.id,resumen:String(d.data().n||d.data().nombre||'').slice(0,60)});
+   });
+  }
+  if(!vencidos.length){toast('No hay envíos vencidos.');return}
+  for(let i=0;i<vencidos.length;i+=240){
+   const b=FD.writeBatch(db);
+   vencidos.slice(i,i+240).forEach(v=>{
+    b.delete(FD.doc(db,v.col,v.id));
+    b.set(FD.doc(FD.collection(db,'bitacora')),{accion:'purga',col:v.col,id:v.id,resumen:v.resumen,por:quien,en:FD.serverTimestamp()});
+   });
+   await b.commit();
+  }
+  toast('Eliminados '+vencidos.length+' envíos vencidos');
+ }catch(e){fallo(e)}
+}
+(function(){
+ const pb=$('#purgar');let armado=false,t;
+ pb.addEventListener('click',()=>{
+  if(!armado){armado=true;pb.textContent='¿Seguro? Pulsa otra vez';t=setTimeout(()=>{armado=false;pb.textContent=TXT_PURGA},4000);return}
+  clearTimeout(t);armado=false;pb.textContent=TXT_PURGA;purgarViejos();
+ });
+})();
 
 iniciar();
 })();
