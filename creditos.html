@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a122e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="description" content="Créditos del Museo Digital CETIS 69: equipo del proyecto, agradecimientos y fuentes de los materiales.">
+<meta property="og:title" content="Créditos · CETIS 69">
+<meta property="og:type" content="website">
+<title>Créditos · Museo Digital CETIS 69</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="paginas.css">
+<style>
+.skip{position:absolute;left:-999px;top:0;z-index:300;background:#fff;color:var(--guinda);padding:.7rem 1.1rem;font-size:.75rem;letter-spacing:.12em;font-weight:600}
+.skip:focus{left:1rem;top:1rem}
+.cred-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin-top:1.5rem}
+.cred{border:1px solid var(--linea);background:#fff;padding:1.3rem 1.4rem}
+.cred h3{font-size:1rem;font-weight:600;margin:.4rem 0 .3rem;color:var(--negro,#1a1a1a)}
+.cred p{font-size:.8rem;color:var(--gris);margin:0}
+.cred-bloque{margin-top:3rem}
+.cred-bloque h2{font-size:1.05rem;letter-spacing:.02em;color:var(--guinda);margin:0 0 .8rem}
+.cred-bloque p,.cred-bloque li{font-size:.92rem;line-height:1.7;color:#333;font-weight:300;max-width:720px}
+.cred-bloque ul{padding-left:1.2rem;margin:0}
+.cred-bloque li{margin-bottom:.5rem}
+.cred-bloque b{font-weight:600;color:#222}
+</style>
+</head>
+<body>
+<a href="#c" class="skip">Saltar al contenido</a>
+<div id="loader"><div class="ld"><h2>CETIS 69</h2><p>MUSEO DIGITAL</p><div class="bar"><i></i></div></div></div>
+<nav id="nav" class="solid"></nav>
+<header class="phead"><div class="rv"><div class="eyebrow">Reconocimientos</div><h1 class="title">Cré<b>ditos</b></h1><p>Quienes hicieron posible este museo digital, y de dónde vienen los materiales que lo integran.</p></div></header>
+<section><div id="c">
+
+<div class="cred-bloque" style="margin-top:0">
+ <div class="eyebrow">Equipo del proyecto</div>
+ <div class="cred-grid" id="equipo"></div>
+</div>
+
+<div class="cred-bloque">
+ <h2>Agradecimientos</h2>
+ <p id="agr"></p>
+</div>
+
+<div class="cred-bloque">
+ <h2>Fuentes de los materiales</h2>
+ <ul id="fuentes"></ul>
+</div>
+
+</div></section>
+<footer></footer>
+<script src="comun.js"></script>
+<script>
+DATOS.then(D=>{
+ const C=D.creditos||{};
+ const eq=$('#equipo');
+ (C.equipo||[]).forEach(p=>{
+  const a=document.createElement('article');a.className='cred rv';
+  const r=document.createElement('div');r.className='eyebrow';r.textContent=p.rol||'';
+  const h=document.createElement('h3');h.textContent=p.nombre||'';
+  const s=document.createElement('p');s.textContent=p.detalle||'';
+  a.append(r,h,s);eq.append(a);
+ });
+ if(!eq.children.length){eq.innerHTML='<p class="lead">Próximamente publicaremos al equipo del proyecto.</p>'}
+ $('#agr').textContent=C.agradecimientos||'';
+ const fu=$('#fuentes');
+ (C.fuentes||[]).forEach(f=>{
+  const li=document.createElement('li');
+  const b=document.createElement('b');b.textContent=f.tipo||'';
+  li.append(b,document.createTextNode(': '+(f.fuente||'')));
+  fu.append(li);
+ });
+ if(!fu.children.length)fu.parentElement.style.display='none';
+ if(typeof vigilar==='function')vigilar();
+}).catch(()=>{});
+</script>
+</body>
+</html>
