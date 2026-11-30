@@ -395,7 +395,16 @@ function initApp() {
 const ex=D.exalumnos;
 const ci=D.ciencia;
 function cards(el,arr,k,ic){
- $(el).innerHTML=arr.map((o,i)=>`<div class="pcard" data-i="${i}" role="button" tabindex="0"><figure class="slot" data-slot="${k}-${i+1}"><i class="fa-regular fa-${ic}"></i></figure><span class="plus"><i class="fa-solid fa-plus"></i></span><div class="cap"><h3>${o.n}</h3><p>${o.r}</p></div></div>`).join('');
+ $(el).innerHTML=arr.map((o,i)=>`
+   <div class="pcard" data-i="${i}" role="button" tabindex="0">
+     <figure class="slot" data-slot="${k}-${i+1}">
+       ${o.img ? `<img src="${o.img}" alt="${o.n}" class="foto-card" onerror="this.remove()">` : ''}
+       <i class="fa-regular fa-${ic}"></i>
+     </figure>
+     <span class="plus"><i class="fa-solid fa-plus"></i></span>
+     <div class="cap"><h3>${o.n}</h3><p>${o.r}</p></div>
+   </div>
+ `).join('');
  $(el).querySelectorAll('.pcard').forEach(b=>b.onclick=()=>openM({...arr[b.dataset.i],k:k+'-'+(+b.dataset.i+1)}));
 }
 cards('#trkEx',ex,'exalumno','user');
