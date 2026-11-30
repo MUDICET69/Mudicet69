@@ -521,7 +521,7 @@ let destinoN=0;
 function irADestino(){
  const p=new URLSearchParams(location.search);
  if(p.get('ir')!=='1')return;
- const era=p.get('era'),id=decodeURIComponent(location.hash.slice(1));
+ const era=p.get('era');let id=location.hash.slice(1);try{id=decodeURIComponent(id)}catch(e){}
  const n=++destinoN,t0=Date.now();
  const paso=()=>{
   if(n!==destinoN)return;
@@ -710,7 +710,7 @@ function armarKiosco(D){
 
 w.DATOS.then(D=>{
  const S=D.sitio,nav=$('#nav'),pie=$('footer');
- 
+ /* cada bloque va aparte: si uno falla, los demás se arman igual y el error se ve en consola */
  [()=>{if(nav)armarNav(nav,S)},()=>{if(pie)armarPie(pie,S)},()=>armarBuscador(D)].forEach(f=>{
   try{f()}catch(e){console.error('[comun]',e)}
  });
