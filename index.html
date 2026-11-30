@@ -167,12 +167,10 @@
  <div class="rv">
   <div class="eyebrow">Archivo visual</div>
   <h2 class="title">Imágenes con <b>información</b></h2>
-  <p class="lead">Selecciona cada imagen para conocer más sobre ella.</p>
+  <p class="lead">Fotografías del plantel con su contexto histórico.</p>
  </div>
  <div class="info-grid">
-  <article class="ic rv"><figure class="slot" data-slot="archivo-1"><i class="fa-regular fa-image"></i></figure><div class="ic-b"><h3>Título de la imagen</h3><p>Breve descripción del registro histórico.</p><div class="more"><p>Información ampliada: fecha, lugar, personas y contexto del registro.</p></div><button class="tgl">Ver más <i class="fa-solid fa-plus"></i></button></div></article>
-  <article class="ic rv"><figure class="slot" data-slot="archivo-2"><i class="fa-regular fa-image"></i></figure><div class="ic-b"><h3>Título de la imagen</h3><p>Breve descripción del registro histórico.</p><div class="more"><p>Información ampliada: fecha, lugar, personas y contexto del registro.</p></div><button class="tgl">Ver más <i class="fa-solid fa-plus"></i></button></div></article>
-  <article class="ic rv"><figure class="slot" data-slot="archivo-3"><i class="fa-regular fa-image"></i></figure><div class="ic-b"><h3>Título de la imagen</h3><p>Breve descripción del registro histórico.</p><div class="more"><p>Información ampliada: fecha, lugar, personas y contexto del registro.</p></div><button class="tgl">Ver más <i class="fa-solid fa-plus"></i></button></div></article>
+  <div class="rv" style="margin-top:2rem"><p class="lead">Estamos digitalizando el archivo histórico del plantel. Mientras tanto, explora las fotografías y videos del <a href="archivo-fotografico.html">archivo fotográfico</a>.</p></div>
  </div>
 </section>
 
@@ -326,30 +324,33 @@ class MuseoController {
 
   renderSpecialties(era) {
     this.specsEl.innerHTML = era.s.map((specialty, i) => `
-      <div class="spec" role="article" aria-label="Especialidad: ${specialty[1]}">
+      <div class="spec" id="espec-${era.y}-${i + 1}" role="article" aria-label="Especialidad: ${specialty[1]}">
         <i class="fa-solid ${specialty[0]}" aria-hidden="true"></i>
         <h3>${specialty[1]}</h3>
-        <p>Descripción de la especialidad.</p>
+        <p>Especialidad impartida en ${era.y}.</p>
       </div>
     `).join('');
   }
  
 
   renderTeachers(era) {
-    this.trackEl.innerHTML = era.docentes.map((docente, k) => {
+    const html = era.docentes.map((docente, k) => {
+      if (esRelleno(docente.n)) return '';
       const slotId = `docente-${era.y}-${k + 1}`;
+      const materia = esRelleno(docente.m) ? '' : `${docente.m} · `;
       return `
-        <div class="card" role="article" aria-label="Docente ${k + 1} de ${era.y}">
+        <div class="card" id="${slotId}" role="article" aria-label="Docente ${k + 1} de ${era.y}">
           <figure class="slot" data-slot="${slotId}">
-            
             <i class="fa-regular fa-user" aria-hidden="true"></i>
           </figure>
           <h3>${docente.n}</h3>
-          <p>${docente.m} · Generación ${era.y}</p>
+          <p>${materia}Generación ${era.y}</p>
         </div>
       `;
     }).join('');
+    this.trackEl.innerHTML = html || '<p class="lead" style="padding:.5rem 0">Pronto compartiremos a los docentes de esta época.</p>';
   }
+
  
  
   attachTrackControls() {
@@ -395,16 +396,19 @@ function initApp() {
 const ex=D.exalumnos;
 const ci=D.ciencia;
 function cards(el,arr,k,ic){
- $(el).innerHTML=arr.map((o,i)=>`
-   <div class="pcard" data-i="${i}" role="button" tabindex="0">
+ const html=arr.map((o,i)=>{
+   if(esRelleno(o.n))return '';
+   return `
+   <div class="pcard" id="${k}-${i+1}" data-abrir data-i="${i}" role="button" tabindex="0">
      <figure class="slot" data-slot="${k}-${i+1}">
        ${o.img ? `<img src="${o.img}" alt="${o.n}" class="foto-card" onerror="this.remove()">` : ''}
        <i class="fa-regular fa-${ic}"></i>
      </figure>
      <span class="plus"><i class="fa-solid fa-plus"></i></span>
      <div class="cap"><h3>${o.n}</h3><p>${o.r}</p></div>
-   </div>
- `).join('');
+   </div>`;
+ }).join('');
+ $(el).innerHTML=html||'<p class="lead" style="padding:.5rem 0">Próximamente.</p>';
  $(el).querySelectorAll('.pcard').forEach(b=>b.onclick=()=>openM({...arr[b.dataset.i],k:k+'-'+(+b.dataset.i+1)}));
 }
 cards('#trkEx',ex,'exalumno','user');
@@ -465,8 +469,8 @@ document.querySelectorAll('[data-count]').forEach(el=>{
  io2.observe(el);
 });
 
-$('#evLista').innerHTML=D.eventos.map(e=>`<li><div class="d">${e.d}<small>${e.m}</small></div><div><h3>${e.n}</h3><p>${e.t}</p></div></li>`).join('');
-$('#pyLista').innerHTML=D.proyectos.map(p=>`<li><div class="d"><i class="fa-solid ${p.i}"></i></div><div><h3>${p.n}</h3><p>${p.t}</p></div></li>`).join('');
+$('#evLista').innerHTML=D.eventos.map((e,i)=>`<li id="evento-${i+1}"><div class="d">${e.d}<small>${e.m}</small></div><div><h3>${e.n}</h3><p>${e.t}</p></div></li>`).join('');
+$('#pyLista').innerHTML=D.proyectos.map((p,i)=>`<li id="proyecto-${i+1}"><div class="d"><i class="fa-solid ${p.i}"></i></div><div><h3>${p.n}</h3><p>${p.t}</p></div></li>`).join('');
 
 initApp();
 });
