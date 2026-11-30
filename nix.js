@@ -36,7 +36,7 @@ const SR=w.SpeechRecognition||w.webkitSpeechRecognition;
 const AVATAR_BASE='nix-avatar-sm.png';
 const EXPRESIONES={
  idle:{file:null,status:'El guardián del conocimiento de MUDICET69'},
- listening:{file:null,status:'Te escucho…'},
+ listening:{file:'nix-escuchando.png',status:'Te escucho…'},
  thinking:{file:'nix-pensando.png',status:'Estoy pensando…'},
  happy:{file:'nix-alegre.png',status:'¡Qué gusto verte!'},
  sad:{file:'nix-triste.png',status:'Aquí estoy para ayudarte.'},
@@ -98,6 +98,38 @@ function chips(lista){
  });
  log.appendChild(ch);
 }
+const SIN_RESPUESTA=/eso aun no esta en el museo|aun no esta en el museo|no tengo (esa )?informacion|todavia no esta|no encontre (eso|informacion)/;
+const esSinRespuesta=t=>SIN_RESPUESTA.test(normalizarEmocion(t));
+const LIMITE_REPORTES=40;
+let nubeP=null;
+function nubeFB(){
+ if(w.NUBE)return w.NUBE.cargar();
+ if(!nubeP)nubeP=new Promise((res,rej)=>{
+  const s=d.createElement('script');s.src='firebase-museo.js';
+  s.onload=()=>w.NUBE?res(w.NUBE.cargar()):rej(new Error('NUBE'));
+  s.onerror=rej;d.body.appendChild(s);
+ });
+ return nubeP;
+}
+async function reportar(tipo,m){
+ let n=0;try{n=+sessionStorage.getItem('nix_rep')||0}catch(e){}
+ if(n>=LIMITE_REPORTES)return;
+ try{sessionStorage.setItem('nix_rep',String(n+1))}catch(e){}
+ try{
+  const S=await nubeFB();
+  await S.addDoc(S.collection(S.db,'nixFeedback'),{
+   tipo,pregunta:String(m.q||'').slice(0,200),respuesta:String(m.t||'').slice(0,300),
+   ia:!!m.ia,pagina:pagina.slice(0,60),creado:S.serverTimestamp()
+  });
+ }catch(e){}
+}
+function votar(m,val,fila){
+ if(m.voto)return;
+ m.voto=val;guardar();
+ reportar(val==='si'?'util':'no_util',m);
+ fila.textContent='';
+ fila.append(el('small','nix-fb-ok',val==='si'?'Gracias por tu opinión.':'Gracias, lo revisaremos para mejorar.'));
+}
 function pintar(m){
  const wrap=el('div','nix-m '+(m.r==='u'?'yo':'nix'));
  const cuerpo=el('div','nix-mb');
@@ -108,6 +140,17 @@ function pintar(m){
   const cs=el('div','nix-cards');
   m.cards.forEach(c=>cs.appendChild(tarjeta(c)));
   wrap.appendChild(cs);
+ }
+ if(m.r==='n'&&m.fb){
+  const fila=el('div','nix-fb');
+  if(m.voto){fila.append(el('small','nix-fb-ok',m.voto==='si'?'Gracias por tu opinión.':'Gracias, lo revisaremos para mejorar.'))}
+  else{
+   fila.append(el('small',null,'¿Te sirvió?'));
+   const si=el('button','nix-fb-b','Sí');si.type='button';si.addEventListener('click',()=>votar(m,'si',fila));
+   const no=el('button','nix-fb-b','No');no.type='button';no.addEventListener('click',()=>votar(m,'no',fila));
+   fila.append(si,no);
+  }
+  wrap.appendChild(fila);
  }
  log.appendChild(wrap);
  return wrap;
@@ -330,7 +373,9 @@ async function enviar(txt){
  if(g!==gen)return;
  E.ctx=r.ctx||null;
  const respuesta=ia||r.t;
- agregar({r:'n',t:respuesta,cards:r.cards||[],chips:r.chips||[],ia:!!ia});
+ const msg={r:'n',t:respuesta,cards:r.cards||[],chips:r.chips||[],ia:!!ia,q:txt,fb:true};
+ agregar(msg);
+ if(esSinRespuesta(respuesta))reportar('sin_respuesta',msg);
  const emocion=expresionConversacion(txt,respuesta);
  hablar(respuesta,emocion);
  ocupado=false;
