@@ -81,3 +81,9 @@
  .nix-log{scroll-behavior:auto}
 }
 @media print{#nix-btn,#nix-panel,.nix-tip{display:none!important}}
+
+.nix-fb{margin-top:.5rem;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:.7rem;color:var(--gris,#6b6669)}
+.nix-fb-b{font:inherit;font-size:.7rem;font-weight:600;padding:.3rem .7rem;background:#fff;border:1px solid var(--guinda,#7a122e);color:var(--guinda,#7a122e);cursor:pointer;transition:background .25s,color .25s}
+.nix-fb-b:hover{background:var(--guinda,#7a122e);color:#fff}
+.nix-fb-b:focus-visible{outline:2px solid var(--guinda,#7a122e);outline-offset:3px}
+.nix-fb-ok{color:var(--guinda,#7a122e);font-weight:500}
