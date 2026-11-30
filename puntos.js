@@ -187,12 +187,12 @@ export const GALERIAS = [
     separacion: 1.2,
     lado: 1,
     imagenes: [
-      { archivo: "1.jpg", titulo: "Foto 1", texto: "Foto de los alumnos de la decada de los 2020" },
-      { archivo: "2.jpg", titulo: "Foto 2", texto: "Alumnos en salon de clases" },
-      { archivo: "3.jpg", titulo: "Foto 3", texto: "Alumnos y docentes en comunidad" },
-       { archivo: "4.jpg", titulo: "Foto 4", texto: "Foto de la feria vocacional 2024" },
+      { archivo: "1.jpeg", titulo: "Foto 1", texto: "Foto de los alumnos de la decada de los 2020" },
+      { archivo: "2.jpeg", titulo: "Foto 2", texto: "Alumnos en salon de clases" },
+      { archivo: "3.jpeg", titulo: "Foto 3", texto: "Alumnos y docentes en comunidad" },
+       { archivo: "4.jpeg", titulo: "Foto 4", texto: "Foto de la feria vocacional 2024" },
       { archivo: "aniversario.jpeg", titulo: "Foto 5", texto: "Celebración de los 45 años del cetis" },
-       { archivo: "2010.jpeg", titulo: "Foto 6", texto: "Entrega de la nueva cancha civica que fue al beneficio de mas de 3000 alumnos 2017" },
+       { archivo: "2010.jpg", titulo: "Foto 6", texto: "Entrega de la nueva cancha civica que fue al beneficio de mas de 3000 alumnos 2017" },
         { archivo: "1980.jpeg", titulo: "Foto 7", texto: "unas de las primeras imagenes del cetis 69 en sus inicios" },
          { archivo: "cetis69.jpg", titulo: "Foto 8", texto: "vista de lo que es hoy el plantel cetis 69" }
     ]
