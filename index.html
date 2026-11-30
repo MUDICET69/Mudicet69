@@ -169,9 +169,8 @@
   <h2 class="title">Imágenes con <b>información</b></h2>
   <p class="lead">Fotografías del plantel con su contexto histórico.</p>
  </div>
- <div class="info-grid">
-  <div class="rv" style="margin-top:2rem"><p class="lead">Estamos digitalizando el archivo histórico del plantel. Mientras tanto, explora las fotografías y videos del <a href="archivo-fotografico.html">archivo fotográfico</a>.</p></div>
- </div>
+ <div class="info-grid" id="archivoInicio" aria-live="polite"><p class="lead" style="grid-column:1/-1">Cargando fotografías…</p></div>
+ <p class="rv" style="margin-top:2rem"><a href="archivo-fotografico.html" class="btn">Ver el archivo completo <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i></a></p>
 </section>
 
 <div class="two" id="eventos">
@@ -237,6 +236,7 @@
 <footer></footer>
 
 <script src="comun.js"></script>
+<script src="firebase-museo.js"></script>
 <script>
 DATOS.then(D=>{
 const eras = D.hitos;
@@ -473,6 +473,49 @@ $('#evLista').innerHTML=D.eventos.map((e,i)=>`<li id="evento-${i+1}"><div class=
 $('#pyLista').innerHTML=D.proyectos.map((p,i)=>`<li id="proyecto-${i+1}"><div class="d"><i class="fa-solid ${p.i}"></i></div><div><h3>${p.n}</h3><p>${p.t}</p></div></li>`).join('');
 
 initApp();
+
+
+async function archivoInicio(){
+  const cont=document.getElementById('archivoInicio');
+  if(!cont)return;
+  const okUrl=u=>typeof u==='string'&&/^https:\/\/i\.ibb\.co\//.test(u);
+  const aviso=txt=>{cont.textContent='';const p=document.createElement('p');p.className='lead';p.style.gridColumn='1/-1';p.textContent=txt;cont.append(p)};
+  try{
+    if(typeof NUBE==='undefined')throw new Error('firebase-museo.js no cargado');
+    const docs=await NUBE.aprobados('archivo',6);
+    const fotos=docs.map(d=>({id:d.id,...d.data()})).filter(x=>okUrl(x.imagen));
+    if(!fotos.length){aviso('Pronto publicaremos fotografías con su información.');return}
+    cont.textContent='';
+    fotos.forEach(x=>{
+      const anio=String(x.anio||'');
+      const desc=String(x.descripcion||'');
+      const corto=desc.length>70?desc.slice(0,69).replace(/\s+\S*$/,'')+'…':desc;
+      const art=document.createElement('article');art.className='ic rv';
+      const fig=document.createElement('figure');fig.className='slot';
+      const img=document.createElement('img');img.src=okUrl(x.miniatura)?x.miniatura:x.imagen;img.alt=corto||'Fotografía del archivo';img.loading='lazy';
+      fig.append(img);
+      const b=document.createElement('div');b.className='ic-b';
+      const h=document.createElement('h3');h.textContent=corto||('Fotografía de '+anio);
+      const p=document.createElement('p');p.textContent=[anio,x.nombre?'Aportó '+x.nombre:''].filter(Boolean).join(' · ');
+      const mas=document.createElement('div');mas.className='more';
+      const mp=document.createElement('p');mp.textContent=desc||'Sin descripción por ahora.';mas.append(mp);
+      const tg=document.createElement('button');tg.type='button';tg.className='tgl';tg.setAttribute('aria-expanded','false');
+      tg.innerHTML='Ver más <i class="fa-solid fa-plus" aria-hidden="true"></i>';
+      b.append(h,p,mas,tg);art.append(fig,b);cont.append(art);
+    });
+    if(typeof vigilar==='function')vigilar();
+  }catch(e){
+    console.error('[inicio] archivo',e);
+    aviso('No pudimos cargar el archivo en este momento. Intenta más tarde.');
+  }
+}
+
+document.getElementById('archivoInicio')&&document.getElementById('archivoInicio').addEventListener('click',e=>{
+  const b=e.target.closest('.tgl');if(!b)return;
+  const card=b.closest('.ic');const abierto=card.classList.toggle('open');
+  b.setAttribute('aria-expanded',String(abierto));
+});
+archivoInicio();
 });
 </script>
 </body>
