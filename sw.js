@@ -16,6 +16,7 @@ const LISTA_PESADOS=['arbol.glb','cetis69.glb','fuente.glb','museo3.1.glb','pant
 const ES_PESADO=/\.glb$|mapa-museo3d\.png$/i;
 const LIBS='museo-cetis69-libs-v1';   
 const FIJA=/@\d+\.\d+\.\d+|\/\d+\.\d+\.\d+\//;
+const ES_LIB=/^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)$/i;
 const MODULOS=[
  'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js',
  'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js',
