@@ -73,7 +73,9 @@
       sdk: String(a.sdk || '12.18.0').replace(/[^0-9.]/g, ''),
       maxPorSesion: +a.maxPorSesion || 20,
       esperaMs: +a.esperaMs || 9000,
-      maxTokens: +a.maxTokens || 500
+      maxTokens: +a.maxTokens || 500,
+      limiteCompartido: a.limiteCompartido === true, 
+      limiteDiario: +a.limiteDiario || 200           
     };
     modelos = {}; 
     return cfg.activa;
@@ -96,7 +98,7 @@
         const app = A.initializeApp(CONFIG, 'nix-ia');
         C.initializeAppCheck(app, { provider: new C.ReCaptchaV3Provider(cfg.siteKey), isTokenAutoRefreshEnabled: true });
         const ai = I.getAI(app, { backend: new I.GoogleAIBackend() });
-        return { I, ai };
+        return { I, ai, app };
       })();
       sdk.catch(() => { sdk = null; });
     }
@@ -123,6 +125,7 @@
     ]);
     return r && r.response && typeof r.response.text === 'function' ? r.response.text() : '';
   }
+
 
   async function intentar(S, prompt) {
     const lista = [cfg.modelo];
@@ -163,6 +166,42 @@
     return t;
   }
 
+ 
+  let firestoreP = null;
+  async function cargarFirestore() {
+    if (!firestoreP) {
+      firestoreP = (async () => {
+        const S = await cargarSDK();
+        const base = 'https://www.gstatic.com/firebasejs/' + cfg.sdk + '/';
+        const F = await import(base + 'firebase-firestore.js');
+        const db = F.getFirestore(S.app);
+        return { F, db };
+      })();
+      firestoreP.catch(() => { firestoreP = null; });
+    }
+    return firestoreP;
+  }
+
+  async function permisoCompartido() {
+    if (!cfg.limiteCompartido) return true;
+    try {
+      const { F, db } = await cargarFirestore();
+      const fecha = new Date().toISOString().slice(0, 10);
+      const ref = F.doc(db, 'nixLimiteDiario', fecha);
+      return await F.runTransaction(db, async (t) => {
+        const snap = await t.get(ref);
+        const usosHoy = snap.exists() ? (snap.data().usos || 0) : 0;
+        if (usosHoy >= cfg.limiteDiario) return false;
+        t.set(ref, { usos: usosHoy + 1, actualizado: F.serverTimestamp() }, { merge: true });
+        return true;
+      });
+    } catch (e) {
+     
+      console.warn('[NIX IA] límite compartido no disponible, continúa sin él:', e && e.message);
+      return true;
+    }
+  }
+
   function clasificar(e) {
     const m = String((e && (e.message || e.code)) || '') + ' ' + JSON.stringify((e && e.customErrorData) || {});
     if (/timeout/i.test(m)) return 'tiempo';
@@ -178,6 +217,11 @@
     const clave = claveCache(p);
     const cacheada = buscarCache(clave);
     if (cacheada) return cacheada; 
+
+    if (cfg.limiteCompartido) {
+      const permitido = await permisoCompartido();
+      if (!permitido) { pausar(60); return null; }
+    }
 
     usos++; guardar();
     try {
