@@ -1,4 +1,3 @@
-
 (function () {
   'use strict';
   const w = window;
@@ -26,7 +25,10 @@
   ].join('\n');
 
   const KEY = 'nix_ia';
-  let cfg = null, sdk = null, usos = 0, pausa = 0, fallos = 0;
+  const CKEY = 'nix_ia_cache';
+  const MAXCACHE = 12;
+
+  let cfg = null, sdk = null, usos = 0, pausa = 0, fallos = 0, modelos = {};
 
   try {
     const g = JSON.parse(sessionStorage.getItem(KEY) || '{}');
@@ -37,17 +39,43 @@
   const corta = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
   const espera = ms => new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms));
 
+
+  function cargarCache() {
+    try { return JSON.parse(sessionStorage.getItem(CKEY) || '[]'); } catch (e) { return []; }
+  }
+  function guardarCache(arr) {
+    try { sessionStorage.setItem(CKEY, JSON.stringify(arr.slice(-MAXCACHE))); } catch (e) {}
+  }
+  function claveCache(p) {
+    const q = String(p.pregunta || '')
+      .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    const ids = (p.docs || []).map(d => d.id).sort((a, b) => a - b).join(',');
+    return q + '|' + ids;
+  }
+  function buscarCache(clave) {
+    const hit = cargarCache().find(x => x.k === clave);
+    return hit ? hit.t : null;
+  }
+  function agregarCache(clave, texto) {
+    const arr = cargarCache().filter(x => x.k !== clave);
+    arr.push({ k: clave, t: texto });
+    guardarCache(arr);
+  }
+
   function iniciar(D) {
     const a = (D && D.ajustes && D.ajustes.nix && D.ajustes.nix.ia) || {};
     cfg = {
       activa: a.activa === true && !!a.siteKey,
       siteKey: String(a.siteKey || ''),
       modelo: String(a.modelo || 'gemini-3.5-flash-lite'),
+      modeloRespaldo: String(a.modeloRespaldo || ''), 
       sdk: String(a.sdk || '12.18.0').replace(/[^0-9.]/g, ''),
       maxPorSesion: +a.maxPorSesion || 20,
       esperaMs: +a.esperaMs || 9000,
       maxTokens: +a.maxTokens || 500
     };
+    modelos = {}; 
     return cfg.activa;
   }
 
@@ -75,18 +103,43 @@
     return sdk;
   }
 
-  function modelo(S, conPensamiento) {
+  function obtenerModelo(S, nombreModelo, conPensamiento) {
+    const llave = nombreModelo + '|' + (conPensamiento ? 1 : 0);
+    if (modelos[llave]) return modelos[llave];
     const gc = { maxOutputTokens: cfg.maxTokens, temperature: 0.3 };
     if (conPensamiento) {
-      if (/2\.5/.test(cfg.modelo)) gc.thinkingConfig = { thinkingBudget: 0 };
+      if (/2\.5/.test(nombreModelo)) gc.thinkingConfig = { thinkingBudget: 0 };
       else gc.thinkingConfig = { thinkingLevel: (S.I.ThinkingLevel && S.I.ThinkingLevel.LOW) || 'LOW' };
     }
-    return S.I.getGenerativeModel(S.ai, { model: cfg.modelo, systemInstruction: SISTEMA, generationConfig: gc });
+    const m = S.I.getGenerativeModel(S.ai, { model: nombreModelo, systemInstruction: SISTEMA, generationConfig: gc });
+    modelos[llave] = m;
+    return m;
   }
 
-  async function generar(S, prompt, conPensamiento) {
-    const r = await Promise.race([modelo(S, conPensamiento).generateContent(prompt), espera(cfg.esperaMs)]);
+  async function generar(S, nombreModelo, prompt, conPensamiento) {
+    const r = await Promise.race([
+      obtenerModelo(S, nombreModelo, conPensamiento).generateContent(prompt),
+      espera(cfg.esperaMs)
+    ]);
     return r && r.response && typeof r.response.text === 'function' ? r.response.text() : '';
+  }
+
+  async function intentar(S, prompt) {
+    const lista = [cfg.modelo];
+    if (cfg.modeloRespaldo && cfg.modeloRespaldo !== cfg.modelo) lista.push(cfg.modeloRespaldo);
+    let error;
+    for (const nombreModelo of lista) {
+      try {
+        let texto;
+        try { texto = await generar(S, nombreModelo, prompt, true); }
+        catch (e) {
+          if (clasificar(e) !== 'peticion') throw e;
+          texto = await generar(S, nombreModelo, prompt, false);
+        }
+        return texto;
+      } catch (e) { error = e; }
+    }
+    throw error;
   }
 
   function armarPrompt(p) {
@@ -121,26 +174,27 @@
 
   async function responder(p) {
     if (!disponible() || !p || !p.docs || !p.docs.length) return null;
+
+    const clave = claveCache(p);
+    const cacheada = buscarCache(clave);
+    if (cacheada) return cacheada; 
+
     usos++; guardar();
     try {
       const S = await cargarSDK();
       const prompt = armarPrompt(p);
-      let texto;
-      try {
-        texto = await generar(S, prompt, true);
-      } catch (e) {
-        if (clasificar(e) !== 'peticion') throw e;
-        texto = await generar(S, prompt, false);   
-      }
+      let texto = await intentar(S, prompt);
       texto = limpiar(texto);
       if (!texto) throw new Error('vacio');
       fallos = 0;
+      agregarCache(clave, texto);
       return texto;
     } catch (e) {
       console.warn('[NIX IA]', e && (e.message || e));
       const tipo = clasificar(e);
       if (tipo === 'cuota') pausar(15);
       else if (tipo === 'config') pausar(60 * 12);
+      else if ((tipo === 'red' || tipo === 'tiempo') && navigator.onLine === false) pausar(3);
       else if (++fallos >= 3) { fallos = 0; pausar(5); }
       return null;
     }
