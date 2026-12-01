@@ -549,6 +549,14 @@ estiloExtra.textContent=`
 
 .kiosco .instalar,.kiosco .offline-btn,.kiosco .sw-aviso{display:none!important}
 body:has(.visor.inmersivo) :is(.instalar,.offline-btn,.psp,.sw-aviso){display:none!important}
+.vm{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:1rem;background:rgba(10,4,7,.88);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.vm.on{opacity:1;visibility:visible}
+.vm-box{position:relative;width:min(1100px,100%);border-radius:16px;overflow:hidden;background:#000;border:1px solid rgba(201,162,39,.5);box-shadow:0 30px 80px -20px rgba(0,0,0,.8);transform:scale(.97);transition:transform .3s}
+.vm.on .vm-box{transform:none}
+.vm video{display:block;width:100%;max-height:82vh;max-height:82dvh;background:#000}
+.vm-x{position:absolute;top:.6rem;right:.6rem;z-index:2;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(20,18,20,.7);color:#fff;font-size:1.1rem;cursor:pointer}
+.vm-x:hover{background:var(--guinda,#7a122e)}
+@media (prefers-reduced-motion:reduce){.vm,.vm-box{transition:none}}
 
 .offline-btn[hidden],.sw-aviso[hidden]{display:none!important}
 
@@ -1430,6 +1438,7 @@ w.DATOS.then(D=>{
 
  const S=D.sitio,nav=$('#nav'),pie=$('footer');
 
+ 
 
  [()=>{if(nav)armarNav(nav,S)},()=>{if(pie)armarPie(pie,S)},()=>armarBuscador(D)].forEach(f=>{
 
@@ -1630,6 +1639,72 @@ function iniciarSW(){
  }).catch(()=>{});
 
 }
+
+
+let vm=null,vmPrevio=null,vmLat=0;
+function crearVideoModal(){
+ if(vm)return vm;
+ vm=d.createElement('div');
+ vm.className='vm';vm.setAttribute('role','dialog');vm.setAttribute('aria-modal','true');vm.setAttribute('aria-label','Video del CETIS 69');
+ vm.innerHTML='<div class="vm-box"><button type="button" class="vm-x" aria-label="Cerrar video">✕</button><video controls playsinline preload="none" poster="cetis69-poster.jpg" title="Video del CETIS 69">Tu navegador no puede reproducir este video.</video></div>';
+ d.body.appendChild(vm);
+ const v=vm.querySelector('video'),x=vm.querySelector('.vm-x');
+ x.addEventListener('click',cerrarVideo);
+ vm.addEventListener('click',e=>{if(e.target===vm)cerrarVideo()});
+
+ v.addEventListener('playing',()=>{clearInterval(vmLat);vmLat=setInterval(()=>w.dispatchEvent(new Event('pointermove')),5000)});
+ ['pause','ended'].forEach(n=>v.addEventListener(n,()=>clearInterval(vmLat)));
+ v.addEventListener('ended',()=>{if(d.documentElement.classList.contains('kiosco'))cerrarVideo()});
+ addEventListener('keydown',e=>{
+  if(!vm.classList.contains('on'))return;
+  if(e.key==='Escape'){e.preventDefault();cerrarVideo()}
+  else if(e.key==='Tab'){e.preventDefault();(d.activeElement===x?v:x).focus()}
+ });
+ return vm;
+}
+function abrirVideo(src){
+ const m=crearVideoModal(),v=m.querySelector('video');
+ vmPrevio=d.activeElement;
+ if(v.getAttribute('src')!==src){v.preload='auto';v.src=src}
+ m.classList.add('on');bloquear(true);
+ m.querySelector('.vm-x').focus();
+ const p=v.play();if(p&&p.catch)p.catch(()=>{});
+}
+function cerrarVideo(){
+ if(!vm||!vm.classList.contains('on'))return;
+ const v=vm.querySelector('video');
+ v.pause();clearInterval(vmLat);
+ vm.classList.remove('on');bloquear(false);
+ v.removeAttribute('src');v.load();
+ if(vmPrevio&&d.contains(vmPrevio))vmPrevio.focus();
+}
+w.abrirVideo=abrirVideo;w.cerrarVideo=cerrarVideo;
+
+
+const textoBoton=b=>String(b.textContent||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const esExplorar=b=>{
+ if(b.hasAttribute('data-video'))return true;
+ if(!esInicio)return false;
+ const t=textoBoton(b);
+ return (!!b.closest('.hero')&&/^explorar\b/.test(t))||t==='explorar';
+};
+d.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('a,button');
+ if(!b||!esExplorar(b))return;
+ e.preventDefault();e.stopPropagation();
+ abrirVideo(b.getAttribute('data-video')||'cetis69.mp4');
+},true);
+function marcarExplorar(){
+ d.querySelectorAll('.hero a,.hero button,a.btn,button.btn,[data-video]').forEach(b=>{
+  if(b.dataset.vmListo||!esExplorar(b))return;
+  b.dataset.vmListo='1';
+  if(!b.querySelector('i,svg')){const i=d.createElement('i');i.className='fa-solid fa-play';i.setAttribute('aria-hidden','true');i.style.marginRight='.6rem';b.insertBefore(i,b.firstChild)}
+  b.setAttribute('aria-haspopup','dialog');
+  if(!b.title)b.title='Ver el video del CETIS 69';
+ });
+}
+w.alCargar(marcarExplorar);
+w.DATOS.then(()=>setTimeout(marcarExplorar,400)).catch(()=>{});
 
 w.alCargar(iniciarSW);
 
