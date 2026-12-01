@@ -199,7 +199,9 @@
     "sdk": "12.18.0",
     "maxPorSesion": 20,
     "esperaMs": 9000,
-    "maxTokens": 500
+    "maxTokens": 500,
+    "limiteCompartido": true,
+    "limiteDiario": 200
    }
   },
   "recorridoSegundos": 8,
