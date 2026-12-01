@@ -1,12 +1,12 @@
-const VERSION='museo-cetis69-v18';
+const VERSION='museo-cetis69-v19';
 const PESADOS='museo-cetis69-pesados-v1';   
 const EXTRA='museo-cetis69-extra-v1';       
 const MAX_EXTRA=60;
 
 const NUCLEO=[
  'index.html','salon-fama.html','libro-visitas.html','archivo-fotografico.html','Museo-3D.html','aviso-privacidad.html','terminos.html','creditos.html','offline.html',
- 'estilos.css','museo.css','paginas.css','nix.css',
- 'comun.js','museo.js','puntos.js','nix.js','nix-cerebro.js','nix-ai.js','firebase-museo.js',
+ 'estilos.css','museo.css','paginas.css','nix.css','tema.css',
+ 'comun.js','museo.js','museo-mejoras.js','puntos.js','nix.js','nix-cerebro.js','nix-ai.js','firebase-museo.js',
  'datos.json','manifest.webmanifest',
  'nix-alegre.png','nix-confundido.png','nix-enojado.png','nix-hablando.gif','nix-pensando.png','nix-sorprendido.png','nix-triste.png','nix-escuchando.png',
  'icono-180.png','icono-192.png','icono-512.png','icono-512.jpg','nix-avatar-sm.png','hero-fachada.jpg','fondo-nav.jpg',
@@ -14,6 +14,18 @@ const NUCLEO=[
 ];
 const LISTA_PESADOS=['arbol.glb','cetis69.glb','fuente.glb','museo3.1.glb','pantera.glb','pasto.glb','mapa-museo3D.png'];
 const ES_PESADO=/\.glb$|mapa-museo3d\.png$/i;
+const LIBS='museo-cetis69-libs-v1';   
+const FIJA=/@\d+\.\d+\.\d+|\/\d+\.\d+\.\d+\//;
+const MODULOS=[
+ 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js',
+ 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js',
+ 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/utils/BufferGeometryUtils.js',
+ 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/environments/RoomEnvironment.js',
+ 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/libs/meshopt_decoder.module.js',
+ 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/DRACOLoader.js',
+ 'https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.3/src/index.js'
+];
+const RE_IMPORT=/(?:from|import)\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 
 const EXTERNOS=['https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js','https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap'];
 const ESPERA_RED=4000;
@@ -43,6 +55,19 @@ const poner=async(nombre,req,resp)=>{
  if(nombre===EXTRA)await recortar(cache,MAX_EXTRA);
 };
 
+const precargarModulo=async(cache,url,vistos)=>{
+ if(vistos.has(url)||vistos.size>150)return;
+ vistos.add(url);
+ try{
+  const r=await fetch(url,{mode:'cors'});
+  if(!r.ok)return;
+  await cache.put(url,r.clone());
+  const texto=await r.text();
+  const hijos=[...texto.matchAll(RE_IMPORT)].map(m=>new URL(m[1],url).href);
+  await Promise.all(hijos.map(h=>precargarModulo(cache,h,vistos)));
+ }catch(e){}
+};
+
 self.addEventListener('install',e=>{
  e.waitUntil((async()=>{
   const cache=await caches.open(VERSION);
@@ -59,13 +84,15 @@ self.addEventListener('install',e=>{
    avisar({tipo:'fallos',lista:fallos});
   }
   await Promise.all(EXTERNOS.map(u=>guardar(cache,u,{mode:'no-cors'})));
+  const libs=await caches.open(LIBS),vistos=new Set();
+  await Promise.all(MODULOS.map(u=>precargarModulo(libs,u,vistos)));
  })());
 });
 
 self.addEventListener('activate',e=>{
  e.waitUntil((async()=>{
   const nombres=await caches.keys();
-  await Promise.all(nombres.filter(n=>![VERSION,PESADOS,EXTRA].includes(n)).map(n=>caches.delete(n)));
+  await Promise.all(nombres.filter(n=>![VERSION,PESADOS,EXTRA,LIBS].includes(n)).map(n=>caches.delete(n)));
   if(self.registration.navigationPreload){try{await self.registration.navigationPreload.enable()}catch(err){}}
   await self.clients.claim();
  })());
@@ -183,6 +210,7 @@ self.addEventListener('fetch',e=>{
  if(DIRECTO.test(url.hostname))return;
  const propio=url.origin===location.origin;
  if(propio&&ES_PESADO.test(url.pathname)){e.respondWith(guardadoPrimero(e,PESADOS,true));return}
+ if(!propio&&ES_LIB.test(url.hostname)&&FIJA.test(url.pathname)){e.respondWith(guardadoPrimero(e,LIBS,true));return}
  const codigo=propio&&(req.mode==='navigate'||/\.(html|css|js|json|webmanifest)$/i.test(url.pathname)||url.pathname.endsWith('/'));
  e.respondWith(codigo?redPrimero(e):guardadoPrimero(e,propio?VERSION:EXTRA,false));
 });
