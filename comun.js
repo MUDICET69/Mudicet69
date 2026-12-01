@@ -1,4 +1,5 @@
 document.documentElement.classList.add('js');
+(function(){var b=document.body;if(b&&b.dataset.tema==='off')return;if(!document.querySelector('link[href*="tema.css"]')){var l=document.createElement('link');l.rel='stylesheet';l.href='tema.css';document.head.appendChild(l)}})();
 
 (function(){
 
@@ -547,6 +548,7 @@ estiloExtra.textContent=`
 .instalar:disabled{opacity:.6;cursor:wait}
 
 .kiosco .instalar,.kiosco .offline-btn,.kiosco .sw-aviso{display:none!important}
+body:has(.visor.inmersivo) :is(.instalar,.offline-btn,.psp,.sw-aviso){display:none!important}
 
 .offline-btn[hidden],.sw-aviso[hidden]{display:none!important}
 
@@ -1428,7 +1430,6 @@ w.DATOS.then(D=>{
 
  const S=D.sitio,nav=$('#nav'),pie=$('footer');
 
- /* cada bloque va aparte: si uno falla, los demás se arman igual y el error se ve en consola */
 
  [()=>{if(nav)armarNav(nav,S)},()=>{if(pie)armarPie(pie,S)},()=>armarBuscador(D)].forEach(f=>{
 
