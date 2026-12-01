@@ -12,7 +12,6 @@ width: 100%;
 background: var(--guinda);
 }
 
-/* Cabecera de páginas internas */
 .phead {
 background: linear-gradient(135deg, var(--guinda-d) 0%, #3d0615 100%);
 color: #fff;
@@ -42,7 +41,7 @@ color: #ead4da;
 max-width: 62ch;
 }
 
-/* Pestañas / Filtros */
+
 .tabs {
 display: flex;
 gap: 0.65rem;
@@ -70,7 +69,7 @@ box-shadow: var(--shadow-sm);
 transform: translateY(-1px);
 }
 
-/* Cuadrícula de tarjetas */
+
 .grid {
 display: grid;
 grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
@@ -128,7 +127,7 @@ border-radius: 3px;
 font-weight: 700;
 }
 
-/* Formularios */
+
 .fm {
 display: grid;
 gap: 1.35rem;
@@ -170,7 +169,7 @@ border-color: var(--guinda);
 box-shadow: 0 0 0 3px rgba(122, 18, 46, 0.12);
 }
 
-/* Libro de visitas / Mensajes */
+
 .lb {
 display: grid;
 grid-template-columns: 1fr 1.3fr;
@@ -210,7 +209,7 @@ color: var(--gris);
 overflow-wrap: anywhere;
 }
 
-/* Mapa / Recorrido Virtual */
+
 .mp {
 display: grid;
 grid-template-columns: 1.2fr 1fr;
@@ -294,7 +293,7 @@ margin-bottom: 0.5rem;
 color: var(--gris);
 }
 
-/* Galería Masonry */
+
 .mas {
 columns: 3 280px;
 column-gap: 1.2rem;
@@ -356,5 +355,27 @@ font-size: 0.86rem;
 @media (max-width: 960px) {
 .lb, .mp {
 grid-template-columns: 1fr;
+}
+}
+
+
+.tabs button:focus-visible,
+.gc:focus-visible,
+.ph:focus-visible {
+outline: 2px solid var(--guinda);
+outline-offset: 3px;
+}
+
+.ph:focus-within .cp {
+opacity: 1;
+transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+.msg, .gc, .ph, .pin, .tabs button, .ph .cp {
+transition: none;
+}
+.gc:hover, .msg:hover {
+transform: none;
 }
 }
