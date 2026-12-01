@@ -1,4 +1,4 @@
-const VERSION='museo-cetis69-v19';
+const VERSION='museo-cetis69-v20';
 const PESADOS='museo-cetis69-pesados-v1';   
 const EXTRA='museo-cetis69-extra-v1';       
 const MAX_EXTRA=60;
@@ -10,7 +10,7 @@ const NUCLEO=[
  'datos.json','manifest.webmanifest',
  'nix-alegre.png','nix-confundido.png','nix-enojado.png','nix-hablando.gif','nix-pensando.png','nix-sorprendido.png','nix-triste.png','nix-escuchando.png',
  'icono-180.png','icono-192.png','icono-512.png','icono-512.jpg','nix-avatar-sm.png','hero-fachada.jpg','fondo-nav.jpg',
- '1980.jpeg','1990.jpeg','1992.jpeg','2000.jpeg','2010.jpg','alumnos.jpg','aniversario.jpeg','baile.jpg','cetis69.jpg','comunidad.jpg','panteras.jpg'
+ '1980.jpeg','1990.jpeg','1992.jpeg','2000.jpeg','2010.jpg','alumnos.jpg','aniversario.jpeg','baile.jpg','cetis69.jpg','comunidad.jpg','panteras.jpg','sin-foto.jpeg'
 ];
 const LISTA_PESADOS=['arbol.glb','cetis69.glb','fuente.glb','museo3.1.glb','pantera.glb','pasto.glb','mapa-museo3D.png'];
 const ES_PESADO=/\.glb$|mapa-museo3d\.png$/i;
