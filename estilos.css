@@ -24,13 +24,17 @@ section{padding:clamp(4rem,9vw,8rem) var(--pad)}
 .slot span.tag{position:absolute;left:.8rem;bottom:.6rem;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:#8a7f83}
 .full{width:100vw;margin-left:calc(50% - 50vw)}
 
-#loader{position:fixed;inset:0;z-index:999;background:var(--guinda-d);display:grid;place-items:center;color:#fff;transition:opacity .8s,visibility .8s}
+#loader{position:fixed;inset:0;z-index:999;background:#fbf7f4;display:grid;place-items:center;color:var(--guinda-d);transition:opacity .8s,visibility .8s}
 #loader.off{opacity:0;visibility:hidden}
-.ld{text-align:center}
-.ld h2{font-weight:700;font-size:clamp(2rem,8vw,4rem);letter-spacing:.3em;margin-right:-.3em}
-.ld p{font-size:.7rem;letter-spacing:.4em;margin-top:.6rem;opacity:.7}
-.ld .bar{width:min(240px,60vw);height:1px;background:rgba(255,255,255,.25);margin:2rem auto 0;overflow:hidden}
-.ld .bar i{display:block;height:100%;width:0;background:#fff;animation:load 1.6s ease forwards}
+.ld-wrap{position:relative;width:min(88vw,620px)}
+.ld-svg{display:block;width:100%;height:auto;overflow:visible}
+.ld-l{fill:none;stroke:url(#ld-g);stroke-width:26;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:0 360;stroke-dashoffset:365;animation:ldDash 2.4s ease-in-out infinite,ldOffset 2.4s linear infinite;animation-delay:calc(var(--i)*.12s)}
+.ld-f{fill:url(#ld-g);opacity:0;animation:ldFill 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.12s)}
+@keyframes ldDash{0%{stroke-dasharray:0 1 359 0}50%{stroke-dasharray:0 359 1 0}100%{stroke-dasharray:359 1 0 0}}
+@keyframes ldOffset{0%{stroke-dashoffset:365}100%{stroke-dashoffset:5}}
+@keyframes ldFill{0%,30%{opacity:0}60%,85%{opacity:1}100%{opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.ld-l{animation:none;stroke-dasharray:none}.ld-f{animation:none;opacity:1}}
 @keyframes load{to{width:100%}}
 
 nav{position:fixed;top:0;left:0;right:0;height:calc(var(--nav) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--pad) 0;z-index:90;display:flex;align-items:center;justify-content:space-between;transition:.4s;color:#fff}
