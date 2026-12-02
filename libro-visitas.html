@@ -10,6 +10,16 @@
 <meta name="description" content="Libro de visitas del Museo Digital CETIS 69: deja tu mensaje, una felicitación o un recuerdo para la comunidad.">
 <meta property="og:title" content="Libro de visitas · CETIS 69">
 <meta property="og:type" content="website">
+<meta property="og:description" content="Libro de visitas del Museo Digital CETIS 69: deja tu mensaje, una felicitación o un recuerdo para la comunidad.">
+<meta property="og:url" content="https://mudicet69.github.io/Mudicet69/libro-visitas.html">
+<meta property="og:image" content="https://mudicet69.github.io/Mudicet69/og-museo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MUDICET69, Museo Digital del CETIS 69, sobre una fotografía de la fachada del plantel.">
+<meta property="og:site_name" content="Museo Digital CETIS 69">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mudicet69.github.io/Mudicet69/libro-visitas.html">
 <title>Libro de visitas · Museo Digital CETIS 69</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,8 +39,6 @@
 .like:hover:not(:disabled){background:var(--guinda);color:#fff;border-color:var(--guinda)}
 .like.on,.like:disabled{background:var(--guinda);color:#fff;border-color:var(--guinda);cursor:default}
 .ver{margin:1.6rem auto 0;display:flex}
-.fm .chk{display:flex;gap:.8rem;align-items:flex-start;font-size:.82rem;color:var(--gris);text-transform:none;letter-spacing:normal;font-weight:300;margin:1rem 0}
-.fm .chk input{width:auto;padding:0;border:0;margin-top:.3rem;accent-color:var(--guinda)}
 .filtros button:focus-visible,.like:focus-visible,.ver:focus-visible,.fm .btn:focus-visible{outline:2px solid var(--guinda);outline-offset:3px}
 .fm .btn:disabled{opacity:.6;cursor:wait}
 .ok.err{border-left-color:#b3261e;background:#fbeceb}
@@ -54,7 +62,7 @@
 <div id="loader"><div class="ld"><h2>CETIS 69</h2><p>MUSEO DIGITAL</p><div class="bar"><i></i></div></div></div>
 <nav id="nav" class="solid"></nav>
 <header class="phead"><div class="rv"><div class="eyebrow">Comunidad</div><h1 class="title">Libro de <b>visitas</b></h1><p>Cuéntanos qué te pareció el recorrido, comparte una felicitación o un recuerdo con la comunidad del CETIS 69.</p></div></header>
-<section><div class="lb"><form id="f" class="fm"><label>Nombre<input id="nm" required maxlength="60" autocomplete="name"></label><label>Eres<select id="rl"><option>Exalumno</option><option>Alumno</option><option>Docente</option><option>Visitante</option></select></label><label>Mensaje<textarea id="ms" required maxlength="400" rows="5"></textarea></label><label class="chk"><input type="checkbox" id="cons" required> He leído el <a href="aviso-privacidad.html">Aviso de privacidad</a> y acepto que mi mensaje se publique, tras revisión, citando el nombre que escribí.</label><button class="btn" type="submit">Enviar <i class="fa-solid fa-paper-plane"></i></button><p style="font-size:.74rem;color:var(--gris);margin:.6rem 0 0">Al enviar aceptas los <a href="terminos.html">Términos</a> y el <a href="aviso-privacidad.html">Aviso de privacidad</a> del museo.</p></form><div><div class="eyebrow">Mensajes <span id="ct"></span></div><div id="ls" aria-live="polite"></div></div></div></section>
+<section><div class="lb"><form id="f" class="fm"><label>Nombre<input id="nm" required maxlength="60" autocomplete="name"></label><label>Eres<select id="rl"><option>Exalumno</option><option>Alumno</option><option>Docente</option><option>Visitante</option></select></label><label>Mensaje<textarea id="ms" required maxlength="400" rows="5"></textarea></label><button class="btn" type="submit">Enviar <i class="fa-solid fa-paper-plane"></i></button><p style="font-size:.74rem;color:var(--gris);margin:.6rem 0 0">Al enviar aceptas los <a href="terminos.html">Términos</a> y el <a href="aviso-privacidad.html">Aviso de privacidad</a> del museo.</p></form><div><div class="eyebrow">Mensajes <span id="ct"></span></div><div id="ls" aria-live="polite"></div></div></div></section>
 <footer></footer>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="comun.js"></script>
@@ -201,7 +209,7 @@ f.addEventListener('submit',async e=>{
  try{ult=+localStorage.getItem(KT)||0}catch(_){}
  if(Date.now()-ult<ESPERA){mostrar('Espera unos segundos antes de enviar otro mensaje.',true);return}
  const o={n:nm.value.trim(),r:rl.value,m:ms.value.trim()};
- if(o.n.length<2||o.m.length<10){mostrar("Escribe tu nombre y un mensaje de al menos 10 caracteres.",true);return}
+ if(o.n.length<2||o.m.length<10)return;
  btn.disabled=true;btn.innerHTML='Enviando…'+loaderHTML;
  try{
   const S=await NUBE.cargar();
