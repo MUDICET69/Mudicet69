@@ -28,25 +28,190 @@
 <link rel="stylesheet" href="estilos.css">
 <link rel="stylesheet" href="paginas.css">
 <style>
-.skip{position:absolute;left:-999px;top:0;z-index:300;background:#fff;color:var(--guinda);padding:.7rem 1.1rem;font-size:.75rem;letter-spacing:.12em;font-weight:600}
-.skip:focus{left:1rem;top:1rem}
+
+.estado{margin:-1.2rem 0 1.8rem;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+article.gc{position:relative;cursor:pointer;border-top:4px solid var(--guinda)}
+.placa-medio{display:grid;align-content:center;justify-items:center;gap:.5rem;padding:1rem;text-align:center;background:radial-gradient(circle at 50% 40%,#fff 0%,#f3eeee 60%,#e6dcdc 100%);color:var(--guinda)}
+.placa-medio::before{content:"";position:absolute;inset:10px;border:1px solid rgba(122,18,46,.25);pointer-events:none}
+.placa-medio>*{position:relative;z-index:1}
+.placa-medio>i{font-size:2.2rem;color:#b8922b}
+.placa-logro{font-size:1.05rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.2;color:var(--guinda)}
+.placa-sobre{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:1.6rem 1rem .7rem;background:linear-gradient(0deg,rgba(60,6,20,.9),transparent);color:#fff;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.placa-cartela{display:block;margin-bottom:.3rem}
+.placa-texto{margin-top:.5rem;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gc-cta{margin-top:.9rem;font:inherit;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--guinda);background:none;border:1px solid var(--guinda);padding:.55rem .9rem;cursor:pointer;transition:.3s}
+.gc-cta:hover,.gc-cta:focus-visible{background:var(--guinda);color:#fff}
+.gc-cta i{margin-left:.3rem}
+.vacio{grid-column:1/-1;padding:2.5rem 1.2rem;text-align:center;color:var(--gris);border:1px dashed var(--linea);font-weight:300;line-height:1.7}
+.vacio a{color:var(--guinda);font-weight:600}
+
+#mImg>img{object-fit:contain;background:#14090d}
+.mtxt .cedula{margin:1.4rem 0 0;display:grid;gap:.8rem}
+.mtxt .cedula dt{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--guinda);font-weight:600}
+.mtxt .cedula dd{margin:.15rem 0 0;font-size:.85rem;color:var(--gris);font-weight:300;line-height:1.6}
+.mtxt .cedula-falta{margin:1.2rem 0 0;font-size:.78rem;font-style:italic;color:var(--gris);font-weight:300;line-height:1.6}
+.mtxt .cedula-falta a{color:var(--guinda);font-weight:600}
+.mtxt .cedula-pie{margin:1.2rem 0 0;display:flex;gap:.6rem;align-items:center;font-size:.72rem;letter-spacing:.08em;color:var(--guinda);font-weight:600}
 </style>
 </head>
 <body>
-<a href="#c" class="skip">Saltar al contenido</a>
+<a href="#contenido" class="skip">Saltar al contenido</a>
 <div id="loader"><div class="ld"><h2>CETIS 69</h2><p>MUSEO DIGITAL</p><div class="bar"><i></i></div></div></div>
 <nav id="nav" class="solid"></nav>
 <header class="phead"><div class="rv"><div class="eyebrow">Reconocimientos</div><h1 class="title">Salón de la <b>fama</b></h1><p>Trofeos, medallas y reconocimientos de los equipos representativos del plantel en torneos locales, estatales y nacionales.</p></div></header>
-<section id="c"><div class="tabs"><button class="on" data-f="all">Todos</button><button data-f="d">Deportivo</button><button data-f="c">Cultural</button></div><div class="grid" id="grid"></div></section>
+
+<main id="contenido">
+<section>
+<div class="tabs" role="group" aria-label="Filtrar por categoría">
+<button type="button" class="on" data-f="all" aria-pressed="true">Todos</button>
+<button type="button" data-f="d" aria-pressed="false">Deportivo</button>
+<button type="button" data-f="c" aria-pressed="false">Cultural</button>
+</div>
+<p class="estado" id="estado" aria-live="polite"></p>
+<div class="grid" id="grid"></div>
+</section>
+</main>
+
 <footer></footer>
 <script src="comun.js"></script>
 <script>
-DATOS.then(D=>{
-const it=D.premios;
-let f='all';const g=$('#grid');
-function draw(){g.innerHTML='';it.forEach((o,i)=>{if(f!=='all'&&o.c!==f)return;const b=document.createElement('button');b.className='gc';b.innerHTML=`<figure class="slot" data-slot="salon-${i+1}"><i class="fa-solid fa-${o.c==='d'?'trophy':'music'}"></i></figure><div class="gb"><span class="badge">${o.l} · ${o.y}</span><h3>${o.n}</h3><p>${o.p}</p></div>`;b.onclick=()=>openM({n:o.n,r:o.l+' · '+o.y+' · '+o.p,d:o.d,k:'salon-'+(i+1)});g.append(b)})}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));draw()});
-draw();
+DATOS.catch(()=>({})).then(D=>{
+
+ const EMAIL='mudicet69@gmail.com';
+ const AMBITOS={local:'Local',estatal:'Estatal',nacional:'Nacional'};
+ const limpia=v=>String(v??'').trim();
+ const lista=v=>Array.isArray(v)?v.map(limpia).filter(Boolean).join(', '):limpia(v);
+ const okFoto=u=>typeof u==='string'&&/^(https:\/\/\S+|[\w\-.\/]+\.(?:jpe?g|png|webp))$/i.test(u.trim());
+ const mk=(tag,cls,texto)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texto!=null)n.textContent=texto;return n};
+ const enlaceCorreo=()=>{const a=mk('a','',EMAIL);a.href='mailto:'+EMAIL;return a};
+ const iconoDe=f=>f.c==='c'?'fa-music':'fa-trophy';
+
+ const fichas=(Array.isArray(D.premios)?D.premios:[]).map((x,i)=>{
+  const o=x&&typeof x==='object'?x:{};
+  const ambito=limpia(o.p);
+  return {
+   i:i+1,
+   n:limpia(o.n)||'Reconocimiento del CETIS 69',
+   l:limpia(o.l)||'Reconocimiento',
+   y:limpia(o.y),
+   p:AMBITOS[ambito.toLowerCase()]||ambito,
+   c:o.c==='d'||o.c==='c'?o.c:'',
+   d:limpia(o.d),
+   foto:okFoto(o.foto)?o.foto.trim():'',
+   integrantes:lista(o.integrantes),
+   entrenador:limpia(o.entrenador),
+   sede:limpia(o.sede),
+   anecdota:limpia(o.anecdota)
+  };
+ });
+
+ const g=$('#grid'),estado=$('#estado'),botones=[...document.querySelectorAll('.tabs button')];
+ let filtro='all';
+
+ function pintarVisor(f){
+  const mi=$('#mImg');
+  mi.textContent='';
+  mi.classList.toggle('placa-medio',!f.foto);
+  if(f.foto){
+   const im=mk('img');im.src=f.foto;im.alt='Fotografía de '+f.n;
+   mi.append(im);
+  }else{
+   const ic=mk('i');ic.className='fa-solid '+iconoDe(f);ic.setAttribute('aria-hidden','true');
+   mi.append(ic,mk('span','placa-logro',f.l));
+  }
+ }
+
+ function pintarCedula(f){
+  $('#mD').parentElement.querySelectorAll('.cedula,.cedula-falta,.cedula-pie').forEach(x=>x.remove());
+  const dl=mk('dl','cedula'),faltan=[];
+  const campos=[
+   ['Integrantes',f.integrantes],
+   ['Entrenador o asesor',f.entrenador],
+   ['Sede del torneo',f.sede],
+   ['Anécdota del logro',f.anecdota]
+  ];
+  campos.forEach(([t,v])=>{
+   if(v){dl.append(mk('dt','',t),mk('dd','',v))}
+   else faltan.push(t.toLowerCase());
+  });
+  const nodos=[];
+  if(dl.children.length)nodos.push(dl);
+  if(faltan.length){
+   const aviso=mk('p','cedula-falta','Todavía no documentamos: '+faltan.join(', ')+'. Si tienes esta información, escríbenos a ');
+   aviso.append(enlaceCorreo(),'.');
+   nodos.push(aviso);
+  }
+  const pie=mk('p','cedula-pie');
+  pie.innerHTML='<i class="fa-solid fa-paw" aria-hidden="true"></i> Un logro de las Panteras del CETIS 69, que suma a la memoria del plantel.';
+  nodos.push(pie);
+  $('#mD').after(...nodos);
+ }
+
+ function abrirCedula(f){
+  openM({n:f.n,r:[f.l,f.y,f.p].filter(Boolean).join(' · '),d:f.d||'Sin descripción por ahora.',k:'salon-'+f.i,th:false});
+  pintarVisor(f);
+  pintarCedula(f);
+ }
+
+ function tarjeta(f){
+  const art=mk('article','gc placa');
+  art.id='premio-'+f.i;
+  art.dataset.abrir='';
+  if(f.c)art.dataset.c=f.c;
+
+  const fig=mk('figure','slot');
+  fig.dataset.slot='salon-'+f.i;
+  if(f.foto){
+   const im=mk('img');im.src=f.foto;im.alt='Fotografía de '+f.n;im.loading='lazy';im.decoding='async';
+   fig.append(im,mk('span','placa-sobre',f.l));
+  }else{
+   fig.classList.add('placa-medio');
+   const ic=mk('i');ic.className='fa-solid '+iconoDe(f);ic.setAttribute('aria-hidden','true');
+   fig.append(ic,mk('span','placa-logro',f.l));
+  }
+
+  const gb=mk('div','gb');
+  gb.append(mk('span','badge placa-cartela',[f.p,f.y].filter(Boolean).join(' · ')||'Por documentar'));
+  gb.append(mk('h3','',f.n));
+  if(f.d)gb.append(mk('p','placa-texto',f.d));
+  const cta=mk('button','gc-cta');
+  cta.type='button';
+  cta.setAttribute('aria-label','Ver cédula de '+f.n);
+  cta.innerHTML='Ver cédula <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
+  gb.append(cta);
+
+  art.append(fig,gb);
+  art.addEventListener('click',()=>abrirCedula(f));
+  return art;
+ }
+
+ function avisoVacio(texto){
+  const p=mk('p','vacio',texto+' ¿Conoces un logro histórico del CETIS 69, como un trofeo, una medalla o el puesto de algún equipo? Escríbenos a ');
+  p.append(enlaceCorreo(),' para documentarlo.');
+  return p;
+ }
+
+ function filtrar(){
+  let visibles=0;
+  g.querySelectorAll('article.gc').forEach(a=>{
+   const ver=filtro==='all'||a.dataset.c===filtro;
+   a.hidden=!ver;
+   if(ver)visibles++;
+  });
+  const previo=g.querySelector('.vacio');
+  if(previo)previo.remove();
+  if(!visibles)g.append(avisoVacio(fichas.length?'No hay reconocimientos de esta categoría por ahora.':'Todavía no hay reconocimientos registrados en esta vitrina.'));
+  estado.textContent=!fichas.length?'':visibles?`Mostrando ${visibles} ${visibles===1?'reconocimiento':'reconocimientos'}`:'Sin reconocimientos en esta categoría';
+ }
+
+ botones.forEach(b=>b.addEventListener('click',()=>{
+  filtro=b.dataset.f;
+  botones.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
+  filtrar();
+ }));
+
+ fichas.forEach(f=>g.append(tarjeta(f)));
+ filtrar();
 });
 </script>
 </body>
