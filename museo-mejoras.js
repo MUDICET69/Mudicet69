@@ -1,4 +1,3 @@
-
 import * as THREE from "three";
 
 const esTactil = matchMedia("(pointer: coarse)").matches;
@@ -169,3 +168,49 @@ conApi((M) => {
 
   setInterval(() => { if (T.on && !visor.classList.contains("inmersivo")) fin(); }, 700);
 });
+
+
+if (new URLSearchParams(location.search).has("perf")) {
+  conApi((M) => {
+    const panel = document.createElement("pre");
+    panel.id = "mjPerf";
+    panel.style.cssText = "position:fixed;left:.5rem;top:.5rem;z-index:99999;margin:0;padding:.5rem .7rem;background:rgba(0,0,0,.8);color:#9fffb0;font:11px/1.35 ui-monospace,Consolas,monospace;pointer-events:none;white-space:pre;max-width:94vw;overflow:hidden";
+    document.body.appendChild(panel);
+    const eventos = [];
+    const t0 = performance.now();
+    const marca = (ms, tipo) => {
+      eventos.push(((performance.now() - t0) / 1000).toFixed(1) + "s  " + tipo + "  " + Math.round(ms) + " ms");
+      if (eventos.length > 8) eventos.shift();
+    };
+    try {
+      new PerformanceObserver((lista) => lista.getEntries().forEach((e) => marca(e.duration, "tarea larga"))).observe({ type: "longtask", buffered: true });
+    } catch (e) { /* este navegador no mide tareas largas */ }
+    let ult = performance.now(), cuadros = 0, acum = 0, peor = 0;
+    (function bucle(ahora) {
+      const dt = ahora - ult;
+      ult = ahora; cuadros++; acum += dt;
+      if (dt > peor) peor = dt;
+      if (dt > 120) marca(dt, "cuadro lento");
+      requestAnimationFrame(bucle);
+    })(performance.now());
+    setInterval(() => {
+      const r = M.renderer, i = r.info;
+      const fps = acum ? (cuadros * 1000) / acum : 0;
+      const prom = cuadros ? acum / cuadros : 0;
+      const mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB JS" : "n/d";
+      const tam = r.getSize(new M.THREE.Vector2());
+      panel.textContent = [
+        "MUSEO · diagnóstico  (perfil: " + (M.PERFIL ? M.PERFIL.nivel : "?") + ")",
+        "FPS " + fps.toFixed(0) + " · cuadro " + prom.toFixed(1) + " ms · peor " + peor.toFixed(0) + " ms",
+        "llamadas " + i.render.calls + " · triángulos " + i.render.triangles.toLocaleString("es"),
+        "geometrías " + i.memory.geometries + " · texturas " + i.memory.textures + " · programas " + (i.programs ? i.programs.length : "?"),
+        "resolución " + Math.round(tam.x * r.getPixelRatio()) + "×" + Math.round(tam.y * r.getPixelRatio()) + " (×" + r.getPixelRatio().toFixed(2) + ")",
+        "sombras " + (r.shadowMap.enabled ? "sí" : "no") + " · mapa Sol " + (M.sol ? M.sol.shadow.mapSize.x : "?") + " px · memoria " + mem,
+        "estado: " + (M.listo ? "listo" : "cargando") + " · " + (M.activo ? "dentro" : "portada/pausa"),
+        "--- últimos tirones ---",
+        eventos.length ? eventos.join("\n") : "(ninguno)"
+      ].join("\n");
+      cuadros = 0; acum = 0; peor = 0;
+    }, 500);
+  });
+}
