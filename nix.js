@@ -73,6 +73,12 @@ function tarjeta(c){
  const u=seguro(destino(c.u));
  a.href=u;
  if(c.ext){a.target='_blank';a.rel='noopener noreferrer'}
+ if(c.img){
+  const im=el('img','nix-card-img');
+  im.src=seguro(c.img);im.alt='';im.loading='lazy';im.decoding='async';
+  im.onerror=()=>im.remove();
+  a.appendChild(im);
+ }
  const b=el('span','nix-card-b');
  if(c.k)b.appendChild(el('small','nix-k',c.k));
  b.appendChild(el('b','nix-t',c.t));
@@ -543,6 +549,22 @@ function montar(){
  }
 }
 
+const DIN_KEY='nix_dinamico',DIN_TTL=10*60*1000;
+async function cargarDinamico(){
+ try{
+  const g=JSON.parse(sessionStorage.getItem(DIN_KEY)||'null');
+  if(g&&Date.now()-g.ts<DIN_TTL)return g;
+ }catch(e){}
+ try{
+  await nubeFB();
+  if(!w.NUBE||!w.NUBE.aprobados)return null;
+  const [archivoDocs,libroDocs]=await Promise.all([w.NUBE.aprobados('archivo',24),w.NUBE.aprobados('libro',40)]);
+  const g={ts:Date.now(),archivo:archivoDocs.map(x=>x.data()),libro:libroDocs.map(x=>x.data())};
+  try{sessionStorage.setItem(DIN_KEY,JSON.stringify(g))}catch(e){}
+  return g;
+ }catch(e){console.warn('[nix] no se pudo cargar lo subido al museo:',e&&e.message);return null}
+}
+
 function cargarIA(D,i){
  const nombres=['nix-ai.js','nix-ia.js'];
  i=i||0;
@@ -566,5 +588,9 @@ datos.then(D=>D,()=>null).then(D=>{
  iaActiva=!!(cfgIA&&cfgIA.activa===true&&cfgIA.siteKey&&w.NixCerebro&&D);
  montar();
  if(iaActiva)cargarIA(D);
+ if(D&&w.NixCerebro)cargarDinamico().then(g=>{
+  if(!g)return;
+  cerebro=w.NixCerebro.crear(Object.assign({},D,{archivoVisitantes:g.archivo,libroVisitantes:g.libro}),{});
+ });
 });
 })();
