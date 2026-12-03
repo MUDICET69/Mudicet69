@@ -28,8 +28,6 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
 <link rel="stylesheet" href="estilos.css">
 <style>
-.skip{position:absolute;left:-999px;top:0;z-index:300;background:#fff;color:var(--guinda);padding:.7rem 1.1rem;font-size:.75rem;letter-spacing:.12em;font-weight:600}
-.skip:focus{left:1rem;top:1rem}
 #prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--guinda),#e8a5b4);z-index:95;transition:width .12s linear}
 .busca{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.8rem}
 #q{flex:1 1 320px;max-width:460px;font:inherit;font-weight:300;padding:.9rem 1.1rem;border:1px solid var(--linea);background:#fff}
@@ -54,29 +52,25 @@
 .fm .ayuda{font-size:.74rem;color:var(--gris);letter-spacing:normal;text-transform:none;font-weight:300}
 .fm .btn:disabled{opacity:.6;cursor:wait}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.ok.err{border-left-color:#b3261e;background:#fbeceb}
 #mImg>img{object-fit:contain;background:#14090d}
-.loader-envio{display:inline-flex;align-items:center;vertical-align:middle;margin-left:.5rem}
-.loader-envio #cloudEnvio{width:22px;height:22px}
-.loader-envio #cloudEnvio rect{fill:#4387f4}
-.loader-envio #cloudEnvio g:nth-child(3){transform-origin:50% 72.8938%;fill:#80b1ff;filter:drop-shadow(0 0 4px rgba(0,0,0,.4));animation:envioGiro 1s linear infinite}
-.loader-envio #shapesEnvio g g circle{animation:envioNube 2s linear infinite}
-.loader-envio #shapesEnvio g g circle:nth-child(2){animation-delay:-.667s}
-.loader-envio #shapesEnvio g g circle:nth-child(3){animation-delay:-1.333s}
-.loader-envio svg #linesEnvio g line{stroke-width:5;transform-origin:50% 50%;rotate:-65deg;animation:envioLineas .75s linear infinite}
-@keyframes envioGiro{0%{transform:rotate(0deg)}50%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
-@keyframes envioLineas{0%{transform:translateY(-10px)}100%{transform:translateY(8px)}}
-@keyframes envioNube{0%{cx:20;cy:60;r:15}50%{cx:50;cy:45;r:20}100%{cx:80;cy:60;r:15}}
+.vtag{position:absolute;top:.6rem;left:.6rem;z-index:1;display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .55rem;background:var(--guinda);color:#fff;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600}
+.ctx{font-size:.82rem;color:var(--gris);font-weight:300;margin:.6rem 0 0;line-height:1.6}
+.ctx b{color:var(--guinda);font-weight:600;letter-spacing:.08em;font-size:.66rem;text-transform:uppercase;margin-right:.3rem}
 </style>
 <link rel="stylesheet" href="paginas.css">
 </head>
 <body>
-<a href="#tb" class="skip">Saltar al archivo</a>
+<a href="#contenido" class="skip">Saltar al archivo</a>
 <div id="loader"><div class="ld"><h2>CETIS 69</h2><p>MUSEO DIGITAL</p><div class="bar"><i></i></div></div></div>
 <nav id="nav" class="solid"></nav>
 <header class="phead"><div class="rv"><div class="eyebrow">Memoria colectiva</div><h1 class="title">Archivo fotográfico y <b>de video</b></h1><p>Fotografías y videos de desfiles, semanas culturales, aniversarios y graduaciones. Si tienes un recuerdo, compártelo y ayuda a construir el museo.</p></div></header>
-<section><div class="tabs" id="tb"><button class="on" data-f="all">Todas</button><button data-f="198">1980s</button><button data-f="199">1990s</button><button data-f="200">2000s</button><button data-f="201">2010s</button><button data-f="202">2020s</button></div><div class="busca"><input type="search" id="q" placeholder="Buscar por evento, año, nombre o palabra" aria-label="Buscar en el archivo"><p class="estado" id="estado" aria-live="polite"></p></div><div class="mas" id="mas"></div></section>
-<section class="info" id="envia"><div class="rv"><div class="eyebrow">Manda tu recuerdo</div><h2 class="title">Comparte tu <b>fotografía</b> o video</h2></div><form id="f" class="fm" style="max-width:640px"><label>Nombre<input id="nm" required minlength="2" maxlength="60" autocomplete="name"></label><label>Año aproximado<input id="yr" type="number" min="1980" max="2026" required></label><label>Descripción o anécdota<textarea id="ds" required minlength="5" maxlength="300" rows="4"></textarea></label><label>Fotografía<input id="fl" type="file" accept="image/*" required><span class="ayuda">JPG, PNG o WebP. La reducimos automáticamente antes de subirla.</span></label><label>Enlace a un video (opcional)<input id="vd" type="url" maxlength="200" placeholder="https://youtu.be/…"><span class="ayuda">Si tu recuerdo es un video, súbelo a YouTube, Google Drive, Vimeo o Facebook, pega aquí el enlace y sube una captura como portada.</span></label><fieldset style="border:0;padding:0;margin:1rem 0 0"><legend style="font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-bottom:.4rem">¿Aparece alguna persona menor de edad?</legend><label class="chk"><input type="radio" name="men" value="no" checked> No</label><label class="chk"><input type="radio" name="men" value="si"> Sí</label></fieldset><label class="chk" id="labelTutor" hidden><input type="checkbox" id="tutor"> Cuento con la autorización de la madre, padre o tutor de la persona menor de edad para publicar esta fotografía. Entiendo que el equipo puede pedirme comprobarla.</label><label class="chk"><input type="checkbox" id="cons" required> Autorizo que el museo publique este recuerdo citando a quien lo aportó.</label><button class="btn" type="submit">Enviar recuerdo <i class="fa-solid fa-paper-plane"></i></button><div class="ok" id="ok" role="status" hidden></div></form><p class="ayuda" style="margin-top:.8rem">Al enviar aceptas los <a href="terminos.html">Términos</a> y el <a href="aviso-privacidad.html">Aviso de privacidad</a> del museo.</p></section>
+
+<main id="contenido">
+<section><div class="tabs" id="tb"><button class="on" data-f="all" aria-pressed="true">Todas</button><button data-f="198" aria-pressed="false">1980s</button><button data-f="199" aria-pressed="false">1990s</button><button data-f="200" aria-pressed="false">2000s</button><button data-f="201" aria-pressed="false">2010s</button><button data-f="202" aria-pressed="false">2020s</button></div><div class="busca"><input type="search" id="q" placeholder="Buscar por evento, año, nombre o palabra" aria-label="Buscar en el archivo"><p class="estado" id="estado" aria-live="polite"></p></div><div class="mas" id="mas"></div></section>
+
+<section class="info" id="envia"><div class="rv"><div class="eyebrow">Manda tu recuerdo</div><h2 class="title">Comparte tu <b>fotografía</b> o video</h2></div><form id="f" class="fm" style="max-width:640px"><label>Nombre<input id="nm" required minlength="2" maxlength="60" autocomplete="name"></label><label>Año aproximado<input id="yr" type="number" min="1980" max="2026" required></label><label>Evento o generación (opcional)<input id="ev" maxlength="80" placeholder="Ej. Semana cultural 2012, Generación 2015-2018"></label><label>Descripción o anécdota<textarea id="ds" required minlength="5" maxlength="300" rows="4"></textarea></label><label>Fotografía<input id="fl" type="file" accept="image/*" required aria-describedby="fl-ayuda"><span class="ayuda" id="fl-ayuda"><b>Obligatoria</b>, incluso si adjuntas un enlace de video: esta imagen funciona como portada. JPG, PNG o WebP; la reducimos automáticamente antes de subirla.</span></label><label>Enlace a un video (opcional)<input id="vd" type="url" maxlength="200" placeholder="https://youtu.be/…"><span class="ayuda">Si tu recuerdo es un video, súbelo a YouTube, Google Drive, Vimeo o Facebook, pega aquí el enlace y sube una captura como portada.</span></label><fieldset style="border:0;padding:0;margin:1rem 0 0"><legend style="font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-bottom:.4rem">¿Aparece alguna persona menor de edad?</legend><label class="chk"><input type="radio" name="men" value="no" checked> No</label><label class="chk"><input type="radio" name="men" value="si"> Sí</label></fieldset><label class="chk" id="labelTutor" hidden><input type="checkbox" id="tutor"> Cuento con la autorización de la madre, padre o tutor de la persona menor de edad para publicar esta fotografía. Entiendo que el equipo puede pedirme comprobarla.</label><label class="chk"><input type="checkbox" id="cons" required> Autorizo que el museo publique este recuerdo citando a quien lo aportó.</label><button class="btn" type="submit">Enviar recuerdo <i class="fa-solid fa-paper-plane"></i></button><div class="ok" id="ok" role="status" hidden></div></form><p class="ayuda" style="margin-top:.8rem">Al enviar aceptas los <a href="terminos.html">Términos</a> y el <a href="aviso-privacidad.html">Aviso de privacidad</a> del museo.</p></section>
+</main>
+
 <footer></footer>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="comun.js"></script>
@@ -86,8 +80,8 @@ if(typeof NUBE==='undefined'){document.body.insertAdjacentHTML('afterbegin','<di
 DATOS.catch(()=>({})).then(D=>{
 const KEY=(D.ajustes&&D.ajustes.imgbbKey)||'';
 const KT='cetis69_archivo_t',ESPERA=60000,MAX_ORIG=40*1024*1024,LADO=1920;
-const BASE=(D.archivo||[]).map((o,i)=>({...o,u:'',k:'archivo-'+(i+1)}));
 let nube=[],sesion=[],P=[],f='all',falloNube=false,cargando=true,subida=null;
+let hashAntes=null,hashCambiado=false;
 const mas=$('#mas'),q=$('#q'),fl=$('#fl'),form=$('#f'),ok=$('#ok');
 const tabs=[...$('#tb').querySelectorAll('button')];
 tabs.forEach(b=>b.dataset.label=b.textContent.trim());
@@ -99,6 +93,7 @@ const hp=form.querySelector('.hp');
 
 const okUrl=u=>typeof u==='string'&&/^https:\/\/i\.ibb\.co\//.test(u);
 const okVideo=u=>typeof u==='string'&&/^https:\/\/(www\.)?(youtube\.com|youtu\.be|drive\.google\.com|vimeo\.com|facebook\.com|fb\.watch)\//.test(u);
+const BASE=(D.archivo||[]).map((o,i)=>({...o,u:'',k:'archivo-'+(i+1)}));
 const decada=a=>String(Math.floor(a/10));
 const corto=s=>{s=String(s||'').trim();if(s.length<=60)return s;const c=s.slice(0,59),i=c.lastIndexOf(' ');return (i>30?c.slice(0,i):c).trimEnd()+'…'};
 
@@ -108,13 +103,12 @@ function aviso(txt,error){
  clearTimeout(tOk);tOk=setTimeout(()=>ok.hidden=true,error?10000:9000);
 }
 
-/* ---------- datos ---------- */
 function convertir(d){
  const x=d.data(),anio=+x.anio;
  if(!okUrl(x.imagen)||!(anio>=1980&&anio<=2100))return null;
  return {
-  id:d.id,anio,d:decada(anio),
-  c:corto(x.descripcion),desc:String(x.descripcion||''),nom:String(x.nombre||''),
+  id:d.id,anio,d:decada(anio),k:'rec-'+d.id,
+  c:corto(x.descripcion),desc:String(x.descripcion||''),nom:String(x.nombre||''),ev:String(x.evento||''),
   r:/^\d{1,5}\/\d{1,5}$/.test(x.ratio||'')?x.ratio:'4/3',
   u:x.imagen,th:okUrl(x.miniatura)?x.miniatura:'',video:okVideo(x.video)?x.video:''
  };
@@ -128,44 +122,43 @@ async function traer(){
  }catch(e){console.error(e);falloNube=true}
  cargando=false;
  armar();
+ abrirDesdeHash();
 }
 
-/* ---------- galería ---------- */
 function draw(){
  mas.innerHTML='';
- P.forEach(o=>{
-  if(f!=='all'&&o.d!==f)return;
-  const b=document.createElement('div');b.className='ph';b.tabIndex=0;if(o.k){b.id=o.k;b.dataset.abrir=''}b.setAttribute('role','button');b.style.aspectRatio=o.r;
-  const fg=document.createElement('figure');fg.className='slot';
-  if(o.u){
-   const im=document.createElement('img');im.src=o.th||o.u;im.alt=o.c;im.loading='lazy';im.decoding='async';fg.append(im);
-  }else{
-   if(o.k)fg.dataset.slot=o.k;
-   fg.innerHTML='<i class="fa-regular fa-image"></i>';
-  }
-  const cp=document.createElement('span');cp.className='cp';
-  cp.textContent=o.nom?o.c+' · '+o.anio+' · '+o.nom+(o.pend?' · En revisión':''):o.c+' · '+o.d+'0s';
-  b.append(fg,cp);
-  b.onclick=()=>{
-   openM({n:o.c,r:o.nom?o.anio+' · Aportó '+o.nom+(o.pend?' · En revisión':''):o.d+'0s',d:o.desc||'Sin descripción por ahora.',k:o.k||'',th:false});
-   pintarModal(o);
-  };
-  mas.append(b);
- });
+ P.forEach(o=>mas.append(tarjeta(o)));
  refreshTabs();
  aplicar();
+}
+function tarjeta(o){
+ const b=document.createElement('div');b.className='ph';b.tabIndex=0;b.setAttribute('role','button');
+ b.dataset.d=o.d||'';b.style.aspectRatio=o.r;
+ if(o.k){b.id=o.k;b.dataset.abrir=''}
+ const fg=document.createElement('figure');fg.className='slot';
+ if(o.u){const im=document.createElement('img');im.src=o.th||o.u;im.alt=o.c;im.loading='lazy';im.decoding='async';fg.append(im)}
+ else{if(o.k)fg.dataset.slot=o.k;fg.innerHTML='<i class="fa-regular fa-image" aria-hidden="true"></i>'}
+ const cuando=o.anio?String(o.anio):(o.d?o.d+'0s':'');
+ const cp=document.createElement('span');cp.className='cp';
+ cp.textContent=[o.c,o.ev,cuando,o.nom].filter(Boolean).join(' · ')+(o.pend?' · En revisión':'');
+ b.append(fg,cp);
+ if(okVideo(o.video)){const v=document.createElement('span');v.className='vtag';v.innerHTML='<i class="fa-solid fa-circle-play" aria-hidden="true"></i> Video';b.append(v)}
+ b.onclick=()=>abrirRecuerdo(o);
+ return b;
 }
 function refreshTabs(){
  tabs.forEach(b=>{
   const n=b.dataset.f==='all'?P.length:P.filter(o=>o.d===b.dataset.f).length;
   b.textContent=b.dataset.label+' ('+n+')';
-  b.setAttribute('aria-pressed',String(b.classList.contains('on')));
  });
 }
 function aplicar(){
  const t=q.value.trim().toLowerCase();
  let vis=0;
- mas.querySelectorAll('.ph').forEach(el=>{const v=!t||el.textContent.toLowerCase().includes(t);el.hidden=!v;if(v)vis++});
+ mas.querySelectorAll('.ph').forEach(el=>{
+  const v=(f==='all'||el.dataset.d===f)&&(!t||el.textContent.toLowerCase().includes(t));
+  el.hidden=!v;if(v)vis++;
+ });
  let txt=cargando?'Cargando recuerdos de la comunidad…':(vis?`Mostrando ${vis} ${vis===1?'recuerdo':'recuerdos'}`:'');
  if(falloNube)txt+=(txt?' · ':'')+'No se pudieron cargar los recuerdos de la comunidad';
  $('#estado').textContent=txt;
@@ -175,8 +168,8 @@ function aplicar(){
 }
 tabs.forEach(b=>b.addEventListener('click',()=>{
  f=b.dataset.f;
- tabs.forEach(x=>x.classList.toggle('on',x===b));
- draw();
+ tabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
+ aplicar();
 }));
 q.addEventListener('input',aplicar);
 
@@ -185,7 +178,6 @@ const tutorBox=$('#tutor'),tutorLbl=$('#labelTutor');
 function actualizarTutor(){const m=esMenor();tutorLbl.hidden=!m;if(!m)tutorBox.checked=false}
 document.querySelectorAll('input[name="men"]').forEach(r=>r.addEventListener('change',actualizarTutor));
 
-/* ---------- envío: ImgBB (imagen) + Firestore (datos) ---------- */
 fl.addEventListener('change',()=>{
  const a=fl.files[0];
  fl.setCustomValidity(a&&a.size>MAX_ORIG?'La foto pasa de 40 MB. Usa una versión más ligera.':'');
@@ -223,7 +215,7 @@ form.addEventListener('submit',async e=>{
  let ult=0;
  try{ult=+localStorage.getItem(KT)||0}catch(_){}
  if(Date.now()-ult<ESPERA){aviso('Espera un momento antes de enviar otro recuerdo.',true);return}
- const nombre=$('#nm').value.trim(),anio=parseInt($('#yr').value,10),desc=$('#ds').value.trim();
+ const nombre=$('#nm').value.trim(),anio=parseInt($('#yr').value,10),desc=$('#ds').value.trim(),evento=$('#ev').value.trim();
  const huella=[archivo.name,archivo.size,archivo.lastModified].join('|');
  btn.disabled=true;btn.innerHTML='Enviando…'+loaderHTML;
  try{
@@ -242,9 +234,10 @@ form.addEventListener('submit',async e=>{
   if(menor)reg.autorizacionTutor=true;
   if(okUrl(subida.thumb))reg.miniatura=subida.thumb;
   if(video)reg.video=video;
+  if(evento)reg.evento=evento;
   await S.addDoc(S.collection(S.db,'archivo'),reg);
-  avisarAdmin('Archivo fotográfico','Nombre: '+nombre+'\nAño: '+anio+'\nDescripción: '+desc+(video?'\nVideo: '+video:''));
-  sesion.unshift({c:corto(desc),desc,d:decada(anio),anio,nom:nombre,r:subida.ratio,u:subida.url,th:subida.thumb,video,pend:true});
+  avisarAdmin('Archivo fotográfico','Nombre: '+nombre+'\nAño: '+anio+'\nDescripción: '+desc+(evento?'\nEvento: '+evento:'')+(video?'\nVideo: '+video:''));
+  sesion.unshift({c:corto(desc),desc,d:decada(anio),anio,nom:nombre,ev:evento,r:subida.ratio,u:subida.url,th:subida.thumb,video,pend:true});
   try{localStorage.setItem(KT,String(Date.now()))}catch(_){}
   subida=null;
   form.reset();
@@ -259,7 +252,6 @@ form.addEventListener('submit',async e=>{
  }
 });
 
-/* ---------- visor (modal) ---------- */
 const mbox=modal.querySelector('.mbox');
 mbox.insertAdjacentHTML('beforeend','<button class="mnav mprev" type="button" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><button class="mnav mnext" type="button" aria-label="Foto siguiente"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>');
 const sh=document.createElement('button');
@@ -276,15 +268,39 @@ function pintarModal(o){
  const mi=$('#mImg');
  mi.textContent='';
  if(o.u){const im=document.createElement('img');im.src=o.u;im.alt=o.c;mi.append(im)}
- else mi.innerHTML='<i class="fa-regular fa-image"></i>';
- mbox.querySelectorAll('.mvid').forEach(x=>x.remove());
- if(o.video){
+ else mi.innerHTML='<i class="fa-regular fa-image" aria-hidden="true"></i>';
+ mbox.querySelectorAll('.mvid,.ctx').forEach(x=>x.remove());
+ if(o.ev){const p=document.createElement('p');p.className='ctx';p.innerHTML='<b>Evento o generación</b>';p.append(o.ev);$('#mD').after(p)}
+ if(okVideo(o.video)){
   const a=document.createElement('a');a.className='mshare mvid';a.href=o.video;a.target='_blank';a.rel='noopener noreferrer';
   a.innerHTML='<i class="fa-solid fa-circle-play" aria-hidden="true"></i><span>Ver video</span>';
   sh.before(a);
  }
 }
 
+function abrirRecuerdo(o){
+ if(!modal.classList.contains('on'))hashAntes=location.hash;
+ openM({n:o.c,r:o.nom?o.anio+' · Aportó '+o.nom+(o.pend?' · En revisión':''):o.d+'0s',d:o.desc||'Sin descripción por ahora.',k:o.k||'',th:false});
+ pintarModal(o);
+ history.replaceState(null,'',location.pathname+(o.k?'#'+o.k:''));
+ hashCambiado=true;
+}
+new MutationObserver(()=>{
+ if(!modal.classList.contains('on')&&hashCambiado){
+  hashCambiado=false;
+  history.replaceState(null,'',location.pathname+(hashAntes||''));
+ }
+}).observe(modal,{attributes:true,attributeFilter:['class']});
+function abrirDesdeHash(){
+ if(new URLSearchParams(location.search).get('ir')==='1')return;
+ let id='';
+ try{id=decodeURIComponent(location.hash.slice(1))}catch(_){}
+if(!id)return;
+const el=document.getElementById(id);
+if(!el||!el.classList.contains('ph'))return;
+el.scrollIntoView({block:'center'});
+setTimeout(()=>el.click(),300);
+}
 let cur=0,lastF=null;
 mas.addEventListener('click',e=>{
  const el=e.target.closest('.ph');
@@ -313,10 +329,8 @@ addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')paso(1);
  if(e.key==='ArrowLeft')paso(-1);
 });
-
 const prog=document.createElement('div');prog.id='prog';document.body.prepend(prog);
 addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight||1;prog.style.width=(scrollY/max*100)+'%'},{passive:true});
-
 armar();
 traer();
 });
