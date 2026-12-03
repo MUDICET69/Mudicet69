@@ -1,4 +1,3 @@
-
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -294,13 +293,27 @@ setTimeout(() => {
 
 if (esTactil) visor.classList.add("tactil");
 
-const DENSIDAD_MAX = 2;
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+/* Perfil de rendimiento: ajusta la calidad al equipo. Se puede forzar con ?calidad=bajo|medio|alto */
+const PERFIL = (() => {
+  const nucleos = navigator.hardwareConcurrency || 4;
+  const memoria = navigator.deviceMemory || 4;
+  const forzado = new URLSearchParams(location.search).get("calidad");
+  let nivel = esTactil ? "bajo" : nucleos >= 8 && memoria >= 8 ? "alto" : "medio";
+  if (forzado === "bajo" || forzado === "medio" || forzado === "alto") nivel = forzado;
+  const base = {
+    bajo: { densidad: 1.5, antialias: false, sombra: 2048, suave: false, paso: 3 },
+    medio: { densidad: 1.5, antialias: true, sombra: 2048, suave: false, paso: 3 },
+    alto: { densidad: 2, antialias: true, sombra: 4096, suave: true, paso: 2 }
+  };
+  return Object.assign({ nivel }, base[nivel]);
+})();
+const DENSIDAD_MAX = PERFIL.densidad;
+const renderer = new THREE.WebGLRenderer({ antialias: PERFIL.antialias, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, DENSIDAD_MAX));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = esTactil ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = PERFIL.suave ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
 renderer.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault());
 contenedor.appendChild(renderer.domElement);
 
@@ -319,7 +332,7 @@ escena.add(hemisferio);
 
 const sol = new THREE.DirectionalLight(0xfff4e0, 1);
 sol.castShadow = true;
-sol.shadow.mapSize.set(esTactil ? 2048 : 4096, esTactil ? 2048 : 4096);
+sol.shadow.mapSize.set(PERFIL.sombra, PERFIL.sombra);
 sol.shadow.bias = -0.0004;
 sol.shadow.normalBias = 0.3;
 sol.shadow.camera.left = -CONFIG.sombras.radio;
@@ -1731,6 +1744,74 @@ function fijarProgreso(p, texto) {
   if (texto) estado.textContent = texto;
 }
 
+/* ---------- Precalentamiento: compila los shaders y sube las texturas mientras se ve la pantalla de carga ---------- */
+const MAPAS_TEXTURA = ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "alphaMap", "lightMap", "bumpMap"];
+
+function limitarTextura(tex, max) {
+  const im = tex && tex.image;
+  if (!im) return;
+  const w = im.width || im.naturalWidth, h = im.height || im.naturalHeight;
+  if (!w || !h || Math.max(w, h) <= max) return;
+  const k = max / Math.max(w, h), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * k));
+  c.height = Math.max(1, Math.round(h * k));
+  const g = c.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  g.drawImage(im, 0, 0, c.width, c.height);
+  tex.dispose();
+  tex.image = c;
+  tex.needsUpdate = true;
+}
+
+let precalentando = false;
+async function precalentar() {
+  if (precalentando) return;
+  precalentando = true;
+  const respirar = () => new Promise((r) => setTimeout(r, 0));
+  const limite = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 8000))]);
+  try {
+    if (!listo) fijarProgreso(95, "Preparando gráficos");
+    const maxTex = PERFIL.nivel === "alto" ? 0 : PERFIL.nivel === "bajo" ? 1280 : 1536;
+    const texturas = new Set();
+    escena.traverse((o) => {
+      if (!o.material) return;
+      [].concat(o.material).forEach((m) => {
+        MAPAS_TEXTURA.forEach((k) => {
+          const tex = m[k];
+          if (!tex || !tex.isTexture || tex.isVideoTexture || tex.isCubeTexture) return;
+          if (k === "map" && maxTex && !m.transparent && !m.alphaTest) limitarTextura(tex, maxTex);
+          texturas.add(tex);
+        });
+      });
+    });
+    let n = 0;
+    for (const tex of texturas) {
+      try { renderer.initTexture(tex); } catch (error) { /* se subirá al dibujar */ }
+      if (++n % 2 === 0) await respirar();
+    }
+    const inicial = ambienteActual;
+    for (const clave of Object.keys(AMBIENTES)) {
+      aplicarAmbiente(clave);
+      await limite(renderer.compileAsync ? renderer.compileAsync(escena, camara) : Promise.resolve(renderer.compile(escena, camara)));
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(escena, camara);
+      await respirar();
+    }
+    aplicarAmbiente(inicial);
+  } finally {
+    precalentando = false;
+  }
+}
+
+/* cuando terminan de llegar árboles, pasto y fuentes, se compilan también (sin bloquear) */
+{
+  const dm = THREE.DefaultLoadingManager, previo = dm.onLoad;
+  dm.onLoad = function () {
+    if (previo) previo.call(this);
+    if (listo) precalentar().catch(() => {});
+  };
+}
+
 const cargador = new GLTFLoader();
 cargador.setMeshoptDecoder(MeshoptDecoder);
 cargador.setDRACOLoader(decodificadorDraco);
@@ -1756,7 +1837,7 @@ cargador.load(
     fijarProgreso(94, "Preparando colisiones");
     setTimeout(() => {
       construirColisiones();
-      finalizarCarga();
+      precalentar().catch((error) => console.warn("[museo] precalentamiento", error)).finally(finalizarCarga);
     }, 60);
   },
   (evento) => {
@@ -2219,7 +2300,7 @@ function actualizarPantallaVideo() {
   }
 }
 
-const resAuto = { niveles: [1, 0.85, 0.7], i: 0, acum: 0, n: 0, espera: 0, sinSubir: 0, bloqueada: false };
+const resAuto = { niveles: [1, 0.85, 0.7, 0.55], i: 0, acum: 0, n: 0, espera: 0, sinSubir: 0, bloqueada: false };
 const intervaloCuadro = 1000 / (esTactil ? 30 : 60);
 
 function adaptarResolucion(ms) {
@@ -2244,7 +2325,7 @@ function ajustarResolucion() {
   if (resAuto.bloqueada) return;
   const normal = Math.min(window.devicePixelRatio, DENSIDAD_MAX);
 
-  const objetivo = Math.max(Math.min(normal, 1.25), normal * resAuto.niveles[resAuto.i]);
+  const objetivo = Math.max(0.6, normal * resAuto.niveles[resAuto.i]);
   if (renderer.getPixelRatio() === objetivo) return;
   renderer.setPixelRatio(objetivo);
   ajustarTamano();
@@ -3338,7 +3419,10 @@ function crearGaleria(cfg) {
   if (!cfg.activo || !(cfg.imagenes || []).length) return;
   const lector = new THREE.TextureLoader();
   Promise.all(cfg.imagenes.map((img, i) => new Promise((resolver) => {
-    lector.load(img.archivo, (textura) => resolver({ img, i, textura }), undefined, () => {
+    lector.load(img.archivo, (textura) => {
+      try { limitarTextura(textura, esTactil ? 1024 : 2048); } catch (error) { /* sin cambios */ }
+      resolver({ img, i, textura });
+    }, undefined, () => {
       console.warn("No se encontró " + img.archivo);
       resolver(null);
     });
@@ -3678,6 +3762,9 @@ const tamanoBuffer = new THREE.Vector2();
 
 let ultimoCuadro = -Infinity;
 
+let ultimoRenderLento = 0;
+let cuadroSombra = 0;
+
 function animar(ahora) {
  
   if (ahora - ultimoCuadro < intervaloCuadro - 4) {
@@ -3717,7 +3804,19 @@ function animar(ahora) {
   });
 
   camara.rotation.set(pitch, yaw, 0);
-  if (vrActivo) renderizarVR(); else renderer.render(escena, camara);
+  /* Portada o pausa: se dibuja a baja frecuencia. Con el recorrido activo, el escenario es estático y los mapas de sombra
+     se refrescan solo cada pocos cuadros (el Sol y las luces no cambian entre cuadros). */
+  const lento = !activo && !vrActivo;
+  if (!lento || ahora - ultimoRenderLento > 80) {
+    if (lento) ultimoRenderLento = ahora;
+    const sombraAuto = renderer.shadowMap.autoUpdate;
+    if (sombraAuto) {
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = ++cuadroSombra % PERFIL.paso === 0;
+    }
+    if (vrActivo) renderizarVR(); else renderer.render(escena, camara);
+    if (sombraAuto) renderer.shadowMap.autoUpdate = true;
+  }
   if (visor.classList.contains("inmersivo") && !vrActivo) dibujarMapa();
   actualizarAudio();
   actualizarPantallaVideo();
@@ -4676,3 +4775,17 @@ function prepararAcceso() {
   document.getElementById("loginClave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrarAdmin(); });
 }
 prepararAcceso();
+
+try {
+  window.__museo = {
+    THREE, renderer, escena, camara, CONFIG, PERFIL, esTactil, visor, resAuto, centroPantalla, sol,
+    irA, apuntar, abrirInfo, entrar, ajustarResolucion, ajustarTamano,
+    get paradas() { return paradas; },
+    get listo() { return listo; },
+    get activo() { return activo; },
+    get modal() { return ui.modal; }
+  };
+  window.dispatchEvent(new Event("museo:api"));
+} catch (error) {
+  console.warn("[mejoras] no se pudo exponer la API", error);
+}
