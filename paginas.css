@@ -8,6 +8,7 @@ body{padding-top:var(--nav)}
 .tabs button.on,.tabs button:hover{background:var(--guinda);color:#fff;border-color:var(--guinda)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem}
 .gc{background:#fff;border:1px solid var(--linea);text-align:left;display:block;transition:.4s}
+.gc[hidden]{display:none}
 .gc:hover{transform:translateY(-6px);box-shadow:0 18px 40px -22px rgba(92,13,34,.5)}
 .gc .slot{aspect-ratio:4/3}
 .gb{padding:1.2rem 1.4rem}.gb h3{font-size:.95rem;font-weight:600;margin:.4rem 0 .2rem}.gb p{font-size:.82rem;color:var(--gris)}
@@ -27,8 +28,23 @@ body{padding-top:var(--nav)}
 .ainfo{margin:1.4rem 0}.ainfo h3{font-size:1.2rem;color:var(--guinda);margin-bottom:.5rem}.ainfo p{color:var(--gris)}
 .mas{columns:3 280px;column-gap:1rem}
 .ph{display:block;width:100%;margin-bottom:1rem;break-inside:avoid;position:relative;overflow:hidden}
+.ph[hidden]{display:none}
 .ph .slot{height:100%}
 .ph .cp{position:absolute;left:0;right:0;bottom:0;padding:1.6rem 1rem .8rem;color:#fff;font-size:.72rem;letter-spacing:.14em;text-align:left;background:linear-gradient(0deg,rgba(60,6,20,.9),transparent);opacity:0;transition:.4s}
 .ph:hover .cp{opacity:1}
 .ok{padding:1rem 1.2rem;background:var(--gris-c);border-left:2px solid var(--guinda);font-size:.85rem}
+.ok.err{border-left-color:#b3261e;background:#fbeceb}
+.skip{position:absolute;left:-999px;top:0;z-index:300;background:#fff;color:var(--guinda);padding:.7rem 1.1rem;font-size:.75rem;letter-spacing:.12em;font-weight:600}
+.skip:focus{left:1rem;top:1rem}
+.loader-envio{display:inline-flex;align-items:center;vertical-align:middle;margin-left:.5rem}
+.loader-envio #cloudEnvio{width:22px;height:22px}
+.loader-envio #cloudEnvio rect{fill:#4387f4}
+.loader-envio #cloudEnvio g:nth-child(3){transform-origin:50% 72.8938%;fill:#80b1ff;filter:drop-shadow(0 0 4px rgba(0,0,0,.4));animation:envioGiro 1s linear infinite}
+.loader-envio #shapesEnvio g g circle{animation:envioNube 2s linear infinite}
+.loader-envio #shapesEnvio g g circle:nth-child(2){animation-delay:-.667s}
+.loader-envio #shapesEnvio g g circle:nth-child(3){animation-delay:-1.333s}
+.loader-envio svg #linesEnvio g line{stroke-width:5;transform-origin:50% 50%;rotate:-65deg;animation:envioLineas .75s linear infinite}
+@keyframes envioGiro{0%{transform:rotate(0deg)}50%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes envioLineas{0%{transform:translateY(-10px)}100%{transform:translateY(8px)}}
+@keyframes envioNube{0%{cx:20;cy:60;r:15}50%{cx:50;cy:45;r:20}100%{cx:80;cy:60;r:15}}
 @media (max-width:960px){.lb,.mp{grid-template-columns:1fr}}
