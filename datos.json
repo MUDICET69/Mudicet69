@@ -218,15 +218,23 @@
    "s": [
     [
      "fa-bolt",
-     "Electricidad"
+     "Aire acondicionado"
     ],
     [
      "fa-calculator",
-     "Contabilidad"
+     "Refrigeración"
     ],
     [
      "fa-gears",
-     "Mecánica"
+     "Electromecanica"
+    ],
+    [
+     "fa-industry",
+     "Producción Industrial"
+    ],
+    [
+     "fa-screwdriver-wrench",
+     "Mecanicas y Herramientas"
     ]
    ],
    "docentes": [
@@ -255,19 +263,27 @@
    "s": [
     [
      "fa-bolt",
-     "Electricidad"
+     "Electromecanica"
     ],
     [
      "fa-calculator",
-     "Contabilidad"
+     "Producción Industrial"
     ],
     [
      "fa-gears",
-     "Mecánica"
+     "Informatica"
     ],
     [
      "fa-computer",
-     "Computación"
+     "computación"
+    ],
+    [
+     "fa-bolt",
+     "electricidad"
+    ],
+    [
+     "fa-users",
+     "administración de Recursos Humanos"
     ]
    ],
    "docentes": [
@@ -300,11 +316,11 @@
    "s": [
     [
      "fa-laptop-code",
-     "Informática"
+     "computación"
     ],
     [
      "fa-calculator",
-     "Contabilidad"
+     "administración de Recursos Humanos"
     ],
     [
      "fa-bolt",
@@ -312,7 +328,7 @@
     ],
     [
      "fa-leaf",
-     "Ecología"
+     "Mecanica"
     ]
    ],
    "docentes": [
@@ -345,19 +361,31 @@
    "s": [
     [
      "fa-laptop-code",
-     "Programación"
+     "Producción Industrial"
     ],
     [
      "fa-calculator",
-     "Contabilidad"
+     "Mecanica Industrial"
     ],
     [
      "fa-leaf",
-     "Ecología"
+     "Informatica"
     ],
     [
      "fa-bolt",
-     "Electricidad"
+     "Administración de Recursos Humanos"
+    ],
+    [
+     "fa-wrench",
+     "Mantenimiento"
+    ],
+    [
+     "fa-robot",
+     "Mecatronica"
+    ],
+    [
+     "fa-laptop-code",
+     "Programación"
     ]
    ],
    "docentes": [
@@ -406,7 +434,11 @@
     ],
     [
      "fa-solar-panel",
-     "Fuentes alternas"
+     "Fuentes alternas de Energía"
+    ],
+    [
+     "fa-robot",
+     "Mecatronica"
     ]
    ],
    "docentes": [
@@ -442,28 +474,28 @@
    "d": "Alumnos, docentes, personal y familias nos reunimos para conmemorar 46 años del CETis No. 69 formando técnicos en Cd. Obregón.Eventos como este fortalecen el orgullo y la identidad de nuestra comunidad Pantera.",
    "s": [
     [
-     "fa-spa",
-     "Cosmetología"
+     "fa-laptop-code",
+     "Programación"
     ],
     [
-     "fa-cart-shopping",
-     "E-commerce"
-    ],
-    [
-     "fa-brain",
-     "Inteligencia artificial"
-    ],
-    [
-     "fa-screwdriver-wrench",
-     "Mantenimiento industrial"
+     "fa-industry",
+     "Producción Industrial"
     ],
     [
      "fa-robot",
-     "Robótica y automatización"
+     "Mecatronica"
     ],
     [
-     "fa-headset",
-     "Soporte y gestión de las tecnologías informáticas"
+     "fa-users",
+     "Administración de Recursos Humanos"
+    ],
+    [
+     "fa-solar-panel",
+     "Fuentes Alternas de Energía"
+    ],
+    [
+     "fa-brain",
+     "Inteligencia Artificial"
     ]
    ],
    "docentes": [
