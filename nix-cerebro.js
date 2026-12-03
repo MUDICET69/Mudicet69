@@ -26,13 +26,14 @@ const GRUPOS={
  ciencia:['ciencia','cientifico','investigacion'],
  proyecto:['proyecto','prototipo','invento'],
  dejar:['dejar','dejo','deja','dejan','dejamos','escribir','escribo','firmar','firmo'],
- compartir:['compartir','comparto','comparte','enviar','envio','envia','mandar','mando','subir','subo']
+ compartir:['compartir','comparto','comparte','enviar','envio','envia','mandar','mando','subir','subo'],
+ libro:['libro','testimonio','testimonios','firma','firmas']
 };
 const CANON={};
 Object.keys(GRUPOS).forEach(k=>GRUPOS[k].forEach(p=>{CANON[stem(norm(p))]=k}));
-const KIND={exalumno:'Exalumnos',docente:'Docentes',premio:'Salón de la fama',evento:'Eventos',proyecto:'Proyectos de estudiantes',foto:'Archivo fotográfico',especialidad:'Oferta educativa',ciencia:'Ciencia',historia:'Línea del tiempo'};
-const KIND_PLURAL={'Exalumnos':'exalumnos','Docentes':'docentes','Salón de la fama':'reconocimientos','Eventos':'eventos','Proyectos de estudiantes':'proyectos de estudiantes','Archivo fotográfico':'recuerdos del archivo','Oferta educativa':'especialidades','Ciencia':'proyectos de ciencia','Línea del tiempo':'etapas de la línea del tiempo'};
-const TAGS={'Salón de la fama':'premio salon fama deporte cultural','Exalumnos':'exalumno egresado','Docentes':'docente maestro','Eventos':'evento','Proyectos de estudiantes':'proyecto estudiante','Archivo fotográfico':'foto archivo recuerdo','Oferta educativa':'especialidad carrera','Ciencia':'ciencia proyecto','Línea del tiempo':'historia etapa epoca','Créditos':'creditos equipo','Página':'pagina seccion','Ayuda':'ayuda como'};
+const KIND={exalumno:'Exalumnos',docente:'Docentes',premio:'Salón de la fama',evento:'Eventos',proyecto:'Proyectos de estudiantes',foto:'Archivo fotográfico',especialidad:'Oferta educativa',ciencia:'Ciencia',historia:'Línea del tiempo',libro:'Libro de visitas'};
+const KIND_PLURAL={'Exalumnos':'exalumnos','Docentes':'docentes','Salón de la fama':'reconocimientos','Eventos':'eventos','Proyectos de estudiantes':'proyectos de estudiantes','Archivo fotográfico':'recuerdos del archivo','Oferta educativa':'especialidades','Ciencia':'proyectos de ciencia','Línea del tiempo':'etapas de la línea del tiempo','Libro de visitas':'mensajes del libro de visitas'};
+const TAGS={'Salón de la fama':'premio salon fama deporte cultural','Exalumnos':'exalumno egresado','Docentes':'docente maestro','Eventos':'evento','Proyectos de estudiantes':'proyecto estudiante','Archivo fotográfico':'foto archivo recuerdo','Oferta educativa':'especialidad carrera','Ciencia':'ciencia proyecto','Línea del tiempo':'historia etapa epoca','Créditos':'creditos equipo','Página':'pagina seccion','Ayuda':'ayuda como','Libro de visitas':'libro visita mensaje testimonio firma'};
 const GEN=new Set(['plantel','escuela','cetis','museo','mudicet69','mudicet','digital'].map(w=>stem(norm(w))));
 const toks=s=>[...new Set(norm(s).split(' ').filter(w=>w&&!STOP.has(w)).map(w=>{const t=stem(w);return CANON[t]||t}))];
 const PH=/describe aqu[ií]|nombre del |nombre de la |texto sobre|descripci[oó]n breve|autores y especialidad|^materia$|lorem ipsum|por definir/i;
@@ -80,11 +81,16 @@ function crear(D,opc){
  (D.ciencia||[]).forEach(c=>add('Ciencia',c.n,(c.r||'')+'. '+(c.d||''),ini+'#ciencia'));
  (D.premios||[]).forEach(p=>add('Salón de la fama',p.n,[p.l,p.y,p.p].filter(Boolean).join(' · ')+'. '+(p.d||''),'salon-fama.html',{cat:p.c,tags:p.c==='d'?'deporte deportivo':'cultural cultura'}));
  (D.archivo||[]).forEach(a=>add('Archivo fotográfico',a.c,'Década de los '+a.d+'0s','archivo-fotografico.html',{dec:+(a.d+'0')}));
+
+ (D.archivoVisitantes||[]).forEach(a=>add('Archivo fotográfico',a.nombre,
+  (a.descripcion||'')+(a.anio?' (año '+a.anio+')':''),'archivo-fotografico.html',
+  {img:a.miniatura||a.imagen||null,dec:a.anio?Math.floor(a.anio/10)*10:null,year:a.anio||null,video:a.video||null}));
+ (D.libroVisitantes||[]).forEach(l=>add('Libro de visitas',l.n+(l.r?' ('+l.r+')':''),l.m,'libro-visitas.html'));
  const C=D.creditos||{};
  (C.equipo||[]).forEach(p=>add('Créditos',p.nombre,p.rol+(p.detalle?' · '+p.detalle:''),'creditos.html',{rol:p.rol}));
  (C.fuentes||[]).forEach(f=>add('Créditos',f.tipo,f.fuente,'creditos.html'));
  if(C.agradecimientos)add('Créditos','Agradecimientos',C.agradecimientos,'creditos.html');
- const CONOCIDAS=new Set(['sitio','ajustes','hitos','hitoImagenes','eventos','proyectos','exalumnos','ciencia','premios','archivo','creditos','offline']);
+ const CONOCIDAS=new Set(['sitio','ajustes','hitos','hitoImagenes','eventos','proyectos','exalumnos','ciencia','premios','archivo','creditos','offline','archivoVisitantes','libroVisitantes']);
  Object.keys(D).filter(k=>!CONOCIDAS.has(k)).forEach(k=>{
   const v=D[k],et=k.charAt(0).toUpperCase()+k.slice(1).replace(/([A-Z])/g,' $1').toLowerCase();
   const textos=o=>Object.values(o).filter(x=>typeof x==='string');
@@ -160,7 +166,7 @@ function crear(D,opc){
   'creditos.html':['¿Quién hizo el museo?','Recorrido guiado','Ponme a prueba','Contacto']
  };
  const sugerencias=pagina=>(SUG_PAG[(pagina||'').toLowerCase()]||SUG_BASE).slice();
- const card=(d,conTexto)=>({k:d.k,t:d.t,x:conTexto===false?'':(d.ph?'Los detalles de este espacio están en preparación.':corta(d.x,150)),u:d.u});
+ const card=(d,conTexto)=>({k:d.k,t:d.t,x:conTexto===false?'':(d.ph?'Los detalles de este espacio están en preparación.':corta(d.x,150)),u:d.u,img:d.img||null});
  const cardUrl=(k,t,u,x)=>({k,t,u,x:x||''});
  const R=(t,o)=>Object.assign({t,cards:[],chips:[]},o||{});
  const reales=l=>l.filter(d=>!d.ph);
@@ -289,7 +295,7 @@ function crear(D,opc){
   return ms>=1?mejor:null;
  };
 
- /* ---------- recorridos guiados ---------- */
+
  const PEND_ETAPA='El texto de esta etapa todavía se está completando.';
  function construirTour(id){
   const pasos=[];
@@ -320,7 +326,6 @@ function crear(D,opc){
  }
  const finTour=ctx=>R('Terminamos el recorrido. Cuando quieras, empezamos otro o te pongo a prueba con unas preguntas.',{chips:['Ponme a prueba','Recorrido por el museo','Sorpréndeme'],sinIA:true,ctx:Object.assign({},ctx,{tour:null,ult:null})});
 
- /* ---------- quiz ---------- */
  const mezcla=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  function generarQuiz(){
   const mk=(q,ok,otros,e)=>{
@@ -377,7 +382,7 @@ function crear(D,opc){
   const palabras=q.split(' ');
   const corto=palabras.length<=4;
 
-  /* quiz y recorrido en curso */
+
   if(ctx.quiz&&ctx.quiz.p&&ctx.quiz.p[ctx.quiz.i]){
    const Q=ctx.quiz,op=Q.p[Q.i].o.map(norm);
    if(/^(salir|terminar|cancelar|basta|ya no|detener)( quiz)?$/.test(q))return R('Dejamos el quiz. Cuando quieras, lo retomamos con uno nuevo.',{chips:['Otro quiz','Recorrido por la historia','Sorpréndeme'],sinIA:true,ctx:Object.assign({},ctx,{quiz:null})});
@@ -427,7 +432,6 @@ function crear(D,opc){
    return R('Soy **NIX AI**, el guardián del conocimiento de MUDICET69, el Museo Digital del CETIS 69. Soy un asistente virtual, no una persona: por ahora respondo buscando directamente en la información publicada en este museo y, si algo todavía no está, te lo digo en lugar de inventarlo.',{chips:['¿Qué puedes hacer?','¿Qué es el museo?','Sorpréndeme'],ctx});
   if(/\b(que (puedes|sabes|haces)|como funcionas|para que sirves|ayuda|ayudame|opciones)\b/.test(q))
    return R('Puedo:\n• Contarte la historia y las etapas del plantel.\n• Decirte qué especialidades hubo y qué había en un año o década.\n• Buscar personas, eventos, proyectos, reconocimientos y fotos.\n• Llevarte a cualquier sección ("llévame al Salón de la fama").\n• Explicarte cómo dejar un mensaje o compartir un recuerdo.\n• Guiarte paso a paso ("recorrido guiado") o ponerte a prueba con un quiz.',{chips:['Recorrido guiado','Ponme a prueba','¿Qué había en los 90s?'],ctx});
-  // Preguntas frecuentes (datos.json → "preguntas"): si la pregunta cae por completo en una de ellas, esa respuesta manda.
   const faqM=faqDirecta(crudo);
   if(faqM)return R('**'+faqM.t+'**\n'+faqM.x,{chips:['Línea del tiempo','Sorpréndeme'],ctx:Object.assign({},ctx,{ult:null})});
   if(/\b(contacto|contactar|telefono|llamar|numero de|correo|email|mail|direccion|horario|redes|facebook|instagram|tiktok)\b/.test(q)||/\b(donde (esta|queda|se ubica)|ubicacion|como llegar)\b.*\b(cetis|escuela|plantel|museo)\b/.test(q)){
