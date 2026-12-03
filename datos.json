@@ -731,7 +731,30 @@
   }
  ],
  "premios": [
-  
+  {
+   "n": "PRUEBA: equipo deportivo",
+   "l": "Primer lugar",
+   "y": "2025",
+   "p": "Estatal",
+   "c": "d",
+   "d": "Registro de prueba. Bórralo antes de publicar.",
+   "integrantes": ["Integrante 1", "Integrante 2"],
+   "entrenador": "Asesor de prueba",
+   "sede": "Sede de prueba",
+   "anecdota": "Texto de prueba."
+  },
+  {
+   "n": "PRUEBA: grupo cultural",
+   "l": "Segundo lugar",
+   "y": "2024",
+   "p": "Nacional",
+   "c": "c",
+   "d": "Registro de prueba. Bórralo antes de publicar.",
+   "integrantes": "Texto libre de prueba",
+   "entrenador": "",
+   "sede": "",
+   "anecdota": ""
+  }
  ],
  "archivo": [
   
