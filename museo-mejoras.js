@@ -170,6 +170,7 @@ conApi((M) => {
 });
 
 
+/* ---------- Diagnóstico: agrega ?perf=1 a la dirección para ver el rendimiento en pantalla ---------- */
 if (new URLSearchParams(location.search).has("perf")) {
   conApi((M) => {
     const panel = document.createElement("pre");
@@ -207,6 +208,7 @@ if (new URLSearchParams(location.search).has("perf")) {
         "resolución " + Math.round(tam.x * r.getPixelRatio()) + "×" + Math.round(tam.y * r.getPixelRatio()) + " (×" + r.getPixelRatio().toFixed(2) + ")",
         "sombras " + (r.shadowMap.enabled ? "sí" : "no") + " · mapa Sol " + (M.sol ? M.sol.shadow.mapSize.x : "?") + " px · memoria " + mem,
         "estado: " + (M.listo ? "listo" : "cargando") + " · " + (M.activo ? "dentro" : "portada/pausa"),
+        "carga: " + ((window.__museoMedidas || []).slice(-5).join(" · ") || "n/d"),
         "--- últimos tirones ---",
         eventos.length ? eventos.join("\n") : "(ninguno)"
       ].join("\n");
