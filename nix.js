@@ -368,14 +368,27 @@ async function enviar(txt){
  setExpresion('thinking');
  const pt=escribiendo();
  let r;
- try{r=cerebro.responder(txt,E.ctx)}
+ try{r=cerebro.responder(txt,E.ctx,pagina)}
  catch(e){r={t:'Tuve un problema al buscar eso. Prueba de nuevo con otras palabras.',cards:[],chips:[],ctx:E.ctx}}
  let ia=null;
  if(r.ia&&IA&&IA.disponible()){
-  try{ia=await IA.responder({pregunta:txt,docs:r.docs,historial:E.log.slice(0,-1)})}catch(e){ia=null}
+  pt.remove();
+  const previo=pintar({r:'n',t:'',cards:[],chips:[]});
+  const cuerpo=previo.querySelector('.nix-mb');
+  alFinal(previo);
+  try{
+   ia=await IA.responder({pregunta:txt,docs:r.docs,historial:E.log.slice(0,-1)},parcial=>{
+    if(g!==gen||!cuerpo)return;
+    cuerpo.textContent='';
+    texto(cuerpo,parcial);
+    alFinal(previo);
+   });
+  }catch(e){ia=null}
+  previo.remove();
+ }else{
+  await dormir(reduce?0:Math.min(900,260+r.t.length*3));
+  pt.remove();
  }
- if(!ia)await dormir(reduce?0:Math.min(900,260+r.t.length*3));
- pt.remove();
  if(g!==gen)return;
  E.ctx=r.ctx||null;
  const respuesta=ia||r.t;
