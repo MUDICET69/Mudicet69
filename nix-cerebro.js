@@ -81,7 +81,7 @@ function crear(D,opc){
  (D.ciencia||[]).forEach(c=>add('Ciencia',c.n,(c.r||'')+'. '+(c.d||''),ini+'#ciencia'));
  (D.premios||[]).forEach(p=>add('Salón de la fama',p.n,[p.l,p.y,p.p].filter(Boolean).join(' · ')+'. '+(p.d||''),'salon-fama.html',{cat:p.c,tags:p.c==='d'?'deporte deportivo':'cultural cultura'}));
  (D.archivo||[]).forEach(a=>add('Archivo fotográfico',a.c,'Década de los '+a.d+'0s','archivo-fotografico.html',{dec:+(a.d+'0')}));
-
+ 
  (D.archivoVisitantes||[]).forEach(a=>add('Archivo fotográfico',a.nombre,
   (a.descripcion||'')+(a.anio?' (año '+a.anio+')':''),'archivo-fotografico.html',
   {img:a.miniatura||a.imagen||null,dec:a.anio?Math.floor(a.anio/10)*10:null,year:a.anio||null,video:a.video||null}));
@@ -166,23 +166,27 @@ function crear(D,opc){
   'creditos.html':['¿Quién hizo el museo?','Recorrido guiado','Ponme a prueba','Contacto']
  };
  const sugerencias=pagina=>(SUG_PAG[(pagina||'').toLowerCase()]||SUG_BASE).slice();
- const card=(d,conTexto)=>({k:d.k,t:d.t,x:conTexto===false?'':(d.ph?'Los detalles de este espacio están en preparación.':corta(d.x,150)),u:d.u,img:d.img||null});
+ const card=(d,conTexto)=>({k:d.k,t:d.t,x:conTexto===false?'':(d.ph?'Los detalles de este espacio están en preparación.':corta(d.x,220)),u:d.u,img:d.img||null});
  const cardUrl=(k,t,u,x)=>({k,t,u,x:x||''});
  const R=(t,o)=>Object.assign({t,cards:[],chips:[]},o||{});
  const reales=l=>l.filter(d=>!d.ph);
  const faqDirecta=txt=>{
   const f=docs.filter(d=>d.k==='Preguntas'&&!d.ph);
   if(!f.length)return null;
-  const nuc=corregir(toks(txt)).ts.filter(t=>!GEN.has(t));
+ 
+  const nuc=corregir(toks(txt)).ts.filter(t=>!GEN.has(t)&&!/^\d+$/.test(t));
   if(!nuc.some(t=>t!=='historia'&&!KIND[t]))return null;
   const hit=d=>nuc.filter(t=>d.tt.has(t)).length;
   return f.filter(d=>nuc.every(t=>d.tt.has(t)||d.tx.has(t)||d.tk.has(t))).sort((a,b)=>hit(b)-hit(a))[0]||null;
  };
 
+ const PAGCTX={'salon-fama.html':'el Salón de la fama','libro-visitas.html':'el libro de visitas','archivo-fotografico.html':'el archivo fotográfico','museo-3d.html':'el recorrido 3D','creditos.html':'los créditos'};
+ const nombrePagina=p=>PAGCTX[p]?PAGCTX[p]:((p===''||p==='index.html')?'la página de inicio':'esta sección');
+
  function bienvenida(pagina){
   const p=(pagina||'').toLowerCase();
-  const ctx={'salon-fama.html':'Estás en el Salón de la fama.','libro-visitas.html':'Estás en el libro de visitas.','archivo-fotografico.html':'Estás en el archivo fotográfico.','museo-3d.html':'Estás en el recorrido 3D.','creditos.html':'Estás en los créditos.'}[p];
-  return R('Soy **NIX**, el guardián del conocimiento de MUDICET69. '+(ctx?ctx+' ':'')+'Pregúntame por la historia del plantel, sus especialidades, personas, años o cualquier rincón del museo, o pídeme que te lleve a una sección.',{chips:sugerencias(p)});
+  const ctx=PAGCTX[p];
+  return R('Soy **NIX**, el guardián del conocimiento de MUDICET69. '+(ctx?'Estás en '+ctx+'. ':'')+'Pregúntame por la historia del plantel, sus especialidades, personas, años o cualquier rincón del museo, o pídeme que te lleve a una sección.',{chips:sugerencias(p)});
  }
 
  const listaCon=(items)=>items.length<2?items.join(''):items.slice(0,-1).join(', ')+' y '+items[items.length-1];
@@ -271,7 +275,7 @@ function crear(D,opc){
   const base=buenos.length?buenos:docs.filter(d=>d.k==='Oferta educativa'||d.k==='Línea del tiempo');
   if(!base.length)return R('Todavía no tengo datos curiosos; el museo se está llenando de contenido.',{ctx});
   const d=pick(base);
-  return R(pick(['Mira esto: **'+d.t+'**.','Te cuento algo de **'+d.t+'**.','Un rincón del museo: **'+d.t+'**.'])+(d.x?'\n'+corta(d.x,260):''),{cards:[card(d,false)],chips:['Otro dato','Línea del tiempo'],ctx:Object.assign({},ctx,{ult:null})});
+  return R(pick(['Mira esto: **'+d.t+'**.','Te cuento algo de **'+d.t+'**.','Un rincón del museo: **'+d.t+'**.'])+(d.x?'\n'+corta(d.x,320):''),{cards:[card(d,false)],chips:['Otro dato','Línea del tiempo'],ctx:Object.assign({},ctx,{ult:null})});
  }
 
  const DESTINOS=[
@@ -294,7 +298,6 @@ function crear(D,opc){
   DESTINOS.forEach(x=>{let s=0;ts.forEach(t=>{if(x.k.has(t))s+=norm(x.t).split(' ').some(w=>stem(w)===t)?2:1});if(s>ms){ms=s;mejor=x}});
   return ms>=1?mejor:null;
  };
-
 
  const PEND_ETAPA='El texto de esta etapa todavía se está completando.';
  function construirTour(id){
@@ -326,6 +329,7 @@ function crear(D,opc){
  }
  const finTour=ctx=>R('Terminamos el recorrido. Cuando quieras, empezamos otro o te pongo a prueba con unas preguntas.',{chips:['Ponme a prueba','Recorrido por el museo','Sorpréndeme'],sinIA:true,ctx:Object.assign({},ctx,{tour:null,ult:null})});
 
+ /* ---------- quiz ---------- */
  const mezcla=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  function generarQuiz(){
   const mk=(q,ok,otros,e)=>{
@@ -374,14 +378,14 @@ function crear(D,opc){
   return R(fb+'\n**Resultado: '+s+' de '+n+'.** '+cierre,{chips:['Otro quiz','Recorrido por la historia','Sorpréndeme'],sinIA:true,ctx:Object.assign({},ctx,{quiz:null,ult:null})});
  }
 
- function responder(texto,ctx){
+ function responder(texto,ctx,pagina){
   ctx=ctx||{};
+  pagina=(pagina||'').toLowerCase();
   const crudo=String(texto||'').trim().slice(0,200);
   const q=norm(crudo);
   if(!q)return R('Escribe tu pregunta y la busco en el museo.',{chips:SUG_BASE.slice(0,4),ctx});
   const palabras=q.split(' ');
   const corto=palabras.length<=4;
-
 
   if(ctx.quiz&&ctx.quiz.p&&ctx.quiz.p[ctx.quiz.i]){
    const Q=ctx.quiz,op=Q.p[Q.i].o.map(norm);
@@ -422,12 +426,18 @@ function crear(D,opc){
    return aleatorio(Object.assign({},ctx,{rand:1}));
   }
   if(/^otro dato$/.test(q))return aleatorio(Object.assign({},ctx,{rand:1}));
-  if(corto&&/^(hola|holi|buenas|buenos dias|buen dia|buenas tardes|buenas noches|hey|que onda|saludos|hello|hi)\b/.test(q))
-   return R(pick(['¡Hola! Soy NIX. ¿Qué te gustaría descubrir del museo?','¡Bienvenido al museo! Soy NIX, dime qué buscas.','Hola, aquí NIX. Pregúntame lo que quieras sobre el CETIS 69.']),{chips:SUG_BASE.slice(0,4),ctx});
+  if(corto&&/^(hola|holi|holis|buenas|buenos dias|buen dia|buenas tardes|buenas noches|hey|que onda|que tal|quiubo|saludos|hello|hi|ola)\b/.test(q))
+   return R(pick(['¡Hola! Soy NIX. ¿Qué te gustaría descubrir del museo?','¡Bienvenido al museo! Soy NIX, dime qué buscas.','Hola, aquí NIX. Pregúntame lo que quieras sobre el CETIS 69.'])+(/\b(como estas|como andas|que tal estas|como te va)\b/.test(q)?' Yo aquí, listo para platicarte del museo.':''),{chips:SUG_BASE.slice(0,4),ctx});
+  if(corto&&/\b(no gracias|asi esta bien|con eso es suficiente|es todo( por ahora)?|ya no necesito|eso era todo)\b/.test(q))
+   return R(pick(['Entendido, aquí quedo por si cambias de opinión.','Va, cualquier cosa me preguntas.']),{chips:['Sorpréndeme','Línea del tiempo'],ctx});
   if(corto&&/\b(gracias|te agradezco|muy amable)\b/.test(q))
    return R(pick(['Con gusto. Si quieres seguir explorando, aquí estaré.','Para eso estoy. ¿Buscamos algo más?']),{chips:['Sorpréndeme','Línea del tiempo'],ctx});
-  if(corto&&/\b(adios|hasta luego|nos vemos|bye|chao|me voy)\b/.test(q))
+  if(corto&&/^(ok|okey|oka|okay|vale|va|sale|esta bien|entendido|perfecto|de acuerdo|genial|listo)[.!]*$/.test(q))
+   return R(pick(['¡Perfecto! Aquí estaré si necesitas algo más.','Genial. Avísame si quieres seguir explorando el museo.']),{chips:['Sorpréndeme','Línea del tiempo'],ctx});
+  if(corto&&/\b(adios|hasta luego|nos vemos|bye|chao|me voy|hasta pronto)\b/.test(q))
    return R('Hasta pronto. El museo seguirá aquí cuando quieras volver.',{ctx});
+  if(/\b(en que pagina estoy|en que seccion estoy|que pagina es esta|en donde estoy|en que parte del museo estoy)\b/.test(q))
+   return R('Ahora mismo estás en '+nombrePagina(pagina)+'.',{chips:sugerencias(pagina),ctx});
   if(/\b(quien eres|que eres|como te llamas|tu nombre|quien es nix|que es nix|que significa nix|eres (una )?(ia|robot|bot|persona|humano|real)|quien te (creo|hizo|programo))\b/.test(q))
    return R('Soy **NIX AI**, el guardián del conocimiento de MUDICET69, el Museo Digital del CETIS 69. Soy un asistente virtual, no una persona: por ahora respondo buscando directamente en la información publicada en este museo y, si algo todavía no está, te lo digo en lugar de inventarlo.',{chips:['¿Qué puedes hacer?','¿Qué es el museo?','Sorpréndeme'],ctx});
   if(/\b(que (puedes|sabes|haces)|como funcionas|para que sirves|ayuda|ayudame|opciones)\b/.test(q))
@@ -503,7 +513,7 @@ function crear(D,opc){
   const dominante=!seg||top.s>=seg.s*1.6;
   if(dominante&&!top.d.ph&&top.d.x&&top.s>=3){
    const d=top.d;
-   return R(nota+'**'+d.t+'**'+(d.k!=='Página'&&d.k!=='Ayuda'?' ('+d.k.toLowerCase()+')':'')+'\n'+corta(d.x,340),{cards:[card(d,false)],chips:['Sorpréndeme','Línea del tiempo'],ctx:Object.assign({},ctx,{ult:null}),ia:baseIA.length>0,docs:baseIA});
+   return R(nota+'**'+d.t+'**'+(d.k!=='Página'&&d.k!=='Ayuda'?' ('+d.k.toLowerCase()+')':'')+'\n'+corta(d.x,500),{cards:[card(d,false)],chips:['Sorpréndeme','Línea del tiempo'],ctx:Object.assign({},ctx,{ult:null}),ia:baseIA.length>0,docs:baseIA});
   }
   const lista=res.filter(r=>r.s>=Math.max(1.5,top.s*.35)).slice(0,12).map(r=>r.d);
   const rs=reales(lista);
