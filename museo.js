@@ -113,7 +113,7 @@ const CONFIG = {
   arboles: {
     activo: true,
     archivo: "arbol.glb",
-    archivoMovil: "arbol-ligero.glb",
+    archivoMovil: "arbol.glb",
     patron: /^maceta/i,
     escala: 2.4,
     variacion: 0.2,
@@ -1744,8 +1744,12 @@ function fijarProgreso(p, texto) {
   if (texto) estado.textContent = texto;
 }
 
-/* ---------- Precalentamiento: compila los shaders y sube las texturas mientras se ve la pantalla de carga ---------- */
+/* ---------- Precalentamiento: compila los shaders y sube las texturas mientras se ve la pantalla de carga ----------
+   Antes, el primer dibujo compilaba todo de golpe (hasta 12 s con la imagen congelada). Ahora el museo no se dibuja
+   hasta estar listo, y la compilación se hace en paralelo (compileAsync) para cada ambiente. */
 const MAPAS_TEXTURA = ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "alphaMap", "lightMap", "bumpMap"];
+const medidasCarga = [];
+window.__museoMedidas = medidasCarga;
 
 function limitarTextura(tex, max) {
   const im = tex && tex.image;
@@ -1763,14 +1767,37 @@ function limitarTextura(tex, max) {
   tex.needsUpdate = true;
 }
 
+/* cuántas cargas quedan pendientes (modelo, árboles, pasto, fuentes, fotos...) */
+const carga = { hechas: 0, total: 0 };
+{
+  const dm = THREE.DefaultLoadingManager, prevP = dm.onProgress, prevL = dm.onLoad;
+  dm.onProgress = function (u, l, t) { carga.hechas = l; carga.total = t; if (prevP) prevP.call(this, u, l, t); };
+  dm.onLoad = function () { carga.hechas = carga.total; if (prevL) prevL.call(this); };
+}
+function esperarExtras() {
+  return new Promise((resolver) => {
+    const t0 = performance.now();
+    const id = setInterval(() => {
+      const pasado = performance.now() - t0;
+      if ((carga.hechas >= carga.total && pasado > 400) || pasado > 25000) { clearInterval(id); resolver(); }
+    }, 120);
+  });
+}
+
 let precalentando = false;
 async function precalentar() {
   if (precalentando) return;
   precalentando = true;
   const respirar = () => new Promise((r) => setTimeout(r, 0));
-  const limite = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 8000))]);
+  const limite = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 30000))]);
+  const medir = (etapa, desde) => {
+    const texto = etapa + ": " + Math.round(performance.now() - desde) + " ms";
+    medidasCarga.push(texto);
+    console.info("[museo] " + texto);
+  };
+  const inicio = performance.now();
   try {
-    if (!listo) fijarProgreso(95, "Preparando gráficos");
+    fijarProgreso(96, "Preparando gráficos (la primera vez tarda más)");
     const maxTex = PERFIL.nivel === "alto" ? 0 : PERFIL.nivel === "bajo" ? 1280 : 1536;
     const texturas = new Set();
     escena.traverse((o) => {
@@ -1784,32 +1811,29 @@ async function precalentar() {
         });
       });
     });
-    let n = 0;
+    let desde = performance.now(), n = 0;
     for (const tex of texturas) {
       try { renderer.initTexture(tex); } catch (error) { /* se subirá al dibujar */ }
       if (++n % 2 === 0) await respirar();
     }
+    medir("texturas (" + texturas.size + ")", desde);
     const inicial = ambienteActual;
-    for (const clave of Object.keys(AMBIENTES)) {
-      aplicarAmbiente(clave);
+    const claves = Object.keys(AMBIENTES);
+    for (let k = 0; k < claves.length; k++) {
+      desde = performance.now();
+      fijarProgreso(97 + k, "Preparando gráficos: " + (k + 1) + " de " + claves.length);
+      aplicarAmbiente(claves[k]);
       await limite(renderer.compileAsync ? renderer.compileAsync(escena, camara) : Promise.resolve(renderer.compile(escena, camara)));
       renderer.shadowMap.needsUpdate = true;
       renderer.render(escena, camara);
+      medir('shaders "' + claves[k] + '"', desde);
       await respirar();
     }
     aplicarAmbiente(inicial);
+    medir("precalentamiento total", inicio);
   } finally {
     precalentando = false;
   }
-}
-
-/* cuando terminan de llegar árboles, pasto y fuentes, se compilan también (sin bloquear) */
-{
-  const dm = THREE.DefaultLoadingManager, previo = dm.onLoad;
-  dm.onLoad = function () {
-    if (previo) previo.call(this);
-    if (listo) precalentar().catch(() => {});
-  };
 }
 
 const cargador = new GLTFLoader();
@@ -1837,7 +1861,11 @@ cargador.load(
     fijarProgreso(94, "Preparando colisiones");
     setTimeout(() => {
       construirColisiones();
-      precalentar().catch((error) => console.warn("[museo] precalentamiento", error)).finally(finalizarCarga);
+      fijarProgreso(95, "Cargando entorno");
+      esperarExtras()
+        .then(() => precalentar())
+        .catch((error) => console.warn("[museo] precalentamiento", error))
+        .finally(finalizarCarga);
     }, 60);
   },
   (evento) => {
@@ -3807,7 +3835,7 @@ function animar(ahora) {
   /* Portada o pausa: se dibuja a baja frecuencia. Con el recorrido activo, el escenario es estático y los mapas de sombra
      se refrescan solo cada pocos cuadros (el Sol y las luces no cambian entre cuadros). */
   const lento = !activo && !vrActivo;
-  if (!lento || ahora - ultimoRenderLento > 80) {
+  if (listo && (!lento || ahora - ultimoRenderLento > 80)) {
     if (lento) ultimoRenderLento = ahora;
     const sombraAuto = renderer.shadowMap.autoUpdate;
     if (sombraAuto) {
@@ -4775,7 +4803,6 @@ function prepararAcceso() {
   document.getElementById("loginClave").addEventListener("keydown", (e) => { if (e.key === "Enter") entrarAdmin(); });
 }
 prepararAcceso();
-
 try {
   window.__museo = {
     THREE, renderer, escena, camara, CONFIG, PERFIL, esTactil, visor, resAuto, centroPantalla, sol,
