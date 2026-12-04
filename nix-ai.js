@@ -39,7 +39,7 @@
   const corta = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
   const espera = ms => new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms));
 
-
+ 
   function cargarCache() {
     try { return JSON.parse(sessionStorage.getItem(CKEY) || '[]'); } catch (e) { return []; }
   }
@@ -119,26 +119,32 @@
     return m;
   }
 
-  async function generar(S, nombreModelo, prompt, conPensamiento) {
-    const r = await Promise.race([
-      obtenerModelo(S, nombreModelo, conPensamiento).generateContent(prompt),
-      espera(cfg.esperaMs)
-    ]);
-    return r && r.response && typeof r.response.text === 'function' ? r.response.text() : '';
+  async function generar(S, nombreModelo, prompt, conPensamiento, onParcial) {
+    const correr = (async () => {
+      const r = await obtenerModelo(S, nombreModelo, conPensamiento).generateContentStream(prompt);
+      let acumulado = '';
+      for await (const trozo of r.stream) {
+        const t = trozo && typeof trozo.text === 'function' ? trozo.text() : '';
+        if (t) { acumulado += t; if (onParcial) onParcial(acumulado); }
+      }
+      const fin = await r.response;
+      return fin && typeof fin.text === 'function' ? fin.text() : acumulado;
+    })();
+    return Promise.race([correr, espera(cfg.esperaMs)]);
   }
 
-  
-  async function intentar(S, prompt) {
+
+  async function intentar(S, prompt, onParcial) {
     const lista = [cfg.modelo];
     if (cfg.modeloRespaldo && cfg.modeloRespaldo !== cfg.modelo) lista.push(cfg.modeloRespaldo);
     let error;
     for (const nombreModelo of lista) {
       try {
         let texto;
-        try { texto = await generar(S, nombreModelo, prompt, true); }
+        try { texto = await generar(S, nombreModelo, prompt, true, onParcial); }
         catch (e) {
           if (clasificar(e) !== 'peticion') throw e;
-          texto = await generar(S, nombreModelo, prompt, false);
+          texto = await generar(S, nombreModelo, prompt, false, onParcial);
         }
         return texto;
       } catch (e) { error = e; }
@@ -167,7 +173,6 @@
     return t;
   }
 
-  
   let firestoreP = null;
   async function cargarFirestore() {
     if (!firestoreP) {
@@ -212,12 +217,12 @@
     return 'red';
   }
 
-  async function responder(p) {
+  async function responder(p, onParcial) {
     if (!disponible() || !p || !p.docs || !p.docs.length) return null;
 
     const clave = claveCache(p);
     const cacheada = buscarCache(clave);
-    if (cacheada) return cacheada; 
+    if (cacheada) { if (onParcial) onParcial(cacheada); return cacheada; } // no cuenta contra usos: no hubo llamada al modelo
 
     if (cfg.limiteCompartido) {
       const permitido = await permisoCompartido();
@@ -228,8 +233,9 @@
     try {
       const S = await cargarSDK();
       const prompt = armarPrompt(p);
-      let texto = await intentar(S, prompt);
+      let texto = await intentar(S, prompt, onParcial);
       texto = limpiar(texto);
+      if (onParcial) onParcial(texto); 
       if (!texto) throw new Error('vacio');
       fallos = 0;
       agregarCache(clave, texto);
