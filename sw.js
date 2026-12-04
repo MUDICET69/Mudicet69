@@ -1,4 +1,4 @@
-const VERSION='museo-cetis69-v22';
+const VERSION='museo-cetis69-v23';
 const PESADOS='museo-cetis69-pesados-v1';   
 const EXTRA='museo-cetis69-extra-v1';       
 const MAX_EXTRA=60;
