@@ -291,12 +291,13 @@
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.3/src/index.js"}}
 </script>
 <script type="module" src="museo.js"></script>
-<script type="module" src="nuseo-mejoras.js"></script>
+<script type="module" src="museo-mejoras.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var visor = $("visor"), av = $("avisos"), tAviso;
+  var visor = $("visor"), av = null, tAviso;
   function avisar(msg, ms, btn) {
+    av = av || $("avisos"); if (!av) return;
     av.replaceChildren();
     var s = document.createElement("span"); s.textContent = msg; av.appendChild(s);
     if (btn) { var b = document.createElement("button"); b.type = "button"; b.textContent = btn.texto; b.onclick = btn.fn; av.appendChild(b); }
@@ -352,7 +353,7 @@
   setTimeout(function () {
     if (!car || car.classList.contains("oculto")) return;
     avisar("La carga está tardando. Revisa tu conexión; si sigue igual, recarga la página.", 0, { texto: "Recargar", fn: function () { location.reload(); } });
-    new MutationObserver(function (_, o) { if (car.classList.contains("oculto")) { av.classList.remove("x-ver"); o.disconnect(); } }).observe(car, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(function (_, o) { if (car.classList.contains("oculto")) { if (av) av.classList.remove("x-ver"); o.disconnect(); } }).observe(car, { attributes: true, attributeFilter: ["class"] });
   }, 25000);
   window.addEventListener("keydown", function (e) {
     if (e.key === "/" && visor.classList.contains("inmersivo")) e.stopPropagation();
