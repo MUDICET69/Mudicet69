@@ -597,6 +597,10 @@ datos.then(D=>D,()=>null).then(D=>{
   responder:()=>({t:'Ahora mismo no puedo leer la información del museo. Recarga la página en un momento e inténtalo de nuevo.',cards:[],chips:[],ctx:null}),
   bienvenida:()=>({t:'Soy **NIX**. Ahora mismo no puedo leer la información del museo; recarga la página en un momento.',chips:[]})
  };
+ if(cerebro.tourEnPagina){
+  const paso=cerebro.tourEnPagina(E.ctx,pagina);
+  if(paso){E.log.push({r:'n',t:paso.t,cards:paso.cards||[],chips:paso.chips||[]});E.ctx=paso.ctx||null;guardar()}
+ }
  const cfgIA=D&&D.ajustes&&D.ajustes.nix&&D.ajustes.nix.ia;
  iaActiva=!!(cfgIA&&cfgIA.activa===true&&cfgIA.siteKey&&w.NixCerebro&&D);
  montar();
