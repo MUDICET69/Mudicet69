@@ -1,4 +1,4 @@
-const VERSION='museo-cetis69-v23';
+const VERSION='museo-cetis69-v24';
 const PESADOS='museo-cetis69-pesados-v1';   
 const EXTRA='museo-cetis69-extra-v1';       
 const MAX_EXTRA=60;
@@ -10,13 +10,13 @@ const NUCLEO=[
  'datos.json','manifest.webmanifest',
  'nix-alegre.png','nix-confundido.png','nix-enojado.png','nix-hablando.gif','nix-pensando.png','nix-sorprendido.png','nix-triste.png','nix-escuchando.png',
  'icono-180.png','icono-192.png','icono-512.png','icono-512.jpg','nix-avatar-sm.png','hero-fachada.jpg','fondo-nav.jpg',
- '1980.jpeg','1990.jpeg','1992.jpeg','2000.jpeg','2010.jpg','alumnos.jpg','aniversario.jpeg','baile.jpg','cetis69.jpg','comunidad.jpg','panteras.jpg','sin-foto.jpeg','og-museo.jpg'
+ '1980.jpeg','1990.jpeg','1992.jpeg','2000.jpeg','2010.jpg','alumnos.jpg','aniversario.jpeg','baile.jpg','cetis69.jpg','comunidad.jpg','panteras.jpg','sin-foto.jpeg'
 ];
 const LISTA_PESADOS=['arbol.glb','cetis69.glb','fuente.glb','museo3.1.glb','pantera.glb','pasto.glb','mapa-museo3D.png'];
 const ES_PESADO=/\.glb$|mapa-museo3d\.png$/i;
 const LIBS='museo-cetis69-libs-v1';   
+const ES_LIB=/^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|www\.gstatic\.com|fonts\.gstatic\.com)$/;
 const FIJA=/@\d+\.\d+\.\d+|\/\d+\.\d+\.\d+\//;
-const ES_LIB=/^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)$/i;
 const MODULOS=[
  'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js',
  'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js',
@@ -77,7 +77,10 @@ self.addEventListener('install',e=>{
    const r=await fetch('datos.json',{cache:'reload'});
    if(r.ok){await cache.put('datos.json',r.clone());extra=(await r.json()).offline||[]}
   }catch(err){}
-  const todos=[...new Set([...NUCLEO,...extra])];
+  const con=self.navigator&&self.navigator.connection;
+  const lenta=!!(con&&(con.saveData||/(^|-)2g$/.test(con.effectiveType||'')));
+  const esImagen=u=>/\.(jpe?g|png|gif|webp)$/i.test(u)&&!/^icono-/.test(u);
+  const todos=[...new Set([...NUCLEO,...extra])].filter(u=>!(lenta&&esImagen(u)));
   const res=await Promise.all(todos.map(u=>guardar(cache,u,{cache:'reload'})));
   const fallos=todos.filter((_,i)=>!res[i]);
   if(fallos.length){
@@ -85,8 +88,10 @@ self.addEventListener('install',e=>{
    avisar({tipo:'fallos',lista:fallos});
   }
   await Promise.all(EXTERNOS.map(u=>guardar(cache,u,{mode:'no-cors'})));
-  const libs=await caches.open(LIBS),vistos=new Set();
-  await Promise.all(MODULOS.map(u=>precargarModulo(libs,u,vistos)));
+  if(!lenta){
+   const libs=await caches.open(LIBS),vistos=new Set();
+   await Promise.all(MODULOS.map(u=>precargarModulo(libs,u,vistos)));
+  }
  })());
 });
 
@@ -202,7 +207,7 @@ const guardadoPrimero=async(e,destino,soloCache)=>{
  return guardado||red.catch(()=>Response.error());
 };
 
-self.addEventListener('fetch',e=>{
+const manejarFetch=e=>{
  const req=e.request;
 
  if(req.method!=='GET'||req.headers.has('range'))return;
@@ -214,4 +219,5 @@ self.addEventListener('fetch',e=>{
  if(!propio&&ES_LIB.test(url.hostname)&&FIJA.test(url.pathname)){e.respondWith(guardadoPrimero(e,LIBS,true));return}
  const codigo=propio&&(req.mode==='navigate'||/\.(html|css|js|json|webmanifest)$/i.test(url.pathname)||url.pathname.endsWith('/'));
  e.respondWith(codigo?redPrimero(e):guardadoPrimero(e,propio?VERSION:EXTRA,false));
-});
+};
+self.addEventListener('fetch',e=>{try{manejarFetch(e)}catch(err){console.warn('[sw] fetch',err)}});
