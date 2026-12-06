@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a122e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="description" content="Podcasts del Museo Digital CETIS 69: episodios sobre la historia del plantel, contados por su propia comunidad.">
+<meta property="og:title" content="Podcasts · Museo Digital CETIS 69">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Podcasts del Museo Digital CETIS 69: episodios sobre la historia del plantel, contados por su propia comunidad.">
+<meta property="og:url" content="https://mudicet69.github.io/Mudicet69/podcasts.html">
+<meta property="og:image" content="https://mudicet69.github.io/Mudicet69/og-museo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MUDICET69, Museo Digital del CETIS 69, sobre una fotografía de la fachada del plantel.">
+<meta property="og:site_name" content="Museo Digital CETIS 69">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mudicet69.github.io/Mudicet69/podcasts.html">
+<title>Podcasts · Museo Digital CETIS 69</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="paginas.css">
+<style>
+.skip{position:absolute;left:-999px;top:0;z-index:300;background:#fff;color:var(--guinda);padding:.7rem 1.1rem;font-size:.75rem;letter-spacing:.12em;font-weight:600}
+.skip:focus{left:1rem;top:1rem}
+.aviso-conexion{display:flex;gap:.6rem;align-items:center;margin:-1.2rem 0 1.8rem;padding:.75rem 1rem;background:#faf6ef;border-left:3px solid var(--guinda);font-size:.8rem;color:var(--gris);line-height:1.5}
+.aviso-conexion i{color:var(--guinda);flex:none}
+.lista-pod{display:grid;gap:.9rem;max-width:760px;padding-bottom:6rem}
+.ep{display:flex;gap:1rem;align-items:flex-start;background:#fff;border:1px solid var(--linea);padding:1.1rem 1.3rem;transition:.3s}
+.ep:hover{box-shadow:0 14px 30px -18px rgba(92,13,34,.35)}
+.ep.on{border-color:var(--guinda);box-shadow:0 14px 30px -18px rgba(92,13,34,.45)}
+.ep-n{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--guinda);color:var(--guinda);display:grid;place-items:center;font-size:.95rem;background:none;cursor:pointer;transition:.25s}
+.ep-n:hover{background:var(--guinda);color:#fff}
+.ep.on .ep-n{background:var(--guinda);color:#fff}
+.ep-cuerpo{flex:1;min-width:0}
+.ep-cuerpo h3{margin:0 0 .3rem;font-size:.98rem;font-weight:600;color:#1a1a1a}
+.ep-cuerpo p{margin:0 0 .5rem;font-size:.84rem;color:var(--gris);line-height:1.6;font-weight:300}
+.ep-meta{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--guinda);font-weight:600}
+.ep-meta span+span::before{content:"·";margin:0 .4rem;color:var(--linea)}
+.vacio-pod{padding:2.5rem 1.2rem;text-align:center;color:var(--gris);border:1px dashed var(--linea);font-weight:300;line-height:1.7;max-width:760px}
+.reproductor{position:fixed;left:0;right:0;bottom:0;z-index:140;background:#1a060d;color:#fff;padding:.75rem 1.2rem calc(.75rem + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:1rem;box-shadow:0 -14px 30px -14px rgba(0,0,0,.5)}
+.reproductor.on{display:flex}
+.rp-boton{flex:none;width:42px;height:42px;border-radius:50%;background:var(--guinda);color:#fff;border:0;display:grid;place-items:center;cursor:pointer;font-size:1rem}
+.rp-boton:hover{background:var(--guinda-d)}
+.rp-info{min-width:0;flex:none;width:9rem}
+.rp-info b{display:block;font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-tiempo{flex:none;font-size:.68rem;color:#cbb3ba;width:6.5rem;text-align:right}
+.rp-barra{flex:1;min-width:0;accent-color:var(--oro,#d4af37);cursor:pointer}
+@media (max-width:640px){.rp-info{display:none}}
+</style>
+</head>
+<body>
+<a href="#c" class="skip">Saltar al contenido</a>
+<div id="loader"><div class="ld"><h2>CETIS 69</h2><p>MUSEO DIGITAL</p><div class="bar"><i></i></div></div></div>
+<nav id="nav" class="solid"></nav>
+<header class="phead"><div class="rv"><div class="eyebrow">Escucha</div><h1 class="title">Pod<b>casts</b></h1><p>Episodios sobre la historia del plantel, contados por su propia comunidad.</p></div></header>
+
+<main id="c">
+<section>
+<p class="aviso-conexion"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Los episodios se transmiten en línea y necesitan conexión a internet; no están guardados para uso sin conexión.</p>
+<div class="lista-pod" id="listaPod" aria-live="polite"></div>
+</section>
+</main>
+
+<div class="reproductor" id="reproductor">
+ <button type="button" class="rp-boton" id="rpBoton" aria-label="Reproducir"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+ <div class="rp-info"><b id="rpTitulo"></b></div>
+ <span class="rp-tiempo" id="rpActual">0:00</span>
+ <input type="range" class="rp-barra" id="rpBarra" min="0" max="100" value="0" step="1" aria-label="Progreso del episodio">
+ <span class="rp-tiempo" id="rpTotal">0:00</span>
+</div>
+<audio id="audioPod" preload="none"></audio>
+
+<footer></footer>
+<script src="comun.js"></script>
+<script>
+DATOS.then(D=>{
+ const episodios=Array.isArray(D.podcasts)?D.podcasts:[];
+ const lista=$('#listaPod');
+ const audio=$('#audioPod'), rp=$('#reproductor'), rpBoton=$('#rpBoton'),
+       rpTitulo=$('#rpTitulo'), rpBarra=$('#rpBarra'), rpActual=$('#rpActual'), rpTotal=$('#rpTotal');
+ let activo=-1;
+
+ const fmt=s=>{
+  s=Math.max(0,Math.floor(s||0));
+  const m=Math.floor(s/60), r=s%60;
+  return m+':'+String(r).padStart(2,'0');
+ };
+
+ function marcarActivo(i){
+  lista.querySelectorAll('.ep').forEach((n,k)=>n.classList.toggle('on',k===i));
+ }
+
+ function reproducir(i){
+  const ep=episodios[i];
+  if(!ep||!ep.archivo)return;
+  if(activo===i){
+   if(audio.paused)audio.play(); else audio.pause();
+   return;
+  }
+  activo=i;
+  audio.src=ep.archivo;
+  audio.play().catch(()=>{});
+  rpTitulo.textContent=ep.titulo||'';
+  rp.classList.add('on');
+  marcarActivo(i);
+ }
+
+ rpBoton.addEventListener('click',()=>{ if(activo>=0)reproducir(activo); });
+ audio.addEventListener('play',()=>{ rpBoton.innerHTML='<i class="fa-solid fa-pause" aria-hidden="true"></i>'; });
+ audio.addEventListener('pause',()=>{ rpBoton.innerHTML='<i class="fa-solid fa-play" aria-hidden="true"></i>'; });
+ audio.addEventListener('ended',()=>{ marcarActivo(-1); activo=-1; rp.classList.remove('on'); });
+ audio.addEventListener('loadedmetadata',()=>{ rpBarra.max=Math.floor(audio.duration||0); rpTotal.textContent=fmt(audio.duration); });
+ audio.addEventListener('timeupdate',()=>{
+  if(!rpBarra.matches(':active'))rpBarra.value=Math.floor(audio.currentTime||0);
+  rpActual.textContent=fmt(audio.currentTime);
+ });
+ rpBarra.addEventListener('input',()=>{ audio.currentTime=+rpBarra.value; });
+
+ if(!episodios.length){
+  const p=document.createElement('p');p.className='vacio-pod';
+  p.textContent='Todavía no hay episodios publicados. Vuelve pronto.';
+  lista.append(p);
+ }
+ episodios.forEach((ep,i)=>{
+  const art=document.createElement('article');art.className='ep';
+  const n=document.createElement('button');n.type='button';n.className='ep-n';
+  n.innerHTML='<i class="fa-solid fa-play" aria-hidden="true"></i>';
+  n.setAttribute('aria-label','Reproducir '+(ep.titulo||'episodio'));
+  n.addEventListener('click',()=>reproducir(i));
+
+  const cuerpo=document.createElement('div');cuerpo.className='ep-cuerpo';
+  const meta=document.createElement('p');meta.className='ep-meta';
+  const partes=[];
+  if(ep.fecha)partes.push(ep.fecha);
+  if(ep.duracion)partes.push(ep.duracion);
+  partes.forEach(t=>{const s=document.createElement('span');s.textContent=t;meta.append(s)});
+  const h=document.createElement('h3');h.textContent=ep.titulo||'Episodio';
+  const d=document.createElement('p');d.textContent=ep.descripcion||'';
+
+  cuerpo.append(meta,h,d);
+  art.append(n,cuerpo);
+  lista.append(art);
+ });
+
+ if(typeof vigilar==='function')vigilar();
+}).catch(()=>{
+ $('#listaPod').innerHTML='<p class="vacio-pod">No se pudo cargar la lista de episodios.</p>';
+});
+</script>
+</body>
+</html>
