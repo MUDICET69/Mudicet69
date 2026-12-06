@@ -721,6 +721,10 @@
    "d": "Describe aquí el proyecto, sus autores, el año y el reconocimiento obtenido."
   }
  ],
+ "podcasts": [
+  { "titulo": "Episodio 1 ", "descripcion": "Historia del museo digital del cetis 69 MUDICET69 ", "fecha": " 06 Dic 2026",
+    "duracion": "18:01", "archivo": "episodio-1-comprimido-64k-mono.mp3" }
+],
  "premios": [
   {
    "n": "PRUEBA: equipo deportivo",
@@ -784,10 +788,6 @@
     "fuente": "Imagen satelital con marcas editadas por el equipo del museo."
    }
   ],
-  "podcasts": [
-  { "titulo": "Episodio 1 ", "descripcion": "Historia del museo digital del cetis 69 MUDICET69 ", "fecha": " 06 Dic 2026",
-    "duracion": "18:01", "archivo": "episodio-1-comprimido-64k-mono.mp3" }
-],
   "imagenes": []
  },
  "offline": [
