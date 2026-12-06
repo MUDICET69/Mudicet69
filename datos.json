@@ -2,27 +2,13 @@
  "sitio": {
   "inicio": "index.html",
   "menu": [
-   {
-    "t": "Inicio",
-    "u": "index.html"
-   },
-   {
-    "t": "Recorrido 3D",
-    "u": "Museo-3D.html"
-   },
-   {
-    "t": "Salón de la fama",
-    "u": "salon-fama.html"
-   },
-   {
-    "t": "Libro de visitas",
-    "u": "libro-visitas.html"
-   },
-   {
-    "t": "Archivo fotográfico",
-    "u": "archivo-fotografico.html"
-   }
-  ],
+  { "t": "Inicio", "u": "index.html" },
+  { "t": "Recorrido 3D", "u": "Museo-3D.html" },
+  { "t": "Salón de la fama", "u": "salon-fama.html" },
+  { "t": "Libro de visitas", "u": "libro-visitas.html" },
+  { "t": "Archivo fotográfico", "u": "archivo-fotografico.html" },
+  { "t": "Podcasts", "u": "podcast.html" }
+],
   "menuInicio": [
    {
     "t": "Historia",
@@ -55,7 +41,12 @@
    {
     "t": "Ciencia",
     "u": "#ciencia"
-   }
+   },
+   {
+  "t": "Podcasts",
+  "u": "podcast.html",
+  "x": "Episodios en audio sobre la historia del museo y el CETIS 69"
+}
   ],
   "paginas": [
    {
