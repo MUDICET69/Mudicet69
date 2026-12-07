@@ -1,48 +1,7 @@
 import * as THREE from "three";
 
 const esTactil = matchMedia("(pointer: coarse)").matches;
-const memoriaBaja = esTactil || (navigator.deviceMemory && navigator.deviceMemory <= 4);
 const $ = (id) => document.getElementById(id);
-
-
-function limitar(tex, max) {
-  const im = tex && tex.image;
-  if (!im) return;
-  const w = im.width || im.naturalWidth, h = im.height || im.naturalHeight;
-  if (!w || !h || Math.max(w, h) <= max) return;
-  const k = max / Math.max(w, h), c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(w * k));
-  c.height = Math.max(1, Math.round(h * k));
-  const g = c.getContext("2d");
-  g.imageSmoothingQuality = "high";
-  g.drawImage(im, 0, 0, c.width, c.height);
-  tex.dispose();
-  tex.image = c;
-  tex.needsUpdate = true;
-}
-
-
-addEventListener("museo:modelo", (e) => {
-  if (!memoriaBaja) return;
-  try {
-    const vistos = new Set();
-    e.detail.traverse((o) => {
-      if (!o.isMesh || !o.material) return;
-      [].concat(o.material).forEach((m) => {
-        if (m.map && !vistos.has(m.map) && !m.transparent && !m.alphaTest) {
-          vistos.add(m.map);
-          limitar(m.map, esTactil ? 1280 : 1536);
-        }
-      });
-    });
-  } catch (err) { console.warn("[mejoras] texturas", err); }
-});
-
-
-addEventListener("museo:textura", (e) => {
-  try { limitar(e.detail, esTactil ? 1024 : 2048); } catch (err) { /* sin cambios */ }
-});
-
 
 try {
   const car = $("cargando"), visor = $("visor");
@@ -79,12 +38,12 @@ conApi((M) => {
   document.head.appendChild(css);
 
   const CAL = ["auto", "ahorro", "alta"], ROT = { auto: "Auto", ahorro: "Ahorro", alta: "Alta" };
-  const normal = () => Math.min(devicePixelRatio, esTactil ? 1.5 : 2);
+  const normal = () => Math.min(devicePixelRatio, M.PERFIL.densidad);
   function calidad(q) {
     const r = M.resAuto;
     if (q === "auto") { r.bloqueada = false; r.i = 0; r.espera = 0; M.ajustarResolucion(false); return; }
     r.bloqueada = true;
-    M.renderer.setPixelRatio(q === "ahorro" ? Math.max(0.6, normal() * 0.6) : normal());
+    M.renderer.setPixelRatio(q === "ahorro" ? Math.min(1, devicePixelRatio) : normal());
     M.ajustarTamano();
   }
   let q = "auto";
@@ -170,7 +129,6 @@ conApi((M) => {
 });
 
 
-/* ---------- Diagnóstico: agrega ?perf=1 a la dirección para ver el rendimiento en pantalla ---------- */
 if (new URLSearchParams(location.search).has("perf")) {
   conApi((M) => {
     const panel = document.createElement("pre");
