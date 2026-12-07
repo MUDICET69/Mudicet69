@@ -82,6 +82,7 @@ DATOS.catch(()=>({})).then(D=>{
  const limpia=v=>String(v??'').trim();
  const lista=v=>Array.isArray(v)?v.map(limpia).filter(Boolean).join(', '):limpia(v);
  const okFoto=u=>typeof u==='string'&&/^(https:\/\/\S+|[\w\-.\/]+\.(?:jpe?g|png|webp))$/i.test(u.trim());
+ const fotoDe=o=>{const u=limpia(o.img||o.foto);return okFoto(u)?u:''};
  const mk=(tag,cls,texto)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texto!=null)n.textContent=texto;return n};
  const enlaceCorreo=()=>{const a=mk('a','',EMAIL);a.href='mailto:'+EMAIL;return a};
  const iconoDe=f=>f.c==='c'?'fa-music':'fa-trophy';
@@ -97,7 +98,7 @@ DATOS.catch(()=>({})).then(D=>{
    p:AMBITOS[ambito.toLowerCase()]||ambito,
    c:o.c==='d'||o.c==='c'?o.c:'',
    d:limpia(o.d),
-   foto:okFoto(o.foto)?o.foto.trim():'',
+   foto:fotoDe(o),
    integrantes:lista(o.integrantes),
    entrenador:limpia(o.entrenador),
    sede:limpia(o.sede),
