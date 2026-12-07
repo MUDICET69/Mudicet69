@@ -75,7 +75,9 @@
 .ep-trans[hidden]{display:none}
 .ep-cuerpo .ep-trans p{margin:0 0 .9rem;font-size:.84rem;line-height:1.75;color:#3b3538}
 .ep-cuerpo .ep-trans p:last-child{margin-bottom:0}
+.ep-cuerpo .ep-trans strong{font-weight:600;color:var(--guinda)}
 
+/* Reproductor flotante */
 .reproductor{position:fixed;left:0;right:0;bottom:0;z-index:140;display:none;grid-template-columns:minmax(0,12rem) auto auto minmax(0,1fr) auto auto;grid-template-areas:"info ctrl tiempo barra total vel";align-items:center;gap:.6rem .9rem;background:#1a060d;color:#fff;padding:.7rem 1.2rem calc(.7rem + env(safe-area-inset-bottom,0px));box-shadow:0 -14px 30px -14px rgba(0,0,0,.5)}
 .reproductor.on{display:grid}
 .reproductor :focus-visible{outline-color:#f0c9d2}
@@ -155,7 +157,7 @@ DATOS.then(D=>{
  let activo=-1;          
  let pendiente=null;     
  let ultimoGuardado=0;   
- let fallo=false;        
+ let fallo=false;       
  let velocidad=1;
 
  const txt=v=>(v==null?'':String(v)).trim();
@@ -166,10 +168,61 @@ DATOS.then(D=>{
   const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), r=s%60;
   return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(r).padStart(2,'0');
  };
- function parrafos(t){
-  if(Array.isArray(t)) return t.map(v=>txt(v)).filter(Boolean);
-  if(typeof t==='string') return t.split(/\n\s*\n/).map(v=>txt(v)).filter(Boolean);
-  return [];
+
+ const esNombre=l=>l.length<=30&&l.split(/\s+/).length<=3&&/^\p{Lu}/u.test(l)&&!/[.,;:!?¿¡«»"()]/.test(l);
+ function parrafosDeTexto(texto){
+  return String(texto).replace(/\r/g,'').split(/\n\s*\n/).map(bloque=>{
+   const lineas=bloque.split('\n').map(txt).filter(Boolean);
+   if(lineas.length>1&&esNombre(lineas[0])) return lineas[0]+': '+lineas.slice(1).join(' ');
+   return lineas.join(' ');
+  }).filter(Boolean);
+ }
+ function pintarParrafo(p,t){
+  const m=t.match(/^(\p{Lu}[^:]{0,29}):\s+([\s\S]*)$/u);
+  if(m){
+   const nombre=document.createElement('strong');
+   nombre.textContent=m[1]+': ';
+   p.append(nombre,m[2]);
+  }else p.textContent=t;
+ }
+ function anadirTranscripcion(art,ep,i,parrs){
+  const idPanel='transcripcion-'+i;
+  const tb=document.createElement('button');
+  tb.type='button';
+  tb.className='tgl ep-trans-boton';
+  tb.setAttribute('aria-expanded','false');
+  tb.setAttribute('aria-controls',idPanel);
+  tb.innerHTML='<span class="ep-signo" aria-hidden="true"></span><span class="ep-txt">Ver transcripción</span>';
+  const panel=document.createElement('div');
+  panel.className='ep-trans';
+  panel.id=idPanel;
+  panel.hidden=true;
+  panel.tabIndex=0;
+  panel.setAttribute('role','region');
+  panel.setAttribute('aria-label','Transcripción: '+(txt(ep.titulo)||'Episodio'));
+  parrs.forEach(t=>{
+   const p=document.createElement('p');
+   pintarParrafo(p,t);
+   panel.append(p);
+  });
+  tb.addEventListener('click',()=>{
+   const abierto=tb.getAttribute('aria-expanded')==='true';
+   tb.setAttribute('aria-expanded',String(!abierto));
+   tb.querySelector('.ep-txt').textContent=abierto?'Ver transcripción':'Ocultar transcripción';
+   panel.hidden=abierto;
+  });
+  art.querySelector('.ep-cuerpo').append(tb,panel);
+ }
+ function cargarTranscripcion(art,ep,i){
+  const ruta=txt(ep.transcripcionArchivo);
+  if(!ruta) return;
+  fetch(ruta)
+   .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+   .then(texto=>{
+    const parrs=parrafosDeTexto(texto);
+    if(parrs.length) anadirTranscripcion(art,ep,i,parrs);
+   })
+   .catch(e=>console.warn('No se pudo cargar la transcripción '+ruta,e));
  }
 
  function leerPosiciones(){
@@ -240,7 +293,6 @@ DATOS.then(D=>{
   });
  }
 
- 
  function reproducir(i){
   const ep=episodios[i];
   if(!ep||!ep.archivo) return;
@@ -250,6 +302,7 @@ DATOS.then(D=>{
    return;
   }
   guardarActual();                       
+  activo=i;
   fallo=false;
   pendiente=posicionDe(ep)||null;
   ultimoGuardado=0;
@@ -399,40 +452,12 @@ DATOS.then(D=>{
    cuerpo.append(d);
   }
 
-  const parrs=parrafos(ep.transcripcion);
-  if(parrs.length){
-   const idPanel='transcripcion-'+i;
-   const tb=document.createElement('button');
-   tb.type='button';
-   tb.className='tgl ep-trans-boton';
-   tb.setAttribute('aria-expanded','false');
-   tb.setAttribute('aria-controls',idPanel);
-   tb.innerHTML='<span class="ep-signo" aria-hidden="true"></span><span class="ep-txt">Ver transcripción</span>';
-   const panel=document.createElement('div');
-   panel.className='ep-trans';
-   panel.id=idPanel;
-   panel.hidden=true;
-   panel.tabIndex=0;
-   panel.setAttribute('role','region');
-   panel.setAttribute('aria-label','Transcripción: '+titulo);
-   parrs.forEach(t=>{
-    const p=document.createElement('p');
-    p.textContent=t;
-    panel.append(p);
-   });
-   tb.addEventListener('click',()=>{
-    const abierto=tb.getAttribute('aria-expanded')==='true';
-    tb.setAttribute('aria-expanded',String(!abierto));
-    tb.querySelector('.ep-txt').textContent=abierto?'Ver transcripción':'Ocultar transcripción';
-    panel.hidden=abierto;
-   });
-   cuerpo.append(tb,panel);
-  }
-
   art.append(media,cuerpo);
   lista.append(art);
   tarjetas.push(art);
  });
+
+ episodios.forEach((ep,i)=>cargarTranscripcion(tarjetas[i],ep,i));
 
  pintarVelocidad();
  actualizarTarjetas();
