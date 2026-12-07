@@ -300,15 +300,17 @@ const PERFIL = (() => {
   const forzado = new URLSearchParams(location.search).get("calidad");
   let nivel = esTactil ? "bajo" : nucleos >= 8 && memoria >= 8 ? "alto" : "medio";
   if (forzado === "bajo" || forzado === "medio" || forzado === "alto") nivel = forzado;
+  /* densidad: tope del píxel ratio (nunca 2 o 3). sombra: lado del mapa de sombras del Sol.
+     textura: lado máximo de las texturas (0 = sin límite). gpu: preferencia de energía del contexto WebGL. */
   const base = {
-    bajo: { densidad: 1.5, antialias: false, sombra: 2048, suave: false, paso: 3 },
-    medio: { densidad: 1.5, antialias: true, sombra: 2048, suave: false, paso: 3 },
-    alto: { densidad: 2, antialias: true, sombra: 4096, suave: true, paso: 2 }
+    bajo: { densidad: 1, antialias: false, sombra: 512, textura: 512, suave: false, paso: 3, gpu: "default" },
+    medio: { densidad: 1.5, antialias: true, sombra: 1024, textura: 1024, suave: false, paso: 3, gpu: "high-performance" },
+    alto: { densidad: 1.5, antialias: true, sombra: 4096, textura: 0, suave: true, paso: 2, gpu: "high-performance" }
   };
   return Object.assign({ nivel }, base[nivel]);
 })();
 const DENSIDAD_MAX = PERFIL.densidad;
-const renderer = new THREE.WebGLRenderer({ antialias: PERFIL.antialias, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ antialias: PERFIL.antialias, powerPreference: PERFIL.gpu });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, DENSIDAD_MAX));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -1197,7 +1199,7 @@ function crearLucesReflectores(raiz) {
     luz.target.position.copy(punto);
     if (esPantera) {
       luz.castShadow = true;
-      luz.shadow.mapSize.set(1024, 1024);
+      luz.shadow.mapSize.set(Math.min(1024, PERFIL.sombra), Math.min(1024, PERFIL.sombra));
       luz.shadow.bias = -0.0004;
       luz.shadow.camera.near = 1;
       luz.shadow.camera.far = 90;
@@ -1798,7 +1800,7 @@ async function precalentar() {
   const inicio = performance.now();
   try {
     fijarProgreso(96, "Preparando gráficos (la primera vez tarda más)");
-    const maxTex = PERFIL.nivel === "alto" ? 0 : PERFIL.nivel === "bajo" ? 1280 : 1536;
+    const maxTex = PERFIL.textura;
     const texturas = new Set();
     escena.traverse((o) => {
       if (!o.material) return;
@@ -3788,18 +3790,23 @@ document.addEventListener("fullscreenchange", () => {
 let anterior = performance.now();
 const tamanoBuffer = new THREE.Vector2();
 
-let ultimoCuadro = -Infinity;
+/* Tope de cuadros: se avanza un intervalo fijo por cuadro (60 fps en PC, 30 en táctil), sea cual sea el refresco de la pantalla. */
+let proximoCuadro = 0;
+function toca(ahora) {
+  if (ahora < proximoCuadro - 4) return false;
+  proximoCuadro = ahora - proximoCuadro > 2 * intervaloCuadro ? ahora + intervaloCuadro : proximoCuadro + intervaloCuadro;
+  return true;
+}
 
 let ultimoRenderLento = 0;
 let cuadroSombra = 0;
 
 function animar(ahora) {
  
-  if (ahora - ultimoCuadro < intervaloCuadro - 4) {
+  if (!toca(ahora)) {
     requestAnimationFrame(animar);
     return;
   }
-  ultimoCuadro = ahora;
   const crudo = ahora - anterior;
   const dt = Math.min(crudo / 1000, 0.1);
   anterior = ahora;
