@@ -7,7 +7,8 @@
   { "t": "Salón de la fama", "u": "salon-fama.html" },
   { "t": "Libro de visitas", "u": "libro-visitas.html" },
   { "t": "Archivo fotográfico", "u": "archivo-fotografico.html" },
-  { "t": "Podcasts", "u": "podcast.html" }
+  { "t": "Podcasts", "u": "podcast.html" },
+  {"t": "moderar", "u": "moderar.html"}
 ],
   "menuInicio": [
    {
