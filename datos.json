@@ -89,12 +89,7 @@
     "t": "Aviso de privacidad",
     "u": "aviso-privacidad.html",
     "x": "Qué datos recopilamos en el libro de visitas y el archivo fotográfico, y cómo los usamos"
-   },
-    {
-      "t": "Moderación de contenido",
-      "u": "moderar.html",
-      "x": "Página para moderadores del sitio, con acceso a mensajes y fotos pendientes de revisión"
-    }
+   }
   ],
   "pie": {
    "descripcion": "Museo Digital conmemorativo de los 46 años del CETIS 69. Un espacio para preservar y compartir nuestra memoria institucional.",
