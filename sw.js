@@ -169,8 +169,11 @@ self.addEventListener('message',e=>{
 });
 
 const pedir=e=>{
- const p=e.preloadResponse?Promise.resolve(e.preloadResponse).then(r=>r||fetch(e.request)):fetch(e.request);
- return Promise.race([p,new Promise((_,no)=>setTimeout(no,ESPERA_RED))]);
+ const controlador=new AbortController();
+ const p=e.preloadResponse?Promise.resolve(e.preloadResponse).then(r=>r||fetch(e.request,{signal:controlador.signal})):fetch(e.request,{signal:controlador.signal});
+ let manejador;
+ const espera=new Promise((_,no)=>{manejador=setTimeout(()=>{controlador.abort();no(new Error('tiempo de espera agotado'))},ESPERA_RED)});
+ return Promise.race([p,espera]).finally(()=>clearTimeout(manejador));
 };
 
 const redPrimero=async e=>{
