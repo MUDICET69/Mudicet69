@@ -4,33 +4,330 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#7a122e">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icono-192.png">
 <title>Sin conexión · Museo CETIS 69</title>
 <style>
-:root{--guinda:#7a122e;--guinda-d:#5c0d22;--oro:#d4af37;--papel:#f6efe2}
+:root{
+ --guinda:#7a122e;--guinda-d:#5c0d22;--guinda-os:#3a070f;
+ --oro:#d4af37;--oro-claro:#f3d88b;--papel:#f6efe2;--negro:#1a1a1a;
+ --ok:#4fb67c;--buscando:#e8b84b;
+}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{display:grid;place-items:center;padding:1.5rem;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--papel);background:radial-gradient(circle at 30% 20%,#7a122e 0%,#5c0d22 55%,#3a070f 100%)}
-main{max-width:30rem;text-align:center}
-img{width:96px;height:96px;border-radius:50%;border:2px solid rgba(212,175,55,.6);box-shadow:0 10px 30px -8px rgba(0,0,0,.6);background:#2c060c}
-h1{margin:1.2rem 0 .4rem;font-size:1.5rem;letter-spacing:.08em;text-transform:uppercase;color:#f3d88b}
-p{margin:0 0 1.6rem;line-height:1.6;font-size:.95rem;opacity:.92}
-.acciones{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center}
-button,a{font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;cursor:pointer;padding:.75rem 1.4rem;border-radius:30px}
-button{background:var(--oro);color:#3a070f;border:1px solid var(--oro)}
-a{color:var(--papel);border:1px solid rgba(243,216,139,.55)}
-button:hover,a:hover{opacity:.88}
+body{
+ display:grid;place-items:center;padding:1.5rem;min-height:100%;
+ font-family:Montserrat,"Segoe UI",system-ui,-apple-system,sans-serif;
+ color:var(--papel);
+ background-color:var(--guinda-os);
+ background-image:
+  radial-gradient(circle at 25% 15%,rgba(255,255,255,.05),transparent 45%),
+  radial-gradient(circle at 80% 90%,rgba(0,0,0,.35),transparent 55%),
+  radial-gradient(circle at 30% 20%,var(--guinda) 0%,var(--guinda-d) 55%,var(--guinda-os) 100%);
+}
+
+main{width:100%;max-width:30rem;position:relative}
+
+.tarjeta{
+ position:relative;
+ padding:2.1rem 1.7rem 1.8rem;
+ border-radius:18px;
+ text-align:center;
+ background-color:#4b0b15;
+ background-image:
+  radial-gradient(circle at 30% 20%,rgba(255,255,255,.06),transparent 55%),
+  repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0px,rgba(0,0,0,.05) 1px,transparent 1px,transparent 3px),
+  linear-gradient(155deg,#5a0e1b 0%,#3a070f 70%,#270409 100%);
+ border:1px solid #240408;
+ box-shadow:0 26px 60px -18px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.tarjeta::before{
+ content:'';position:absolute;inset:9px;
+ border:1.5px solid rgba(212,175,55,.5);
+ border-radius:12px;
+ pointer-events:none;
+}
+.kicker{
+ margin:0 0 1.3rem;font-size:.62rem;font-weight:700;letter-spacing:.22em;
+ text-transform:uppercase;color:#d6b665;opacity:.9;
+}
+
+.radar{position:relative;width:118px;height:118px;margin:0 auto 1rem;display:grid;place-items:center}
+.radar .onda{
+ position:absolute;inset:0;border-radius:50%;
+ border:1.5px solid rgba(212,175,55,.55);
+ animation:onda 2.6s cubic-bezier(.2,.6,.4,1) infinite;
+ opacity:0;
+}
+.radar .onda:nth-child(2){animation-delay:.9s}
+.radar .onda:nth-child(3){animation-delay:1.8s}
+@keyframes onda{0%{transform:scale(.55);opacity:.65}100%{transform:scale(1.35);opacity:0}}
+.emblema{position:relative;width:88px;height:88px;z-index:1}
+
+h1{
+ margin:.2rem 0 .35rem;font-size:1.55rem;letter-spacing:.09em;text-transform:uppercase;
+ font-weight:800;
+ background:linear-gradient(100deg,#f3d88b 20%,#fff6da 45%,#d4af37 70%);
+ background-size:220% auto;
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ animation:brillo 5s linear infinite;
+}
+@keyframes brillo{to{background-position:220% center}}
+
+.estado{
+ display:inline-flex;align-items:center;gap:.5rem;margin:0 0 1.1rem;
+ font-size:.72rem;letter-spacing:.06em;color:var(--oro-claro);
+}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--buscando);flex:0 0 auto}
+.punto.buscando{animation:parpadeo 1.6s ease-in-out infinite}
+.punto.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(79,182,124,.25)}
+@keyframes parpadeo{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(232,184,75,.5)}50%{opacity:.55;box-shadow:0 0 0 4px rgba(232,184,75,0)}}
+
+p.explica{margin:0 0 1.5rem;line-height:1.65;font-size:.9rem;opacity:.92}
+
+.acciones{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-bottom:.3rem}
+button,a.btn{
+ font:inherit;font-size:.74rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+ text-decoration:none;cursor:pointer;padding:.75rem 1.4rem;border-radius:30px;
+ border:1px solid transparent;transition:transform .2s ease,opacity .2s ease,box-shadow .2s ease;
+}
+button{background:var(--oro);color:#3a070f;border-color:var(--oro)}
+a.btn{color:var(--papel);border-color:rgba(243,216,139,.5)}
+button:hover,a.btn:hover{opacity:.88;transform:translateY(-1px)}
+button:active,a.btn:active{transform:translateY(0)}
+button:focus-visible,a.btn:focus-visible,a.pagina:focus-visible{outline:2px solid var(--oro-claro);outline-offset:3px}
+
+.separador{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:1.6rem 0 1.1rem;color:var(--oro);font-size:.6rem}
+.separador::before,.separador::after{content:'';height:1px;width:34px;background:linear-gradient(to right,transparent,var(--oro),transparent)}
+
+h2{
+ margin:0 0 .3rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+ color:var(--oro-claro);font-weight:700;
+}
+.subt{margin:0 0 .9rem;font-size:.72rem;opacity:.75;line-height:1.5}
+
+#listaPaginas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:.55rem}
+a.pagina{
+ display:flex;flex-direction:column;align-items:center;gap:.4rem;
+ padding:.8rem .5rem;border-radius:12px;text-decoration:none;color:var(--papel);
+ background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.25);
+ font-size:.68rem;letter-spacing:.02em;text-align:center;line-height:1.3;
+ transition:background .2s ease,transform .2s ease,border-color .2s ease;
+}
+a.pagina:hover{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.55);transform:translateY(-2px)}
+a.pagina svg{width:26px;height:26px;color:var(--oro)}
+
+#paginasVacio{font-size:.74rem;font-style:italic;opacity:.75;margin:.3rem 0 0}
+#paginasVacio[hidden]{display:none}
+
+#badge3d{
+ display:inline-block;margin-top:1.1rem;padding:.4rem .85rem;border-radius:20px;
+ font-size:.63rem;letter-spacing:.05em;color:var(--oro-claro);
+ border:1px dashed rgba(212,175,55,.4);
+}
+#badge3d[hidden]{display:none}
+
+.lema{margin:1.4rem 0 0;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:#e5c778;opacity:.85}
+
+@media (max-width:420px){
+ .tarjeta{padding:1.7rem 1.2rem 1.5rem}
+ #listaPaginas{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+ .radar .onda,h1,.punto.buscando{animation:none!important}
+ button:hover,a.btn:hover,a.pagina:hover{transform:none}
+}
 </style>
 </head>
 <body>
 <main>
- <img src="icono-192.png" alt="MUDICET69" width="96" height="96">
- <h1>Sin conexión</h1>
- <p>Esta página todavía no está guardada en tu dispositivo. Vuelve a intentarlo cuando tengas internet, o regresa a las secciones que ya visitaste.</p>
- <div class="acciones">
-  <button type="button" onclick="location.reload()">Reintentar</button>
-  <a href="index.html">Ir al inicio</a>
+ <div class="tarjeta">
+  <p class="kicker">Museo Digital del CETIS 69</p>
+
+  <div class="radar" aria-hidden="true">
+   <span class="onda"></span><span class="onda"></span><span class="onda"></span>
+   <svg class="emblema" viewBox="0 0 120 120">
+    <defs><linearGradient id="oroOff" x1="0" y1="0" x2="1" y2="1">
+     <stop offset="0%" stop-color="#f7e29c"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#9e7b22"/>
+    </linearGradient></defs>
+    <circle cx="60" cy="60" r="46" fill="none" stroke="url(#oroOff)" stroke-width="7" stroke-dasharray="11 5"/>
+    <circle cx="60" cy="60" r="39" fill="#2c060c" stroke="url(#oroOff)" stroke-width="2"/>
+    <path d="M35 44 L45 36 L58 38 L74 34 L84 44 L89 55 L82 62 L85 71 L74 75 L64 68 L52 76 L37 70 L32 56 Z" fill="#140306" stroke="url(#oroOff)" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M68 46 L76 48 L72 52 Z" fill="#f7e29c"/>
+    <path d="M76 58 L84 60 L78 65 L83 68 L74 69" fill="none" stroke="#f7e29c" stroke-width="1.8" stroke-linecap="round"/>
+   </svg>
+  </div>
+
+  <h1>Sin conexión</h1>
+
+  <p class="estado" role="status" aria-live="polite">
+   <span class="punto buscando" id="estadoPunto"></span>
+   <span id="estadoTxt">Sin conexión</span>
+  </p>
+
+  <p class="explica">Esta página todavía no está guardada en tu dispositivo. En cuanto recuperes internet, esto se recargará solo — o puedes reintentarlo ahora mismo.</p>
+
+  <div class="acciones">
+   <button type="button" id="btnReintentar" onclick="location.reload()">Reintentar</button>
+   <a class="btn" href="index.html">Ir al inicio</a>
+  </div>
+
+  <div class="separador" aria-hidden="true"><i>★</i></div>
+
+  <h2>Disponible sin conexión</h2>
+  <p class="subt">Estas secciones ya quedaron guardadas en este dispositivo y puedes abrirlas ahora mismo.</p>
+  <ul id="listaPaginas"></ul>
+  <p id="paginasVacio" hidden>Todavía no has guardado ninguna página. Navega el sitio una vez con internet para que queden disponibles aquí.</p>
+
+  <span id="badge3d" hidden></span>
+
+  <p class="lema">Explora · Aprende · Descubre</p>
  </div>
 </main>
-<script>addEventListener('online',function(){location.reload()})</script>
+
+<script>
+addEventListener('online',function(){location.reload()});
+</script>
+<script>
+(() => {
+ 'use strict';
+ try{
+  const estadoTxt=document.getElementById('estadoTxt');
+  const estadoPunto=document.getElementById('estadoPunto');
+  const listaPag=document.getElementById('listaPaginas');
+  const vacioPag=document.getElementById('paginasVacio');
+  const badge3d=document.getElementById('badge3d');
+  const btnReintentar=document.getElementById('btnReintentar');
+
+  const ETIQUETAS={
+   'index.html':['Inicio','casa'],
+   'salon-fama.html':['Salón de la fama','trofeo'],
+   'libro-visitas.html':['Libro de visitas','pluma'],
+   'archivo-fotografico.html':['Archivo fotográfico','camara'],
+   'museo-3d.html':['Recorrido 3D','cubo'],
+   'aviso-privacidad.html':['Aviso de privacidad','escudo'],
+   'terminos.html':['Términos y condiciones','documento'],
+   'creditos.html':['Créditos','personas']
+  };
+  const ORDEN=Object.keys(ETIQUETAS);
+  const OCULTAR=/^(offline|moderar|admin)/i;
+
+  const TRAZOS={
+   casa:'<path d="M4 11 12 4l8 7"/><path d="M6 10v9h4v-5h4v5h4v-9"/>',
+   trofeo:'<path d="M8 4h8v3a4 4 0 0 1-8 0Z"/><path d="M8 5H5a3 3 0 0 0 3 4M16 5h3a3 3 0 0 1-3 4"/><path d="M12 11v4M9 19h6"/>',
+   pluma:'<path d="m20 4-9.5 9.5-3 1 1-3L18 2Z"/><path d="M15 15a9 9 0 0 1-9 5H5v-1a9 9 0 0 1 5-9"/>',
+   camara:'<path d="M4 8h3l2-2h6l2 2h3v11H4Z"/><circle cx="12" cy="13" r="3"/>',
+   cubo:'<path d="M12 3 4 7.5v9L12 21l8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+   escudo:'<path d="M12 3 5 6v5c0 5 3 8.5 7 10 4-1.5 7-5 7-10V6Z"/>',
+   documento:'<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 15h5"/>',
+   personas:'<circle cx="9" cy="8" r="2.6"/><circle cx="16" cy="9" r="2.3"/><path d="M3.5 19c0-3.3 2.5-5.3 5.5-5.3s5.5 2 5.5 5.3M13 19c0-2.4 1.8-4.3 4-4.3s4 1.9 4 4.3"/>',
+   generico:'<path d="M6 3h12v18l-6-4-6 4Z"/>'
+  };
+
+  const titulo=s=>s.replace(/\.html$/i,'').replace(/[-_]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+
+  const marcador=(ruta,clave)=>{
+   const et=ETIQUETAS[clave];
+   const nombre=et?et[0]:titulo(clave);
+   const trazo=TRAZOS[et?et[1]:'generico']||TRAZOS.generico;
+   const li=document.createElement('li');
+   li.innerHTML='<a class="pagina" href="'+ruta.replace(/"/g,'&quot;')+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+trazo+'</svg><span></span></a>';
+   li.querySelector('span').textContent=nombre;
+   return li;
+  };
+
+  async function cargarPaginas(){
+   if(!('caches' in window)){vacioPag.hidden=false;return}
+   try{
+    const nombres=await caches.keys();
+    const listas=await Promise.all(nombres.map(n=>caches.open(n).then(c=>c.keys())));
+    const vistos={};
+    listas.flat().forEach(req=>{
+     try{
+      const u=new URL(req.url);
+      if(u.origin!==location.origin)return;
+      if(!/\.html$/i.test(u.pathname))return;
+      const archivo=u.pathname.split('/').pop();
+      const clave=archivo.toLowerCase();
+      if(OCULTAR.test(clave))return;
+      if(!vistos[clave])vistos[clave]=archivo;
+     }catch(e){}
+    });
+    const claves=Object.keys(vistos).sort((a,b)=>{
+     let ia=ORDEN.indexOf(a),ib=ORDEN.indexOf(b);
+     if(ia===-1)ia=99;if(ib===-1)ib=99;
+     return ia-ib||a.localeCompare(b);
+    });
+    if(!claves.length){vacioPag.hidden=false;return}
+    claves.forEach(clave=>listaPag.appendChild(marcador(vistos[clave],clave)));
+   }catch(e){vacioPag.hidden=false}
+  }
+
+  function pedirEstado3D(){
+   if(!navigator.serviceWorker||!navigator.serviceWorker.controller)return;
+   navigator.serviceWorker.addEventListener('message',e=>{
+    const m=e.data||{};
+    if(m.tipo!=='estado')return;
+    badge3d.hidden=false;
+    badge3d.textContent=(m.total>0&&m.guardados>=m.total)
+     ?'Recorrido 3D disponible sin conexión'
+     :'Recorrido 3D: '+m.guardados+'/'+m.total+' archivos guardados';
+   });
+   navigator.serviceWorker.controller.postMessage({tipo:'ESTADO'});
+  }
+
+  let comprobando=false,reconectado=false,temporizador=null;
+
+  function marcarEstado(txt,clase){
+   estadoTxt.textContent=txt;
+   estadoPunto.className='punto '+clase;
+  }
+
+  async function comprobarConexion(){
+   if(comprobando||reconectado)return;
+   comprobando=true;
+   let llego=false;
+   try{
+    const control=new AbortController();
+    const limite=setTimeout(()=>control.abort(),4000);
+    try{
+     await fetch(location.href,{method:'HEAD',cache:'no-store',signal:control.signal});
+     llego=true;
+    }finally{clearTimeout(limite)}
+   }catch(e){llego=false}
+   comprobando=false;
+   if(llego&&!reconectado){
+    reconectado=true;
+    marcarEstado('Conexión restablecida. Recargando…','ok');
+    setTimeout(()=>location.reload(),1100);
+   }else if(!llego){
+    marcarEstado('Buscando conexión…','buscando');
+   }
+  }
+
+  function iniciarIntervalo(){
+   if(temporizador)return;
+   temporizador=setInterval(comprobarConexion,6000);
+  }
+  function detenerIntervalo(){
+   clearInterval(temporizador);
+   temporizador=null;
+  }
+
+  addEventListener('offline',()=>{reconectado=false;marcarEstado('Sin conexión','buscando')});
+  addEventListener('online',comprobarConexion);
+  btnReintentar.addEventListener('click',()=>{marcarEstado('Comprobando…','buscando');comprobarConexion()});
+  document.addEventListener('visibilitychange',()=>{
+   if(document.hidden){detenerIntervalo();return}
+   iniciarIntervalo();comprobarConexion();
+  });
+
+  cargarPaginas();
+  pedirEstado3D();
+  comprobarConexion();
+  iniciarIntervalo();
+ }catch(e){console.warn('[offline]',e)}
+})();
+</script>
 </body>
 </html>
