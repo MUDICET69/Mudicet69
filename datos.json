@@ -881,7 +881,26 @@
   ],
   "imagenes": []
  },
- "espacios": [],
+"espacios": [
+  {
+    "spotId": "edificio-i",
+    "nombre": "Edificio I",
+    "tipo": "edificio",
+    "lat": 27.482905,
+    "lng": -109.921071,
+    "historia": "Escribe aquí la historia del edificio.",
+    "actual": "Escribe aquí qué se hace hoy en el edificio.",
+    "salones": [
+      {
+        "spotId": "a-101",
+        "nombre": "Salón A-101",
+        "tipo": "salon",
+        "historia": "Escribe aquí la historia del salón.",
+        "actual": "Escribe aquí qué se hace hoy en el salón."
+      }
+    ]
+  }
+],
  "offline": [
   "mapa-escolar.jpeg",
   "entrada.jpg",
