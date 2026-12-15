@@ -105,6 +105,7 @@ DATOS.then(D=>{
  const gEsp=$('#gridEsp'), buscar=$('#buscar'), conteo=$('#conteo'), btnAct=$('#btnActivar');
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
+ // ---------- Catálogo ----------
  function tarjeta(e){
   const b=document.createElement('button');
   b.type='button';b.className='esp';b.setAttribute('aria-haspopup','dialog');
@@ -133,6 +134,7 @@ DATOS.then(D=>{
  }
  buscar.addEventListener('input',pintarCatalogo);
 
+ // ---------- Ficha (usa el visor del sitio) ----------
  function abrirFicha(e){
   document.querySelectorAll('.esp-salones').forEach(n=>n.remove());
   const partes=[];
@@ -161,6 +163,7 @@ DATOS.then(D=>{
   m.after(w);
  }
 
+ // ---------- Pestañas (patrón ARIA con flechas, Inicio y Fin) ----------
  const tabs=[...document.querySelectorAll('[role="tab"]')];
  function mostrarVista(tab){
   tabs.forEach(t=>{
@@ -179,13 +182,13 @@ DATOS.then(D=>{
   });
  });
 
-
- const RADIO=200;
- const MITAD=25;  
- const ANCHO=70;  
+ // ---------- Brújula (aproximada, al aire libre, con confirmación) ----------
+ const RADIO=200; // m: no se muestran edificios más lejos
+ const MITAD=25;  // grados a cada lado que caben en la pantalla (aproximado)
+ const ANCHO=70;  // grados a cada lado para indicar hacia dónde girar
  const aRad=g=>g*Math.PI/180, aGrados=r=>(r*180/Math.PI+360)%360;
  const conCoord=espacios.filter(e=>e.tipo==='edificio'&&typeof e.lat==='number'&&typeof e.lng==='number');
- const difConSigno=(obj,act)=>((obj-act+540)%360)-180; 
+ const difConSigno=(obj,act)=>((obj-act+540)%360)-180; // positivo = a la derecha
  function distanciaM(la1,lo1,la2,lo2){
   const dA=aRad(la2-la1), dO=aRad(lo2-lo1);
   const a=Math.sin(dA/2)**2+Math.cos(aRad(la1))*Math.cos(aRad(la2))*Math.sin(dO/2)**2;
@@ -205,6 +208,7 @@ DATOS.then(D=>{
  function quitarTarjetas(){tarjetas.forEach(c=>c.remove());tarjetas.clear()}
  function programar(){if(!marco){marco=true;requestAnimationFrame(pintar)}}
 
+ // Las fichas se reutilizan (no se recrean en cada frame): así no parpadean y el toque siempre llega.
  function pintar(){
   marco=false;
   if(!flujo||rumbo==null)return;
@@ -244,16 +248,17 @@ DATOS.then(D=>{
  function alOrientar(ev){
   let h=null, ok=false;
   if(typeof ev.webkitCompassHeading==='number'&&ev.webkitCompassHeading>=0){
-   h=ev.webkitCompassHeading; 
+   h=ev.webkitCompassHeading; // iOS: referido al norte magnético
    ok=typeof ev.beta!=='number'||Math.abs(Math.abs(ev.beta)-90)<=45;
   }else if(ev.absolute===true&&typeof ev.alpha==='number'){
+   // Android: hacia dónde apunta la cámara (eje -Z), incluyendo la inclinación lateral
    const a=aRad(ev.alpha), b=aRad(ev.beta||0), g=aRad(ev.gamma||0);
    const zE=Math.cos(a)*Math.sin(g)+Math.sin(a)*Math.cos(g)*Math.sin(b);
    const zN=Math.sin(a)*Math.sin(g)-Math.cos(a)*Math.cos(g)*Math.sin(b);
    h=aGrados(Math.atan2(-zE,-zN));
    ok=Math.hypot(zE,zN)>=0.5;
   }
-  if(h==null)return; 
+  if(h==null)return; // sin referencia al norte no mostramos nada: mejor honesto que adivinar
   vertical=ok;
   if(ok){
    const r=aRad(h);
@@ -272,6 +277,7 @@ DATOS.then(D=>{
   quitarTarjetas();
   $('#camWrap').hidden=true;$('#brjIntro').hidden=false;btnAct.disabled=false;
  }
+ // La cámara no debe quedar encendida de fondo: se apaga al salir de la pestaña o de la página.
  document.addEventListener('visibilitychange',()=>{if(document.hidden)detenerCamara()});
  addEventListener('pagehide',detenerCamara);
 
@@ -289,6 +295,7 @@ DATOS.then(D=>{
   btnAct.disabled=true;
   try{
    if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    // iOS: el permiso se pide directamente desde el toque del usuario
     if(await DeviceOrientationEvent.requestPermission()!=='granted')throw new Error('Necesitamos permiso de orientación para esto.');
    }
    flujo=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
