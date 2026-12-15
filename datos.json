@@ -7,8 +7,7 @@
   { "t": "Salón de la fama", "u": "salon-fama.html" },
   { "t": "Libro de visitas", "u": "libro-visitas.html" },
   { "t": "Archivo fotográfico", "u": "archivo-fotografico.html" },
-  { "t": "Podcasts", "u": "podcast.html" },
-  {"t": "moderar", "u": "moderar.html"}
+  { "t": "Espacios", "u": "espacios.html" }
 ],
   "menuInicio": [
    {
@@ -42,12 +41,7 @@
    {
     "t": "Ciencia",
     "u": "#ciencia"
-   },
-   {
-  "t": "Podcasts",
-  "u": "podcast.html",
-  "x": "Episodios en audio sobre la historia del museo y el CETIS 69"
-}
+   }
   ],
   "paginas": [
    {
@@ -74,6 +68,11 @@
     "t": "Archivo fotográfico y de video",
     "u": "archivo-fotografico.html",
     "x": "Fotografías y videos de desfiles, semanas culturales, aniversarios y graduaciones"
+   },
+   {
+    "t": "Espacios",
+    "u": "espacios.html",
+    "x": "Catálogo de edificios y salones del plantel, con brújula aproximada para ubicar el edificio hacia donde apuntas"
    },
    {
     "t": "Créditos del museo",
@@ -727,6 +726,7 @@
     "duracion": "18:01", "archivo": "episodio-1-comprimido-64k-mono.mp3",
     "imagen": "icono-512.png", "transcripcionArchivo": "episodio-1.txt" }
 ],
+ "espacios": [],
  "premios": [
   {
    "n": "PRUEBA: equipo deportivo",
