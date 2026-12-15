@@ -345,7 +345,7 @@ function tarjeta(col,o){
  if(lb){
   t.append(el('h3',null,String(o.n||'')));
   t.append(el('div','meta',[o.r,fecha(o),vista==='pub'?(+o.likes||0)+' me emociona':''].filter(Boolean).join(' · ')));
-  t.append(el('p',null,String(o.m||'')));
+  t.append(el('p',null,String(o.m||'')));if(o.espacio)t.append(el('p','nota','Sobre el espacio: '+(o.espacioNombre||o.espacio)));
  }else{
   const src=okUrl(o.miniatura)?o.miniatura:(okUrl(o.imagen)?o.imagen:'');
   if(src){const im=el('img');im.src=src;im.alt=String(o.descripcion||'Fotografía enviada');im.loading='lazy';im.addEventListener('click',()=>ver(o.imagen||src));d.append(im)}
