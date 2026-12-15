@@ -1,10 +1,10 @@
-const VERSION='museo-cetis69-v24';
+const VERSION='museo-cetis69-v25';
 const PESADOS='museo-cetis69-pesados-v1';   
 const EXTRA='museo-cetis69-extra-v1';       
 const MAX_EXTRA=60;
 
 const NUCLEO=[
- 'index.html','salon-fama.html','libro-visitas.html','archivo-fotografico.html','Museo-3D.html','aviso-privacidad.html','terminos.html','creditos.html','offline.html',
+ 'index.html','salon-fama.html','libro-visitas.html','archivo-fotografico.html','espacios.html','Museo-3D.html','aviso-privacidad.html','terminos.html','creditos.html','offline.html',
  'estilos.css','museo.css','paginas.css','nix.css','tema.css',
  'comun.js','museo.js','museo-mejoras.js','puntos.js','nix.js','nix-cerebro.js','nix-ai.js','firebase-museo.js',
  'datos.json','manifest.webmanifest',
@@ -28,7 +28,7 @@ const MODULOS=[
 ];
 const RE_IMPORT=/(?:from|import)\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 
-const EXTERNOS=['https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js','https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap'];
+const EXTERNOS=['https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js','https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css','https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap'];
 const ESPERA_RED=4000;
 const DIRECTO=/^(firestore|identitytoolkit|securetoken|firebaseinstallations)\.googleapis\.com$|^firebasevertexai\.googleapis\.com$|^firebaseappcheck\.googleapis\.com$|^recaptchaenterprise\.googleapis\.com$|^www\.google\.com$|^api\.imgbb\.com$/;
 
@@ -80,7 +80,7 @@ self.addEventListener('install',e=>{
   const con=self.navigator&&self.navigator.connection;
   const lenta=!!(con&&(con.saveData||/(^|-)2g$/.test(con.effectiveType||'')));
   const esImagen=u=>/\.(jpe?g|png|gif|webp)$/i.test(u)&&!/^icono-/.test(u);
-  const todos=[...new Set([...NUCLEO,...extra])].filter(u=>!(lenta&&esImagen(u)));
+  const vistosCI=new Set();const todos=[...NUCLEO,...extra].filter(u=>{const k=u.toLowerCase();if(vistosCI.has(k))return false;vistosCI.add(k);return !(lenta&&esImagen(u))});
   const res=await Promise.all(todos.map(u=>guardar(cache,u,{cache:'reload'})));
   const fallos=todos.filter((_,i)=>!res[i]);
   if(fallos.length){
