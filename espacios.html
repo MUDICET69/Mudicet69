@@ -19,37 +19,53 @@
 <meta property="og:site_name" content="Museo Digital CETIS 69">
 <meta property="og:locale" content="es_MX">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mudicet69.github.io/Mudicet69/og-museo.jpg">
 <link rel="canonical" href="https://mudicet69.github.io/Mudicet69/espacios.html">
 <title>Espacios · Museo Digital CETIS 69</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/js/all.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="estilos.css">
 <link rel="stylesheet" href="paginas.css">
 <style>
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--guinda);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:-999px;top:0;z-index:300;background:#fff;color:var(--guinda);padding:.7rem 1.1rem;font-size:.75rem;letter-spacing:.12em;font-weight:600}
 .skip:focus{left:1rem;top:1rem}
-.tabs{margin-bottom:1.6rem}
-.vista[hidden]{display:none}
-.grid-esp{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.1rem;max-width:960px}
-.esp{background:#fff;border:1px solid var(--linea);padding:1.1rem 1.2rem;text-align:left;cursor:pointer;transition:.3s}
-.esp:hover{transform:translateY(-4px);box-shadow:0 16px 34px -20px rgba(92,13,34,.45)}
+.tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.6rem}
+.buscar{display:block;width:100%;max-width:420px;margin:0 0 .6rem;padding:.75rem .95rem;border:1px solid var(--linea);background:#fff;color:inherit;font:inherit;font-size:.88rem;border-radius:0}
+.conteo{margin:0 0 1.2rem;font-size:.75rem;color:var(--gris);min-height:1em}
+.grid-esp{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1.1rem;max-width:960px}
+.esp{display:block;width:100%;background:#fff;border:1px solid var(--linea);padding:1.1rem 1.2rem;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:transform .3s,box-shadow .3s}
+@media (hover:hover){.esp:hover{transform:translateY(-4px);box-shadow:0 16px 34px -20px rgba(92,13,34,.45)}}
 .esp i{color:var(--guinda);font-size:1.3rem;margin-bottom:.5rem;display:block}
 .esp h3{margin:0 0 .25rem;font-size:.95rem;font-weight:600}
-.esp p{margin:0;font-size:.78rem;color:var(--gris);font-weight:300}
+.esp p{margin:0;font-size:.78rem;color:var(--gris);font-weight:300;line-height:1.5}
+.esp-salones{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.vacio-esp{grid-column:1/-1;margin:0;padding:2.5rem 1.2rem;text-align:center;color:var(--gris);border:1px dashed var(--linea);font-weight:300}
 .brj-intro{max-width:560px;padding:1.6rem;border:1px dashed var(--linea);text-align:center}
-.brj-intro p{color:var(--gris);font-size:.88rem;line-height:1.6;font-weight:300;margin:0 0 1.2rem}
-.brj-aviso{font-size:.72rem;color:var(--gris);margin-top:.8rem;line-height:1.5}
+.brj-texto{color:var(--gris);font-size:.88rem;line-height:1.6;font-weight:300;margin:0 0 1.2rem}
+.brj-aviso{min-height:1em;margin:.8rem 0 0;font-size:.8rem;line-height:1.5;color:#b3261e}
 .cam-wrap{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:3/4;background:#0b090b;overflow:hidden;border-radius:14px}
 .cam-wrap video{width:100%;height:100%;object-fit:cover;display:block}
 .cam-overlay{position:absolute;inset:0;pointer-events:none}
 .cam-centro{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.65);border-radius:50%}
-.cam-card{position:absolute;top:1rem;transform:translateX(-50%);pointer-events:auto;background:rgba(26,6,13,.88);color:#fff;padding:.55rem .85rem;border-left:3px solid var(--oro,#d4af37);font-size:.78rem;white-space:nowrap;max-width:78vw;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:left .12s linear}
-.cam-card small{display:block;opacity:.75;font-size:.66rem}
-.cam-estado{position:absolute;left:0;right:0;bottom:.7rem;text-align:center;color:#fff;font-size:.72rem;background:rgba(0,0,0,.45);padding:.35rem;pointer-events:none}
-.brj-err{color:#b3261e;font-size:.85rem;max-width:480px}
-.vacio-esp{padding:2.5rem 1.2rem;text-align:center;color:var(--gris);border:1px dashed var(--linea);font-weight:300;grid-column:1/-1}
+.cam-card{position:absolute;transform:translateX(-50%);pointer-events:auto;background:rgba(26,6,13,.9);color:#fff;padding:.5rem .85rem;border:0;border-left:3px solid var(--oro,#d4af37);font:inherit;font-size:.78rem;text-align:left;white-space:nowrap;cursor:pointer;transition:left .15s linear,top .15s linear}
+.cam-card small{display:block;opacity:.8;font-size:.66rem}
+.cam-card:focus-visible{outline-color:#fff}
+.cam-cerrar{position:absolute;top:.6rem;right:.6rem;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);font:inherit;font-size:.72rem;padding:.4rem .7rem;cursor:pointer}
+.cam-estado{position:absolute;left:0;right:0;bottom:0;margin:0;padding:.55rem .8rem;text-align:center;color:#fff;font-size:.74rem;line-height:1.4;background:rgba(0,0,0,.55);pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.esp-extra{margin-top:1rem}
+.esp-recuerdos{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--linea)}
+.esp-recuerdos h4{margin:0 0 .5rem;font-size:.85rem;font-weight:600}
+.esp-lista{margin:0 0 .6rem;padding-left:1.1rem;font-size:.82rem;line-height:1.5}
+.esp-msg{margin:.4rem 0 0;font-size:.76rem;color:var(--gris)}
+.esp-form{display:grid;gap:.5rem;margin-top:.7rem}
+.esp-form textarea,.esp-form input{font:inherit;font-size:.85rem;padding:.6rem .7rem;border:1px solid var(--linea);background:#fff;color:inherit;border-radius:0}
 </style>
 </head>
 <body>
@@ -59,212 +75,296 @@
 <header class="phead"><div class="rv"><div class="eyebrow">Explora</div><h1 class="title">Es<b>pacios</b></h1><p>Los edificios y salones del plantel: consulta su historia o qué se hace ahí hoy.</p></div></header>
 
 <main id="c">
-<section>
-<div class="tabs" role="group" aria-label="Forma de explorar">
- <button type="button" class="on" data-v="catalogo" aria-pressed="true">Catálogo</button>
- <button type="button" data-v="brujula" aria-pressed="false">Brújula (aproximada)</button>
+<section aria-label="Explorar espacios">
+<div class="tabs" role="tablist" aria-label="Forma de explorar">
+ <button type="button" role="tab" id="tabCat" class="on" aria-selected="true" aria-controls="vCatalogo">Catálogo</button>
+ <button type="button" role="tab" id="tabBrj" aria-selected="false" aria-controls="vBrujula" tabindex="-1">Brújula (aproximada)</button>
 </div>
 
-<div class="vista" id="vCatalogo">
+<div role="tabpanel" id="vCatalogo" aria-labelledby="tabCat">
+ <label class="sr-only" for="buscar">Buscar espacio</label>
+ <input type="search" id="buscar" class="buscar" placeholder="Buscar edificio o salón…" autocomplete="off">
+ <p class="conteo" id="conteo" aria-live="polite"></p>
  <div class="grid-esp" id="gridEsp"></div>
 </div>
 
-<div class="vista" id="vBrujula" hidden>
+<div role="tabpanel" id="vBrujula" aria-labelledby="tabBrj" hidden>
  <div class="brj-intro" id="brjIntro">
-  <p>Apunta tu teléfono hacia un edificio y te mostramos los más cercanos en esa dirección. Es aproximado, no exacto: confirma cuál es con un toque. Solo funciona al aire libre, entre edificios — adentro, usa el catálogo para elegir el salón.</p>
+  <p class="brj-texto">Apunta tu teléfono hacia un edificio y te mostramos los más cercanos en esa dirección. Es aproximado: confirma con un toque. Funciona solo al aire libre; adentro, usa el catálogo.</p>
   <button type="button" class="btn" id="btnActivar">Activar brújula</button>
-  <p class="brj-aviso" id="brjAviso"></p>
+  <p class="brj-aviso" id="brjAviso" role="alert"></p>
  </div>
  <div class="cam-wrap" id="camWrap" hidden>
-  <video id="camVideo" autoplay playsinline muted></video>
-  <div class="cam-overlay" id="camOverlay">
-   <div class="cam-centro"></div>
-  </div>
-  <p class="cam-estado" id="brjEstado">Buscando…</p>
+  <video id="camVideo" autoplay playsinline muted aria-hidden="true"></video>
+  <div class="cam-overlay" id="camOverlay"><div class="cam-centro" aria-hidden="true"></div></div>
+  <button type="button" class="cam-cerrar" id="btnCerrar">Cerrar cámara</button>
+  <p class="cam-estado" id="brjEstado" aria-live="polite">Buscando…</p>
  </div>
 </div>
 </section>
 </main>
 
 <footer></footer>
+<script src="firebase-museo.js"></script>
 <script src="comun.js"></script>
 <script>
 DATOS.then(D=>{
  const espacios=Array.isArray(D.espacios)?D.espacios:[];
- const gEsp=$('#gridEsp');
-
- // ---------- Catálogo (siempre disponible) ----------
- function pintarCatalogo(){
-  gEsp.textContent='';
-  if(!espacios.length){
-   const p=document.createElement('p');p.className='vacio-esp';
-   p.textContent='Todavía no hay espacios registrados.';
-   gEsp.append(p);return;
-  }
-  espacios.forEach(e=>gEsp.append(tarjeta(e)));
- }
+ const gEsp=$('#gridEsp'), buscar=$('#buscar'), conteo=$('#conteo'), btnAct=$('#btnActivar');
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
  function tarjeta(e){
-  const b=document.createElement('button');b.type='button';b.className='esp';
-  const ic=document.createElement('i');ic.className='fa-solid '+(e.tipo==='edificio'?'fa-building':'fa-door-open');ic.setAttribute('aria-hidden','true');
+  const b=document.createElement('button');
+  b.type='button';b.className='esp';b.setAttribute('aria-haspopup','dialog');
+  const ic=document.createElement('i');
+  ic.className='fa-solid '+(e.tipo==='edificio'?'fa-building':'fa-door-open');
+  ic.setAttribute('aria-hidden','true');
   const h=document.createElement('h3');h.textContent=e.nombre||e.spotId||'Espacio';
-  const p=document.createElement('p');p.textContent=e.historia?'Tiene memoria histórica':'Qué se hace hoy aquí';
+  const datos=[];
+  if(e.historia)datos.push('Memoria histórica');
+  if(e.actual)datos.push('Uso actual');
+  if(Array.isArray(e.salones)&&e.salones.length)datos.push(e.salones.length+(e.salones.length===1?' salón':' salones'));
+  const p=document.createElement('p');p.textContent=datos.join(' · ')||'Sin información aún';
   b.append(ic,h,p);
   b.addEventListener('click',()=>abrirFicha(e));
   return b;
  }
+ function mensajeVacio(t){const p=document.createElement('p');p.className='vacio-esp';p.textContent=t;return p}
+ function pintarCatalogo(){
+  const t=norm(buscar.value.trim());
+  const lista=espacios.filter(e=>!t||norm(e.nombre||e.spotId).includes(t));
+  gEsp.textContent='';
+  if(!espacios.length)gEsp.append(mensajeVacio('Todavía no hay espacios registrados.'));
+  else if(!lista.length)gEsp.append(mensajeVacio('No encontramos espacios con ese nombre.'));
+  else lista.forEach(e=>gEsp.append(tarjeta(e)));
+  conteo.textContent=espacios.length?lista.length+' de '+espacios.length+' espacios':'';
+ }
+ buscar.addEventListener('input',pintarCatalogo);
 
  function abrirFicha(e){
-  const cuerpo=[];
-  if(e.historia)cuerpo.push('Memoria histórica: '+e.historia);
-  if(e.actual)cuerpo.push((e.historia?' · ':'')+'Hoy: '+e.actual);
+  document.querySelectorAll('.esp-extra').forEach(n=>n.remove());
+  const partes=[];
+  if(e.historia)partes.push('Memoria histórica: '+e.historia);
+  if(e.actual)partes.push('Hoy: '+e.actual);
   openM({
-   n:e.nombre||'Espacio',
+   n:e.nombre||e.spotId||'Espacio',
    r:e.tipo==='edificio'?'Edificio':'Salón',
-   d:cuerpo.join(' ')||'Todavía no hay información de este espacio.',
+   d:partes.join(' · ')||'Todavía no hay información de este espacio.',
    k:'espacio-'+(e.spotId||e.nombre),
    th:false
   });
-  if(Array.isArray(e.salones)&&e.salones.length){
-   // Lista de salones como chips simples debajo de la ficha, si el visor del sitio lo permite.
-   const cont=document.querySelector('#mD');
-   if(cont){
-    const cont2=cont.parentElement;
-    cont2.querySelectorAll('.esp-salones').forEach(n=>n.remove());
-    const wrap=document.createElement('div');wrap.className='esp-salones';
-    wrap.style.cssText='margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem';
-    e.salones.forEach(s=>{
-     const b=document.createElement('button');b.type='button';
-     b.className='gc-cta';b.textContent=s.nombre||s.spotId;
-     b.addEventListener('click',ev=>{ev.stopPropagation();abrirFicha(s)});
-     wrap.append(b);
-    });
-    cont.after(wrap);
-   }
+  anexarExtras(e);
+ }
+ let libroP=null;
+ function anexarExtras(e,intento=0){
+  const m=document.querySelector('#mD');
+  if(!m){if(intento<6)setTimeout(()=>anexarExtras(e,intento+1),80);return}
+  const caja=document.createElement('div');caja.className='esp-extra';
+  const sal=Array.isArray(e.salones)?e.salones:[];
+  if(sal.length){
+   const w=document.createElement('div');w.className='esp-salones';w.setAttribute('role','group');w.setAttribute('aria-label','Salones de este edificio');
+   sal.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='gc-cta';b.textContent=s.nombre||s.spotId||'Salón';b.addEventListener('click',ev=>{ev.stopPropagation();abrirFicha(s)});w.append(b)});
+   caja.append(w);
   }
+  caja.append(seccionRecuerdos(e));
+  m.after(caja);
+ }
+ function seccionRecuerdos(e){
+  const sec=document.createElement('section');sec.className='esp-recuerdos';
+  const h=document.createElement('h4');h.textContent='Recuerdos de este espacio';
+  const lista=document.createElement('ul');lista.className='esp-lista';
+  const msg=document.createElement('p');msg.className='esp-msg';msg.setAttribute('aria-live','polite');
+  sec.append(h,lista,msg);
+  if(!window.NUBE||!e.spotId){msg.textContent=e.spotId?'Los recuerdos no están disponibles por ahora.':'';return sec}
+  libroP=libroP||NUBE.aprobados('libro',300);
+  libroP.then(docs=>{
+   const mios=docs.map(d=>d.data()).filter(x=>x.espacio===e.spotId).slice(0,10);
+   if(!mios.length)msg.textContent='Aún no hay recuerdos publicados. ¿Quieres compartir uno?';
+   mios.forEach(x=>{const li=document.createElement('li');li.textContent=x.m||'';const f=document.createElement('small');f.textContent=' — '+(x.n||'Visitante');li.append(f);lista.append(li)});
+  }).catch(()=>{libroP=null;msg.textContent='No pudimos cargar los recuerdos por ahora.'});
+  sec.append(formulario(e,msg));
+  return sec;
+ }
+ function formulario(e,msg){
+  const f=document.createElement('form');f.className='esp-form';
+  const ta=document.createElement('textarea');ta.required=true;ta.maxLength=400;ta.rows=3;ta.placeholder='Cuenta un recuerdo de este espacio';ta.setAttribute('aria-label','Tu recuerdo');
+  const nom=document.createElement('input');nom.type='text';nom.maxLength=60;nom.placeholder='Tu nombre (opcional)';nom.setAttribute('aria-label','Tu nombre (opcional)');
+  const btn=document.createElement('button');btn.type='submit';btn.className='btn';btn.textContent='Enviar para revisión';
+  f.append(ta,nom,btn);
+  f.addEventListener('submit',async ev=>{
+   ev.preventDefault();
+   if(navigator.onLine===false){msg.textContent='Sin conexión: intenta cuando tengas internet.';return}
+   btn.disabled=true;msg.textContent='Enviando…';
+   try{
+    const S=await NUBE.cargar();
+    await S.addDoc(S.collection(S.db,'libro'),{n:nom.value.trim()||'Visitante',m:ta.value.trim(),espacio:e.spotId,espacioNombre:e.nombre||'',likes:0,aprobado:false,rechazado:false,creado:S.serverTimestamp()});
+    f.reset();msg.textContent='Gracias. Tu recuerdo se revisará antes de publicarse.';
+   }catch(err){msg.textContent='No se pudo enviar. Intenta más tarde.'}
+   btn.disabled=false;
+  });
+  return f;
  }
 
- // ---------- Tabs ----------
- const botones=[...document.querySelectorAll('.tabs button')];
- const vCat=$('#vCatalogo'), vBr=$('#vBrujula');
- botones.forEach(b=>b.addEventListener('click',()=>{
-  botones.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
-  const brujula=b.dataset.v==='brujula';
-  vCat.hidden=brujula;vBr.hidden=!brujula;
- }));
-
- pintarCatalogo();
-
- // ---------- Brújula (aproximada, exterior, con confirmación) ----------
- const RADIO=200; // metros: no se muestran candidatos más lejos que esto
- const CONO=40;   // grados a cada lado del rumbo hacia donde apunta el teléfono
-
- const aRad=g=>g*Math.PI/180;
- const aGrados=r=>(r*180/Math.PI+360)%360;
-
- function distanciaMetros(lat1,lon1,lat2,lon2){
-  const R=6371000;
-  const dLat=aRad(lat2-lat1), dLon=aRad(lon2-lon1);
-  const a=Math.sin(dLat/2)**2+Math.cos(aRad(lat1))*Math.cos(aRad(lat2))*Math.sin(dLon/2)**2;
-  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+ const tabs=[...document.querySelectorAll('[role="tab"]')];
+ function mostrarVista(tab){
+  tabs.forEach(t=>{
+   const on=t===tab;
+   t.classList.toggle('on',on);t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;
+   document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
+  });
+  if(tab.getAttribute('aria-controls')!=='vBrujula')detenerCamara();
  }
- function rumboGrados(lat1,lon1,lat2,lon2){
-  const y=Math.sin(aRad(lon2-lon1))*Math.cos(aRad(lat2));
-  const x=Math.cos(aRad(lat1))*Math.sin(aRad(lat2))-Math.sin(aRad(lat1))*Math.cos(aRad(lat2))*Math.cos(aRad(lon2-lon1));
+ tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>mostrarVista(t));
+  t.addEventListener('keydown',ev=>{
+   const j={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[ev.key];
+   if(j===undefined)return;
+   ev.preventDefault();tabs[j].focus();mostrarVista(tabs[j]);
+  });
+ });
+
+ const RADIO=200; 
+ const MITAD=25; 
+ const ANCHO=70; 
+ const aRad=g=>g*Math.PI/180, aGrados=r=>(r*180/Math.PI+360)%360;
+ const conCoord=espacios.filter(e=>e.tipo==='edificio'&&typeof e.lat==='number'&&typeof e.lng==='number');
+ const difConSigno=(obj,act)=>((obj-act+540)%360)-180; 
+ function distanciaM(la1,lo1,la2,lo2){
+  const dA=aRad(la2-la1), dO=aRad(lo2-lo1);
+  const a=Math.sin(dA/2)**2+Math.cos(aRad(la1))*Math.cos(aRad(la2))*Math.sin(dO/2)**2;
+  return 2*6371000*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+ }
+ function rumboA(la1,lo1,la2,lo2){
+  const y=Math.sin(aRad(lo2-lo1))*Math.cos(aRad(la2));
+  const x=Math.cos(aRad(la1))*Math.sin(aRad(la2))-Math.sin(aRad(la1))*Math.cos(aRad(la2))*Math.cos(aRad(lo2-lo1));
   return aGrados(Math.atan2(y,x));
  }
- function difAngular(a,b){const d=Math.abs(a-b)%360;return d>180?360-d:d}
- function difConSigno(objetivo,actual){return((objetivo-actual+540)%360)-180} // -180..180, + = a la derecha de hacia donde apunta la cámara
 
- const conCoord=espacios.filter(e=>e.tipo==='edificio'&&typeof e.lat==='number'&&typeof e.lng==='number');
+ let pos=null, precision=0, rumbo=null, vec=null, vertical=true, flujo=null, watchId=null, orientEvento=null, marco=false;
+ const tarjetas=new Map();
+ const estado=t=>{const el=$('#brjEstado');if(el.textContent!==t)el.textContent=t};
+ const avisar=t=>{$('#brjAviso').textContent=t};
 
- let posicion=null, rumboActual=null, pintando=false;
+ function quitarTarjetas(){tarjetas.forEach(c=>c.remove());tarjetas.clear()}
+ function programar(){if(!marco){marco=true;requestAnimationFrame(pintar)}}
 
- function candidatos(){
-  if(!posicion||rumboActual==null)return[];
-  return conCoord.map(e=>{
-   const d=distanciaMetros(posicion.lat,posicion.lng,e.lat,e.lng);
-   const r=rumboGrados(posicion.lat,posicion.lng,e.lat,e.lng);
-   return{e,d,signo:difConSigno(r,rumboActual),abs:difAngular(r,rumboActual)};
-  }).filter(x=>x.d<=RADIO&&x.abs<=CONO)
-    .sort((a,b)=>a.abs-b.abs)
-    .slice(0,3);
- }
-
- // Posiciona cada ficha sobre el video según el ángulo real hacia el edificio: es matemática de
- // rumbo, no reconocimiento de imagen — el usuario sigue siendo quien confirma con la vista.
- function pintarFichas(){
-  if(pintando)return; pintando=true;
-  requestAnimationFrame(()=>{
-   pintando=false;
-   const lista=candidatos();
-   const ov=$('#camOverlay');
-   ov.querySelectorAll('.cam-card').forEach(n=>n.remove());
-   $('#brjEstado').textContent=lista.length?'Toca una ficha para confirmar:':'Nada en esa dirección a menos de '+RADIO+' m. Gira o acércate.';
-   lista.forEach(({e,d,signo})=>{
-    const pct=Math.max(6,Math.min(94,50+(signo/CONO)*50));
-    const b=document.createElement('button');b.type='button';b.className='cam-card';
-    b.style.left=pct+'%';
-    const t=document.createElement('b');t.textContent=e.nombre||e.spotId;
-    const s=document.createElement('small');s.textContent='~'+Math.round(d)+' m · toca para confirmar';
-    b.append(t,s);
-    b.addEventListener('click',()=>abrirFicha(e));
-    ov.append(b);
-   });
+ function pintar(){
+  marco=false;
+  if(!flujo||rumbo==null)return;
+  if(!pos){estado('Buscando tu ubicación…');return}
+  if(!vertical){estado('Sostén el teléfono vertical y apúntalo al frente.');quitarTarjetas();return}
+  const lista=conCoord.map(e=>({e,d:distanciaM(pos.lat,pos.lng,e.lat,e.lng),dif:difConSigno(rumboA(pos.lat,pos.lng,e.lat,e.lng),rumbo)}))
+   .filter(x=>x.d<=RADIO&&Math.abs(x.dif)<=ANCHO)
+   .sort((a,b)=>Math.abs(a.dif)-Math.abs(b.dif));
+  const en=lista.filter(x=>Math.abs(x.dif)<=MITAD).slice(0,3);
+  const W=$('#camWrap').clientWidth, ov=$('#camOverlay'), usados=new Set();
+  en.forEach((x,i)=>{
+   let c=tarjetas.get(x.e);
+   if(!c){
+    c=document.createElement('button');c.type='button';c.className='cam-card';
+    c.append(document.createElement('b'),document.createElement('small'));
+    const e=x.e;
+    c.addEventListener('click',()=>abrirFicha(e));
+    tarjetas.set(e,c);ov.append(c);
+   }
+   c.children[0].textContent=x.e.nombre||x.e.spotId||'Espacio';
+   c.children[1].textContent='~'+Math.round(x.d)+' m · toca para confirmar';
+   const cw=c.offsetWidth||120, pct=50+(x.dif/MITAD)*50;
+   c.style.left=Math.max(cw/2+8,Math.min(W-cw/2-8,pct/100*W))+'px';
+   c.style.top=(56+i*58)+'px';
+   usados.add(c);
   });
+  tarjetas.forEach((c,e)=>{if(!usados.has(c)){c.remove();tarjetas.delete(e)}});
+
+  let msg;
+  if(en.length)msg='Toca una ficha para confirmar.';
+  else if(lista.length){const x=lista[0];msg='Gira '+(x.dif>0?'a la derecha →':'← a la izquierda')+': '+(x.e.nombre||x.e.spotId)+' (~'+Math.round(x.d)+' m).'}
+  else msg='Nada en esa dirección a menos de '+RADIO+' m. Gira o acércate.';
+  if(precision>25)msg='GPS poco preciso (±'+Math.round(precision)+' m). '+msg;
+  estado(msg);
  }
 
- function manejarOrientacion(ev){
-  let h=null;
-  if(typeof ev.webkitCompassHeading==='number')h=ev.webkitCompassHeading; // iOS, ya referenciado al norte
-  else if(ev.absolute===true&&typeof ev.alpha==='number')h=(360-ev.alpha)%360; // Android con orientación absoluta
-  if(h==null)return; // sin referencia al norte no mostramos nada: mejor honesto que adivinar
-  rumboActual=h;
-  pintarFichas();
- }
-
- function brjAviso(t){$('#brjAviso').textContent=t}
-
- let flujoCamara=null, orientEvento=null;
- function detenerCamara(){
-  if(flujoCamara){flujoCamara.getTracks().forEach(t=>t.stop());flujoCamara=null}
-  if(orientEvento){removeEventListener(orientEvento,manejarOrientacion);orientEvento=null}
- }
- // Si el usuario sale de esta pestaña o cambia de vista, apagamos la cámara: no debe quedar
- // encendida de fondo sin que se note.
- document.addEventListener('visibilitychange',()=>{if(document.hidden)detenerCamara()});
- botones.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v!=='brujula')detenerCamara()}));
-
- async function activarBrujula(){
-  brjAviso('');
-  if(!('geolocation' in navigator)){brjAviso('Tu navegador no tiene geolocalización.');return}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){brjAviso('Tu navegador no da acceso a la cámara.');return}
-  if(typeof DeviceOrientationEvent==='undefined'){brjAviso('Tu navegador no tiene sensor de orientación; usa el catálogo.');return}
-  if(typeof DeviceOrientationEvent.requestPermission==='function'){
-   try{
-    const r=await DeviceOrientationEvent.requestPermission();
-    if(r!=='granted'){brjAviso('Necesitamos permiso de orientación para esto.');return}
-   }catch(e){brjAviso('No se pudo pedir permiso de orientación.');return}
+ function alOrientar(ev){
+  let h=null, ok=false;
+  if(typeof ev.webkitCompassHeading==='number'&&ev.webkitCompassHeading>=0){
+   h=ev.webkitCompassHeading; 
+   ok=typeof ev.beta!=='number'||Math.abs(Math.abs(ev.beta)-90)<=45;
+  }else if(ev.absolute===true&&typeof ev.alpha==='number'){
+   const a=aRad(ev.alpha), b=aRad(ev.beta||0), g=aRad(ev.gamma||0);
+   const zE=Math.cos(a)*Math.sin(g)+Math.sin(a)*Math.cos(g)*Math.sin(b);
+   const zN=Math.sin(a)*Math.sin(g)-Math.cos(a)*Math.cos(g)*Math.sin(b);
+   h=aGrados(Math.atan2(-zE,-zN));
+   ok=Math.hypot(zE,zN)>=0.5;
   }
-  navigator.geolocation.getCurrentPosition(async pos=>{
-   posicion={lat:pos.coords.latitude,lng:pos.coords.longitude};
-   if(!conCoord.length){brjAviso('Todavía no hay edificios con ubicación cargada.');return}
-   try{
-    flujoCamara=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
-   }catch(e){brjAviso('Necesitamos permiso de cámara para esto.');return}
-   $('#camVideo').srcObject=flujoCamara;
-   $('#brjIntro').hidden=true;$('#camWrap').hidden=false;
-   orientEvento='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
-   addEventListener(orientEvento,manejarOrientacion);
-  },err=>{
-   brjAviso('No se pudo obtener tu ubicación. Revisa el permiso de ubicación del navegador.');
-  },{enableHighAccuracy:true,timeout:10000});
+  if(h==null)return; 
+  vertical=ok;
+  if(ok){
+   const r=aRad(h);
+   vec=vec?{x:vec.x*0.8+Math.cos(r)*0.2,y:vec.y*0.8+Math.sin(r)*0.2}:{x:Math.cos(r),y:Math.sin(r)};
+   rumbo=aGrados(Math.atan2(vec.y,vec.x));
+  }
+  programar();
  }
- $('#btnActivar').addEventListener('click',activarBrujula);
 
+ function detenerCamara(){
+  if(flujo){flujo.getTracks().forEach(t=>t.stop());flujo=null}
+  if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
+  if(orientEvento){removeEventListener(orientEvento,alOrientar);orientEvento=null}
+  $('#camVideo').srcObject=null;
+  pos=null;rumbo=null;vec=null;vertical=true;
+  quitarTarjetas();
+  $('#camWrap').hidden=true;$('#brjIntro').hidden=false;btnAct.disabled=false;
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)detenerCamara()});
+ addEventListener('pagehide',detenerCamara);
+
+ const ubicacion=()=>new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,
+  ()=>rej(new Error('No pudimos obtener tu ubicación. Revisa el permiso de ubicación del navegador.')),
+  {enableHighAccuracy:true,timeout:12000,maximumAge:10000}));
+
+ async function activar(){
+  avisar('');
+  if(!window.isSecureContext)return avisar('La brújula necesita una conexión segura (https).');
+  if(!('geolocation' in navigator))return avisar('Tu navegador no tiene geolocalización.');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return avisar('Tu navegador no permite usar la cámara.');
+  if(typeof DeviceOrientationEvent==='undefined')return avisar('Tu navegador no tiene sensor de orientación; usa el catálogo.');
+  if(!conCoord.length)return avisar('Todavía no hay edificios con ubicación cargada.');
+  btnAct.disabled=true;
+  try{
+   if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    if(await DeviceOrientationEvent.requestPermission()!=='granted')throw new Error('Necesitamos permiso de orientación para esto.');
+   }
+   flujo=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+    .catch(()=>{throw new Error('Necesitamos permiso de cámara para esto.')});
+   const c=await ubicacion();
+   pos={lat:c.coords.latitude,lng:c.coords.longitude};precision=c.coords.accuracy;
+   $('#camVideo').srcObject=flujo;
+   $('#brjIntro').hidden=true;$('#camWrap').hidden=false;
+   watchId=navigator.geolocation.watchPosition(p=>{
+    pos={lat:p.coords.latitude,lng:p.coords.longitude};precision=p.coords.accuracy;programar();
+   },()=>estado('Sin señal de ubicación; acércate a un área abierta.'),{enableHighAccuracy:true,maximumAge:3000});
+   orientEvento='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
+   addEventListener(orientEvento,alOrientar,{passive:true});
+   estado('Calibrando… mueve el teléfono en forma de 8.');
+   setTimeout(()=>{if(flujo&&rumbo==null)estado('No llegan datos del sensor de orientación. Prueba el catálogo.')},5000);
+   programar();
+  }catch(err){
+   detenerCamara();
+   avisar(err.message||'Algo salió mal. Intenta de nuevo.');
+  }
+ }
+ btnAct.addEventListener('click',activar);
+ $('#btnCerrar').addEventListener('click',()=>{detenerCamara();btnAct.focus()});
+
+ pintarCatalogo();
+ let ir='';try{ir=decodeURIComponent(location.hash.slice(1))}catch(err){}
+ const dest=ir&&(espacios.find(e=>e.spotId===ir)||espacios.flatMap(e=>Array.isArray(e.salones)?e.salones:[]).find(x=>x.spotId===ir));
+ if(dest)setTimeout(()=>abrirFicha(dest),400);
  if(typeof vigilar==='function')vigilar();
-}).catch(()=>{
- $('#gridEsp').innerHTML='<p class="vacio-esp">No se pudo cargar el catálogo de espacios.</p>';
+},()=>{
+ const g=document.getElementById('gridEsp');g.textContent='';
+ const p=document.createElement('p');p.className='vacio-esp';p.textContent='No se pudo cargar el catálogo de espacios.';
+ g.append(p);
 });
 </script>
 </body>
