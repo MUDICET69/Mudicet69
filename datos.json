@@ -1,332 +1,896 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#7a122e">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icono-192.png">
-<link rel="apple-touch-icon" href="icono-180.png">
-<meta name="description" content="Explora los espacios del CETIS 69: catálogo de edificios y salones, con brújula aproximada para ubicar el edificio más cercano hacia donde apuntas.">
-<meta property="og:title" content="Espacios · Museo Digital CETIS 69">
-<meta property="og:type" content="website">
-<meta property="og:description" content="Explora los espacios del CETIS 69: catálogo de edificios y salones, con brújula aproximada para ubicar el edificio más cercano hacia donde apuntas.">
-<meta property="og:url" content="https://mudicet69.github.io/Mudicet69/espacios.html">
-<meta property="og:image" content="https://mudicet69.github.io/Mudicet69/og-museo.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MUDICET69, Museo Digital del CETIS 69, sobre una fotografía de la fachada del plantel.">
-<meta property="og:site_name" content="Museo Digital CETIS 69">
-<meta property="og:locale" content="es_MX">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://mudicet69.github.io/Mudicet69/og-museo.jpg">
-<link rel="canonical" href="https://mudicet69.github.io/Mudicet69/espacios.html">
-<title>Espacios · Museo Digital CETIS 69</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="estilos.css">
-<link rel="stylesheet" href="paginas.css">
-<style>
-[hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--guinda);outline-offset:3px}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip{position:absolute;left:-999px;top:0;z-index:300;background:#fff;color:var(--guinda);padding:.7rem 1.1rem;font-size:.75rem;letter-spacing:.12em;font-weight:600}
-.skip:focus{left:1rem;top:1rem}
-.tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.6rem}
-.buscar{display:block;width:100%;max-width:420px;margin:0 0 .6rem;padding:.75rem .95rem;border:1px solid var(--linea);background:#fff;color:inherit;font:inherit;font-size:.88rem;border-radius:0}
-.conteo{margin:0 0 1.2rem;font-size:.75rem;color:var(--gris);min-height:1em}
-.grid-esp{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1.1rem;max-width:960px}
-.esp{display:block;width:100%;background:#fff;border:1px solid var(--linea);padding:1.1rem 1.2rem;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:transform .3s,box-shadow .3s}
-@media (hover:hover){.esp:hover{transform:translateY(-4px);box-shadow:0 16px 34px -20px rgba(92,13,34,.45)}}
-.esp i{color:var(--guinda);font-size:1.3rem;margin-bottom:.5rem;display:block}
-.esp h3{margin:0 0 .25rem;font-size:.95rem;font-weight:600}
-.esp p{margin:0;font-size:.78rem;color:var(--gris);font-weight:300;line-height:1.5}
-.esp-salones{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
-.vacio-esp{grid-column:1/-1;margin:0;padding:2.5rem 1.2rem;text-align:center;color:var(--gris);border:1px dashed var(--linea);font-weight:300}
-.brj-intro{max-width:560px;padding:1.6rem;border:1px dashed var(--linea);text-align:center}
-.brj-texto{color:var(--gris);font-size:.88rem;line-height:1.6;font-weight:300;margin:0 0 1.2rem}
-.brj-aviso{min-height:1em;margin:.8rem 0 0;font-size:.8rem;line-height:1.5;color:#b3261e}
-.cam-wrap{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:3/4;background:#0b090b;overflow:hidden;border-radius:14px}
-.cam-wrap video{width:100%;height:100%;object-fit:cover;display:block}
-.cam-overlay{position:absolute;inset:0;pointer-events:none}
-.cam-centro{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.65);border-radius:50%}
-.cam-card{position:absolute;transform:translateX(-50%);pointer-events:auto;background:rgba(26,6,13,.9);color:#fff;padding:.5rem .85rem;border:0;border-left:3px solid var(--oro,#d4af37);font:inherit;font-size:.78rem;text-align:left;white-space:nowrap;cursor:pointer;transition:left .15s linear,top .15s linear}
-.cam-card small{display:block;opacity:.8;font-size:.66rem}
-.cam-card:focus-visible{outline-color:#fff}
-.cam-cerrar{position:absolute;top:.6rem;right:.6rem;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);font:inherit;font-size:.72rem;padding:.4rem .7rem;cursor:pointer}
-.cam-estado{position:absolute;left:0;right:0;bottom:0;margin:0;padding:.55rem .8rem;text-align:center;color:#fff;font-size:.74rem;line-height:1.4;background:rgba(0,0,0,.55);pointer-events:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-</style>
-</head>
-<body>
-<a href="#c" class="skip">Saltar al contenido</a>
-<div id="loader"><div class="ld"><h2>CETIS 69</h2><p>MUSEO DIGITAL</p><div class="bar"><i></i></div></div></div>
-<nav id="nav" class="solid"></nav>
-<header class="phead"><div class="rv"><div class="eyebrow">Explora</div><h1 class="title">Es<b>pacios</b></h1><p>Los edificios y salones del plantel: consulta su historia o qué se hace ahí hoy.</p></div></header>
-
-<main id="c">
-<section aria-label="Explorar espacios">
-<div class="tabs" role="tablist" aria-label="Forma de explorar">
- <button type="button" role="tab" id="tabCat" class="on" aria-selected="true" aria-controls="vCatalogo">Catálogo</button>
- <button type="button" role="tab" id="tabBrj" aria-selected="false" aria-controls="vBrujula" tabindex="-1">Brújula (aproximada)</button>
-</div>
-
-<div role="tabpanel" id="vCatalogo" aria-labelledby="tabCat">
- <label class="sr-only" for="buscar">Buscar espacio</label>
- <input type="search" id="buscar" class="buscar" placeholder="Buscar edificio o salón…" autocomplete="off">
- <p class="conteo" id="conteo" aria-live="polite"></p>
- <div class="grid-esp" id="gridEsp"></div>
-</div>
-
-<div role="tabpanel" id="vBrujula" aria-labelledby="tabBrj" hidden>
- <div class="brj-intro" id="brjIntro">
-  <p class="brj-texto">Apunta tu teléfono hacia un edificio y te mostramos los más cercanos en esa dirección. Es aproximado: confirma con un toque. Funciona solo al aire libre; adentro, usa el catálogo.</p>
-  <button type="button" class="btn" id="btnActivar">Activar brújula</button>
-  <p class="brj-aviso" id="brjAviso" role="alert"></p>
- </div>
- <div class="cam-wrap" id="camWrap" hidden>
-  <video id="camVideo" autoplay playsinline muted aria-hidden="true"></video>
-  <div class="cam-overlay" id="camOverlay"><div class="cam-centro" aria-hidden="true"></div></div>
-  <button type="button" class="cam-cerrar" id="btnCerrar">Cerrar cámara</button>
-  <p class="cam-estado" id="brjEstado" aria-live="polite">Buscando…</p>
- </div>
-</div>
-</section>
-</main>
-
-<footer></footer>
-<script src="comun.js"></script>
-<script>
-DATOS.then(D=>{
- const espacios=Array.isArray(D.espacios)?D.espacios:[];
- const gEsp=$('#gridEsp'), buscar=$('#buscar'), conteo=$('#conteo'), btnAct=$('#btnActivar');
- const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-
- // ---------- Catálogo ----------
- function tarjeta(e){
-  const b=document.createElement('button');
-  b.type='button';b.className='esp';b.setAttribute('aria-haspopup','dialog');
-  const ic=document.createElement('i');
-  ic.className='fa-solid '+(e.tipo==='edificio'?'fa-building':'fa-door-open');
-  ic.setAttribute('aria-hidden','true');
-  const h=document.createElement('h3');h.textContent=e.nombre||e.spotId||'Espacio';
-  const datos=[];
-  if(e.historia)datos.push('Memoria histórica');
-  if(e.actual)datos.push('Uso actual');
-  if(Array.isArray(e.salones)&&e.salones.length)datos.push(e.salones.length+(e.salones.length===1?' salón':' salones'));
-  const p=document.createElement('p');p.textContent=datos.join(' · ')||'Sin información aún';
-  b.append(ic,h,p);
-  b.addEventListener('click',()=>abrirFicha(e));
-  return b;
- }
- function mensajeVacio(t){const p=document.createElement('p');p.className='vacio-esp';p.textContent=t;return p}
- function pintarCatalogo(){
-  const t=norm(buscar.value.trim());
-  const lista=espacios.filter(e=>!t||norm(e.nombre||e.spotId).includes(t));
-  gEsp.textContent='';
-  if(!espacios.length)gEsp.append(mensajeVacio('Todavía no hay espacios registrados.'));
-  else if(!lista.length)gEsp.append(mensajeVacio('No encontramos espacios con ese nombre.'));
-  else lista.forEach(e=>gEsp.append(tarjeta(e)));
-  conteo.textContent=espacios.length?lista.length+' de '+espacios.length+' espacios':'';
- }
- buscar.addEventListener('input',pintarCatalogo);
-
- // ---------- Ficha (usa el visor del sitio) ----------
- function abrirFicha(e){
-  document.querySelectorAll('.esp-salones').forEach(n=>n.remove());
-  const partes=[];
-  if(e.historia)partes.push('Memoria histórica: '+e.historia);
-  if(e.actual)partes.push('Hoy: '+e.actual);
-  openM({
-   n:e.nombre||e.spotId||'Espacio',
-   r:e.tipo==='edificio'?'Edificio':'Salón',
-   d:partes.join(' · ')||'Todavía no hay información de este espacio.',
-   k:'espacio-'+(e.spotId||e.nombre),
-   th:false
-  });
-  if(Array.isArray(e.salones)&&e.salones.length)anexarSalones(e.salones);
- }
- function anexarSalones(sal,intento=0){
-  const m=document.querySelector('#mD');
-  if(!m){if(intento<6)setTimeout(()=>anexarSalones(sal,intento+1),80);return}
-  const w=document.createElement('div');
-  w.className='esp-salones';w.setAttribute('role','group');w.setAttribute('aria-label','Salones de este edificio');
-  sal.forEach(s=>{
-   const b=document.createElement('button');b.type='button';b.className='gc-cta';
-   b.textContent=s.nombre||s.spotId||'Salón';
-   b.addEventListener('click',ev=>{ev.stopPropagation();abrirFicha(s)});
-   w.append(b);
-  });
-  m.after(w);
- }
-
- // ---------- Pestañas (patrón ARIA con flechas, Inicio y Fin) ----------
- const tabs=[...document.querySelectorAll('[role="tab"]')];
- function mostrarVista(tab){
-  tabs.forEach(t=>{
-   const on=t===tab;
-   t.classList.toggle('on',on);t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;
-   document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
-  });
-  if(tab.getAttribute('aria-controls')!=='vBrujula')detenerCamara();
- }
- tabs.forEach((t,i)=>{
-  t.addEventListener('click',()=>mostrarVista(t));
-  t.addEventListener('keydown',ev=>{
-   const j={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[ev.key];
-   if(j===undefined)return;
-   ev.preventDefault();tabs[j].focus();mostrarVista(tabs[j]);
-  });
- });
-
- // ---------- Brújula (aproximada, al aire libre, con confirmación) ----------
- const RADIO=200; // m: no se muestran edificios más lejos
- const MITAD=25;  // grados a cada lado que caben en la pantalla (aproximado)
- const ANCHO=70;  // grados a cada lado para indicar hacia dónde girar
- const aRad=g=>g*Math.PI/180, aGrados=r=>(r*180/Math.PI+360)%360;
- const conCoord=espacios.filter(e=>e.tipo==='edificio'&&typeof e.lat==='number'&&typeof e.lng==='number');
- const difConSigno=(obj,act)=>((obj-act+540)%360)-180; // positivo = a la derecha
- function distanciaM(la1,lo1,la2,lo2){
-  const dA=aRad(la2-la1), dO=aRad(lo2-lo1);
-  const a=Math.sin(dA/2)**2+Math.cos(aRad(la1))*Math.cos(aRad(la2))*Math.sin(dO/2)**2;
-  return 2*6371000*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
- }
- function rumboA(la1,lo1,la2,lo2){
-  const y=Math.sin(aRad(lo2-lo1))*Math.cos(aRad(la2));
-  const x=Math.cos(aRad(la1))*Math.sin(aRad(la2))-Math.sin(aRad(la1))*Math.cos(aRad(la2))*Math.cos(aRad(lo2-lo1));
-  return aGrados(Math.atan2(y,x));
- }
-
- let pos=null, precision=0, rumbo=null, vec=null, vertical=true, flujo=null, watchId=null, orientEvento=null, marco=false;
- const tarjetas=new Map();
- const estado=t=>{const el=$('#brjEstado');if(el.textContent!==t)el.textContent=t};
- const avisar=t=>{$('#brjAviso').textContent=t};
-
- function quitarTarjetas(){tarjetas.forEach(c=>c.remove());tarjetas.clear()}
- function programar(){if(!marco){marco=true;requestAnimationFrame(pintar)}}
-
- // Las fichas se reutilizan (no se recrean en cada frame): así no parpadean y el toque siempre llega.
- function pintar(){
-  marco=false;
-  if(!flujo||rumbo==null)return;
-  if(!pos){estado('Buscando tu ubicación…');return}
-  if(!vertical){estado('Sostén el teléfono vertical y apúntalo al frente.');quitarTarjetas();return}
-  const lista=conCoord.map(e=>({e,d:distanciaM(pos.lat,pos.lng,e.lat,e.lng),dif:difConSigno(rumboA(pos.lat,pos.lng,e.lat,e.lng),rumbo)}))
-   .filter(x=>x.d<=RADIO&&Math.abs(x.dif)<=ANCHO)
-   .sort((a,b)=>Math.abs(a.dif)-Math.abs(b.dif));
-  const en=lista.filter(x=>Math.abs(x.dif)<=MITAD).slice(0,3);
-  const W=$('#camWrap').clientWidth, ov=$('#camOverlay'), usados=new Set();
-  en.forEach((x,i)=>{
-   let c=tarjetas.get(x.e);
-   if(!c){
-    c=document.createElement('button');c.type='button';c.className='cam-card';
-    c.append(document.createElement('b'),document.createElement('small'));
-    const e=x.e;
-    c.addEventListener('click',()=>abrirFicha(e));
-    tarjetas.set(e,c);ov.append(c);
+{
+ "sitio": {
+  "inicio": "index.html",
+  "menu": [
+  { "t": "Inicio", "u": "index.html" },
+  { "t": "Recorrido 3D", "u": "Museo-3D.html" },
+  { "t": "Salón de la fama", "u": "salon-fama.html" },
+  { "t": "Libro de visitas", "u": "libro-visitas.html" },
+  { "t": "Archivo fotográfico", "u": "archivo-fotografico.html" },
+  { "t": "Espacios", "u": "espacios.html" },
+  { "t": "Podcasts", "u": "podcast.html" },
+  {"t": "moderar", "u": "moderar.html"}
+],
+  "menuInicio": [
+   {
+    "t": "Historia",
+    "u": "#historia"
+   },
+   {
+    "t": "Línea del tiempo",
+    "u": "#linea"
+   },
+   {
+    "t": "Oferta educativa",
+    "u": "#oferta"
+   },
+   {
+    "t": "Docentes",
+    "u": "#docentes"
+   },
+   {
+    "t": "Archivo",
+    "u": "#archivo"
+   },
+   {
+    "t": "Eventos",
+    "u": "#eventos"
+   },
+   {
+    "t": "Exalumnos",
+    "u": "#exalumnos"
+   },
+   {
+    "t": "Ciencia",
+    "u": "#ciencia"
+   },
+   {
+  "t": "Podcasts",
+  "u": "podcast.html",
+  "x": "Episodios en audio sobre la historia del museo y el CETIS 69"
+}
+  ],
+  "paginas": [
+   {
+    "t": "Inicio",
+    "u": "index.html",
+    "x": "Museo Digital CETIS 69 historia línea del tiempo"
+   },
+   {
+    "t": "Recorrido virtual 3D",
+    "u": "Museo-3D.html",
+    "x": "Camina en primera persona por el museo en 3D: día, atardecer o noche, mapa y guía rápida"
+   },
+   {
+    "t": "Salón de la fama",
+    "u": "salon-fama.html",
+    "x": "Trofeos, medallas y reconocimientos de los equipos representativos"
+   },
+   {
+    "t": "Libro de visitas",
+    "u": "libro-visitas.html",
+    "x": "Deja tu mensaje en el museo"
+   },
+   {
+    "t": "Archivo fotográfico y de video",
+    "u": "archivo-fotografico.html",
+    "x": "Fotografías y videos de desfiles, semanas culturales, aniversarios y graduaciones"
+   },
+   {
+    "t": "Créditos del museo",
+    "u": "creditos.html",
+    "x": "Equipo del proyecto, agradecimientos, fuentes y herramientas"
+   },
+   {
+    "t": "Términos y condiciones",
+    "u": "terminos.html",
+    "x": "Reglas de uso del sitio, moderación de contenido y licencias de las fotografías compartidas"
+   },
+   {
+    "t": "Aviso de privacidad",
+    "u": "aviso-privacidad.html",
+    "x": "Qué datos recopilamos en el libro de visitas y el archivo fotográfico, y cómo los usamos"
    }
-   c.children[0].textContent=x.e.nombre||x.e.spotId||'Espacio';
-   c.children[1].textContent='~'+Math.round(x.d)+' m · toca para confirmar';
-   const cw=c.offsetWidth||120, pct=50+(x.dif/MITAD)*50;
-   c.style.left=Math.max(cw/2+8,Math.min(W-cw/2-8,pct/100*W))+'px';
-   c.style.top=(56+i*58)+'px';
-   usados.add(c);
-  });
-  tarjetas.forEach((c,e)=>{if(!usados.has(c)){c.remove();tarjetas.delete(e)}});
-
-  let msg;
-  if(en.length)msg='Toca una ficha para confirmar.';
-  else if(lista.length){const x=lista[0];msg='Gira '+(x.dif>0?'a la derecha →':'← a la izquierda')+': '+(x.e.nombre||x.e.spotId)+' (~'+Math.round(x.d)+' m).'}
-  else msg='Nada en esa dirección a menos de '+RADIO+' m. Gira o acércate.';
-  if(precision>25)msg='GPS poco preciso (±'+Math.round(precision)+' m). '+msg;
-  estado(msg);
- }
-
- function alOrientar(ev){
-  let h=null, ok=false;
-  if(typeof ev.webkitCompassHeading==='number'&&ev.webkitCompassHeading>=0){
-   h=ev.webkitCompassHeading; // iOS: referido al norte magnético
-   ok=typeof ev.beta!=='number'||Math.abs(Math.abs(ev.beta)-90)<=45;
-  }else if(ev.absolute===true&&typeof ev.alpha==='number'){
-   // Android: hacia dónde apunta la cámara (eje -Z), incluyendo la inclinación lateral
-   const a=aRad(ev.alpha), b=aRad(ev.beta||0), g=aRad(ev.gamma||0);
-   const zE=Math.cos(a)*Math.sin(g)+Math.sin(a)*Math.cos(g)*Math.sin(b);
-   const zN=Math.sin(a)*Math.sin(g)-Math.cos(a)*Math.cos(g)*Math.sin(b);
-   h=aGrados(Math.atan2(-zE,-zN));
-   ok=Math.hypot(zE,zN)>=0.5;
+  ],
+  "pie": {
+   "descripcion": "Museo Digital conmemorativo de los 46 años del CETIS 69. Un espacio para preservar y compartir nuestra memoria institucional.",
+   "contacto": [
+    {
+     "i": "fa-solid fa-location-dot",
+     "t": "Av. 6 de Abril 1602, Benito Juárez, 85060 Cd. Obregón, Son."
+    },
+    {
+     "i": "fa-solid fa-phone",
+     "t": "+64 4-243 5127"
+    },
+    {
+     "i": "fa-solid fa-envelope",
+     "t": "correo@cetis69.edu.mx"
+    },
+    {
+     "i": "fa-solid fa-envelope",
+     "t": "mudicet69@gmail.com"
+    }
+   ],
+   "enlaces": [
+    {
+     "t": "Historia",
+     "u": "#historia"
+    },
+    {
+     "t": "Línea del tiempo",
+     "u": "#linea"
+    },
+    {
+     "t": "Oferta educativa",
+     "u": "#oferta"
+    },
+    {
+     "t": "Eventos",
+     "u": "#eventos"
+    },
+    {
+     "t": "Recorrido 3D",
+     "u": "Museo-3D.html"
+    },
+    {
+     "t": "Créditos",
+     "u": "creditos.html"
+    },
+    {
+     "t": "Términos",
+     "u": "terminos.html"
+    },
+    {
+     "t": "Privacidad",
+     "u": "aviso-privacidad.html"
+    }
+   ],
+   "redes": [
+    {
+     "i": "fa-brands fa-facebook-f",
+     "t": "Facebook",
+     "u": "https://www.facebook.com/cetis69oficial/"
+    },
+    {
+     "i": "fa-brands fa-instagram",
+     "t": "Instagram",
+     "u": "https://www.instagram.com/cetis069/?utm_source=ig_web_button_share_sheet"
+    },
+    {
+     "i": "fa-brands fa-tiktok",
+     "t": "TikTok",
+     "u": "https://www.tiktok.com/@comite.ce69?is_from_webapp=1&sender_device=pc"
+    },
+    {
+     "i": "fa-brands fa-youtube",
+     "t": "YouTube",
+     "u": "https://www.youtube.com/@MUDICET69"
+    }
+   ],
+   "copyright": "© 2026 CETIS 69 · TODOS LOS DERECHOS RESERVADOS"
   }
-  if(h==null)return; // sin referencia al norte no mostramos nada: mejor honesto que adivinar
-  vertical=ok;
-  if(ok){
-   const r=aRad(h);
-   vec=vec?{x:vec.x*0.8+Math.cos(r)*0.2,y:vec.y*0.8+Math.sin(r)*0.2}:{x:Math.cos(r),y:Math.sin(r)};
-   rumbo=aGrados(Math.atan2(vec.y,vec.x));
+ },
+ "preguntas": [
+  {
+   "n": "¿Cuándo se fundó el CETIS 69?",
+   "t": "El CETIS 69 abrió sus puertas en 1980. En 2026 cumple 46 años formando técnicos en Ciudad Obregón, Sonora."
+  },
+  {
+   "n": "¿Cuántos estudiantes tiene el CETIS 69?",
+   "t": "Hoy más de 1,100 estudiantes forman parte de la comunidad del CETIS 69."
   }
-  programar();
- }
-
- function detenerCamara(){
-  if(flujo){flujo.getTracks().forEach(t=>t.stop());flujo=null}
-  if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
-  if(orientEvento){removeEventListener(orientEvento,alOrientar);orientEvento=null}
-  $('#camVideo').srcObject=null;
-  pos=null;rumbo=null;vec=null;vertical=true;
-  quitarTarjetas();
-  $('#camWrap').hidden=true;$('#brjIntro').hidden=false;btnAct.disabled=false;
- }
- // La cámara no debe quedar encendida de fondo: se apaga al salir de la pestaña o de la página.
- document.addEventListener('visibilitychange',()=>{if(document.hidden)detenerCamara()});
- addEventListener('pagehide',detenerCamara);
-
- const ubicacion=()=>new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,
-  ()=>rej(new Error('No pudimos obtener tu ubicación. Revisa el permiso de ubicación del navegador.')),
-  {enableHighAccuracy:true,timeout:12000,maximumAge:10000}));
-
- async function activar(){
-  avisar('');
-  if(!window.isSecureContext)return avisar('La brújula necesita una conexión segura (https).');
-  if(!('geolocation' in navigator))return avisar('Tu navegador no tiene geolocalización.');
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return avisar('Tu navegador no permite usar la cámara.');
-  if(typeof DeviceOrientationEvent==='undefined')return avisar('Tu navegador no tiene sensor de orientación; usa el catálogo.');
-  if(!conCoord.length)return avisar('Todavía no hay edificios con ubicación cargada.');
-  btnAct.disabled=true;
-  try{
-   if(typeof DeviceOrientationEvent.requestPermission==='function'){
-    // iOS: el permiso se pide directamente desde el toque del usuario
-    if(await DeviceOrientationEvent.requestPermission()!=='granted')throw new Error('Necesitamos permiso de orientación para esto.');
+ ],
+ "ajustes": {
+  "archivoEndpoint": "",
+  "imgbbKey": "626b20ab0e1c0edcafcd67505589b070",
+  "nix": {
+   "ia": {
+    "activa": true,
+    "siteKey": "6LfyvjQuAAAAACbNOsGoXYx58eMX8g1O04Jbum9B",
+    "modelo": "gemini-3.5-flash-lite",
+    "sdk": "12.18.0",
+    "maxPorSesion": 20,
+    "esperaMs": 9000,
+    "maxTokens": 500,
+    "limiteCompartido": true,
+    "limiteDiario": 200
    }
-   flujo=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
-    .catch(()=>{throw new Error('Necesitamos permiso de cámara para esto.')});
-   const c=await ubicacion();
-   pos={lat:c.coords.latitude,lng:c.coords.longitude};precision=c.coords.accuracy;
-   $('#camVideo').srcObject=flujo;
-   $('#brjIntro').hidden=true;$('#camWrap').hidden=false;
-   watchId=navigator.geolocation.watchPosition(p=>{
-    pos={lat:p.coords.latitude,lng:p.coords.longitude};precision=p.coords.accuracy;programar();
-   },()=>estado('Sin señal de ubicación; acércate a un área abierta.'),{enableHighAccuracy:true,maximumAge:3000});
-   orientEvento='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
-   addEventListener(orientEvento,alOrientar,{passive:true});
-   estado('Calibrando… mueve el teléfono en forma de 8.');
-   setTimeout(()=>{if(flujo&&rumbo==null)estado('No llegan datos del sensor de orientación. Prueba el catálogo.')},5000);
-   programar();
-  }catch(err){
-   detenerCamara();
-   avisar(err.message||'Algo salió mal. Intenta de nuevo.');
+  },
+  "recorridoSegundos": 8,
+  "kiosco": {
+   "segundosInactividad": 90
+  },
+  "libroEndpoint": ""
+ },
+ "hitos": [
+  {
+   "y": "1980",
+   "t": "Los primeros años",
+   "d": "El Centro de Estudios Tecnológicos Industrial y de Servicios Nº 69 (CETis 69) abrió sus puertas en septiembre de 1980, ubicado en la calle Constitución y Calzada Francisco Villanueva Castelo, en la colonia Benito Juárez de Ciudad Obregón, Sonora. Su creación respondió a la necesidad urgente de ampliar la oferta de bachillerato tecnológico federal en el municipio de Cajeme, impulsada por la Dirección General de Educación Tecnológica Industrial (DGETI) para formar técnicos profesionales que se integraran al desarrollo agrícola, comercial e industrial del Valle del Yaqui.",
+   "s": [
+    [
+     "fa-bolt",
+     "Aire acondicionado"
+    ],
+    [
+     "fa-calculator",
+     "Refrigeración"
+    ],
+    [
+     "fa-gears",
+     "Electromecanica"
+    ],
+    [
+     "fa-industry",
+     "Producción Industrial"
+    ],
+    [
+     "fa-screwdriver-wrench",
+     "Mecanicas y Herramientas"
+    ]
+   ],
+   "docentes": [
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    }
+   ]
+  },
+  {
+   "y": "1990",
+   "t": "Crecimiento institucional",
+   "d": "Tras superar los retos de su fundación en los años ochenta y con el CBTis 188 ya operando en sus propias instalaciones, los años noventa marcaron la etapa de madurez institucional y crecimiento para el CETis No. 69 en Ciudad Obregón. Durante esta década, el plantel dejó de ser una escuela nueva para consolidarse como una de las opciones de educación media superior más demandadas por las familias de la colonia Benito Juárez y el sur-oriente de Cajeme.",
+   "s": [
+    [
+     "fa-bolt",
+     "Electromecanica"
+    ],
+    [
+     "fa-calculator",
+     "Producción Industrial"
+    ],
+    [
+     "fa-gears",
+     "Informatica"
+    ],
+    [
+     "fa-computer",
+     "computación"
+    ],
+    [
+     "fa-bolt",
+     "electricidad"
+    ],
+    [
+     "fa-users",
+     "administración de Recursos Humanos"
+    ]
+   ],
+   "docentes": [
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    }
+   ]
+  },
+  {
+   "y": "2000",
+   "t": "Era digital",
+   "d": "Con el inicio del nuevo milenio, el CETis No. 69 dio el salto hacia la era digital en Ciudad Obregón, modernizando sus laboratorios con acceso a internet y nuevo equipo tecnológico. Durante esta década, el plantel adoptó el modelo educativo basado en competencias de la DGETI, fortaleciendo la vinculación con empresas locales para el servicio social y las prácticas profesionales. Además, se mejoraron las instalaciones de la colonia Benito Juárez —destacando la construcción de la techumbre en su plaza cívica y deportiva— y se consolidó el orgullo Pantera con una destacada participación estudiantil en torneos deportivos y culturales a nivel estatal.",
+   "s": [
+    [
+     "fa-laptop-code",
+     "computación"
+    ],
+    [
+     "fa-calculator",
+     "administración de Recursos Humanos"
+    ],
+    [
+     "fa-bolt",
+     "Electricidad"
+    ],
+    [
+     "fa-leaf",
+     "Mecanica"
+    ]
+   ],
+   "docentes": [
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    }
+   ]
+  },
+  {
+   "y": "2010",
+   "t": "Nuevas generaciones",
+   "d": "Durante la década de 2010, el CETis No. 69 vivió una etapa de fuerte proyección académica, tecnológica y comunitaria en Ciudad Obregón, impulsada por la obligatoriedad de la educación media superior y el auge de las redes sociales y las tecnologías móviles en las aulas. El plantel de la colonia Benito Juárez fortaleció el equipamiento de sus talleres y laboratorios, logrando que sus estudiantes destacaran en concursos estatales y nacionales de prototipos tecnológicos, emprendimiento y habilidades académicas de la DGETI. Asimismo, se consolidaron programas de tutorías, prevención escolar y vinculación comunitaria en el sector sur-oriente de Cajeme, sentando las bases de modernización que prepararían a la institución rumbo a su cuadragésimo aniversario.",
+   "s": [
+    [
+     "fa-laptop-code",
+     "Producción Industrial"
+    ],
+    [
+     "fa-calculator",
+     "Mecanica Industrial"
+    ],
+    [
+     "fa-leaf",
+     "Informatica"
+    ],
+    [
+     "fa-bolt",
+     "Administración de Recursos Humanos"
+    ],
+    [
+     "fa-wrench",
+     "Mantenimiento"
+    ],
+    [
+     "fa-robot",
+     "Mecatronica"
+    ],
+    [
+     "fa-laptop-code",
+     "Programación"
+    ]
+   ],
+   "docentes": [
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    }
+   ]
+  },
+  {
+   "y": "2020",
+   "t": "Resiliencia",
+   "d": "La década de los 2020 comenzó con el histórico reto de la pandemia, periodo en el que la comunidad del CETis No. 69 demostró una gran resiliencia al migrar a las aulas virtuales para asegurar la continuidad académica de sus estudiantes. Tras el regreso a clases presenciales y bajo el marco de la Nueva Escuela Mexicana, el plantel de la colonia Benito Juárez renovó por completo su oferta educativa para responder a las demandas del futuro, integrando especialidades de vanguardia como Inteligencia Artificial, Robótica y Automatización, E-Commerce y Gestión de Tecnologías Informáticas. Con más de 45 años de historia en Ciudad Obregón, la institución se mantiene hoy como un referente educativo en Cajeme, formando a nuevas generaciones de Panteras con visión tecnológica y compromiso social.",
+   "s": [
+    [
+     "fa-laptop-code",
+     "Programación"
+    ],
+    [
+     "fa-users",
+     "Administración de recursos humanos"
+    ],
+    [
+     "fa-industry",
+     "Producción industrial"
+    ],
+    [
+     "fa-solar-panel",
+     "Fuentes alternas de Energía"
+    ],
+    [
+     "fa-robot",
+     "Mecatronica"
+    ]
+   ],
+   "docentes": [
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    }
+   ]
+  },
+  {
+   "y": "2026",
+   "t": "46 años de historia",
+   "d": "Alumnos, docentes, personal y familias nos reunimos para conmemorar 46 años del CETis No. 69 formando técnicos en Cd. Obregón.Eventos como este fortalecen el orgullo y la identidad de nuestra comunidad Pantera.",
+   "s": [
+    [
+     "fa-laptop-code",
+     "Programación"
+    ],
+    [
+     "fa-industry",
+     "Producción Industrial"
+    ],
+    [
+     "fa-robot",
+     "Mecatronica"
+    ],
+    [
+     "fa-users",
+     "Administración de Recursos Humanos"
+    ],
+    [
+     "fa-solar-panel",
+     "Fuentes Alternas de Energía"
+    ],
+    [
+     "fa-brain",
+     "Inteligencia Artificial"
+    ]
+   ],
+   "docentes": [
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    },
+    {
+     "n": "Nombre del docente",
+     "m": "Materia"
+    }
+   ]
   }
- }
- btnAct.addEventListener('click',activar);
- $('#btnCerrar').addEventListener('click',()=>{detenerCamara();btnAct.focus()});
+ ],
+ "hitoImagenes": {
+  "1986": "1980.jpeg",
+  "1990": "1990.jpeg",
+  "2000": "2000.jpeg",
+  "2010": "2010.jpg",
+  "2020": "cetis69.jpg",
+  "2026": "aniversario.jpeg"
+ },
+ "eventos": [
+  {
+    "d": "01",
+    "m": "SEP",
+    "n": "Fundación oficial del CETis No. 69",
+    "t": "Inicia formalmente actividades en la colonia Benito Juárez de Ciudad Obregón bajo el subsistema federal de la DGETI."
+  },
+  {
+    "d": "15",
+    "m": "SEP",
+    "n": "Sede inicial del CBTis No. 188",
+    "t": "El plantel alberga en sus instalaciones el nacimiento y las primeras operaciones del CBTis 188 antes de tener edificio propio."
+  },
+  {
+    "d": "20",
+    "m": "OCT",
+    "n": "Consolidación de las primeras generaciones Panteras",
+    "t": "Egresan los primeros técnicos profesionales formados para impulsar el desarrollo industrial y comercial del Valle del Yaqui."
+  },
+  {
+    "d": "10",
+    "m": "MAY",
+    "n": "Modernización de talleres y laboratorios de cómputo",
+    "t": "Transición de máquinas de escribir a las primeras aulas de informática con equipos de escritorio y software de oficina en los años 90."
+  },
+  {
+    "d": "18",
+    "m": "NOV",
+    "n": "Expansión de turnos matutino y vespertino",
+    "t": "Ante el crecimiento demográfico de Cajeme, se amplía la cobertura para atender a cientos de jóvenes del sur-oriente de la ciudad."
+  },
+  {
+    "d": "05",
+    "m": "MAR",
+    "n": "Auge en encuentros deportivos y culturales DGETI",
+    "t": "Las selecciones deportivas, banda de guerra y escolta comienzan a destacar en competencias estatales y nacionales."
+  },
+  {
+    "d": "12",
+    "m": "FEB",
+    "n": "Llegada de la conectividad digital y banda ancha",
+    "t": "En la década de los 2000 se actualizan los laboratorios con acceso a internet y herramientas digitales para el aprendizaje."
+  },
+  {
+    "d": "25",
+    "m": "AGO",
+    "n": "Implementación del modelo basado en competencias",
+    "t": "Con la Reforma Integral (RIEMS), se fortalece la vinculación con empresas locales para prácticas profesionales y servicio social."
+  },
+  {
+    "d": "28",
+    "m": "AGO",
+    "n": "Inauguración de la techumbre en plaza cívica",
+    "t": "Se entrega formalmente el área techada de las Panteras en 2017, beneficiando a cerca de 1,300 estudiantes contra el clima extremo."
+  },
+  {
+    "d": "14",
+    "m": "JUN",
+    "n": "Destacada participación en concursos de prototipos",
+    "t": "Estudiantes del plantel obtienen reconocimientos estatales en innovación tecnológica y emprendimiento juvenil."
+  },
+  {
+    "d": "23",
+    "m": "MAR",
+    "n": "Transición a educación virtual por pandemia",
+    "t": "En 2020 la comunidad escolar migra a plataformas digitales para garantizar la continuidad académica ante la emergencia sanitaria."
+  },
+  {
+    "d": "01",
+    "m": "SEP",
+    "n": "Celebración del 45 Aniversario del plantel",
+    "t": "En 2025 se realiza la ceremonia conmemorativa oficial con reconocimientos a docentes y personal fundador por 45 años de historia."
+  },
+  {
+    "d": "17",
+    "m": "OCT",
+    "n": "Creación del proyecto ecológico Jardín Polinizador",
+    "t": "Estudiantes y personal colaboran con iniciativas ciudadanas en Plano Oriente para fomentar el cuidado ambiental."
+  },
+  {
+    "d": "06",
+    "m": "NOV",
+    "n": "Incorporación de 6 nuevas carreras de vanguardia",
+    "t": "En 2026 se actualiza la oferta educativa integrando especialidades como Inteligencia Artificial, Mecatrónica y Robótica."
+  },
+  {
+    "d": "20",
+    "m": "NOV",
+    "n": "Reconocimientos deportivos y culturales municipales",
+    "t": "Atletas y estudiantes son premiados a nivel municipal por sus logros deportivos y su participación en exposiciones culturales sonorenses."
+  }
+],
+"proyectos": [
+    {
+      "i": "fa-seedling",
+      "n": "Jardín Polinizador y Reforestación",
+      "t": "Comunidad CETis 69 • Proyecto ecológico en Plano Oriente (2025)"
+    },
+    {
+      "i": "fa-landmark",
+      "n": "Exposición Cultural de Etnias Sonorenses",
+      "t": "Estudiantes CETis 69 • Programa Atención a las Causas (2026)"
+    },
+    {
+      "i": "fa-robot",
+      "n": "Robocup DGETI Challenge 2026",
+      "t": "Valeria García G., L. Abdiel C. M. y Cristian Said C. C. • Participantes destacados"
+    },
+    {
+      "i": "fa-lightbulb",
+      "n": "Prototipos y Emprendimiento (Etapa Estatal Hermosillo)",
+      "t": "Seis estudiantes representantes en áreas empresarial, ecológica y mecatrónica (Asesores: Mtro. Ernesto Amado, Mtra. Gladis Icela y Mtra. Ana Laura)"
+    },
+    {
+      "i": "fa-award",
+      "n": "Prototipo Tecnológico Docente (2° Lugar Estatal)",
+      "t": "Desarrollado por el Mtro. Noé Joel Gallegos Ramírez y la Mtra. Analy Acuña Vega"
+    },
+    {
+      "i": "fa-palette",
+      "n": "ENAC DGETI Etapa Estatal (Nogales, Sonora)",
+      "t": "Ganadores estatales en Cuento, Dibujo, Baile y Artesanía (Asesoras: Mtra. Gladis Icela De Alva y Mtra. Carmen Cecilia López)"
+    }
+  ],
+ "exalumnos": [
+    {
+      "img": "sin-foto.jpeg",
+      "n": "Carlos Armando L. C.",
+      "r": "Escritor y Literato · Orgullo CETis 69",
+      "d": "Reconocido a nivel nacional en el Premio al Mérito Literario “Rosario Castellanos” (Senado de México) por su destacada participación en la categoría “Misiva a Rosario Castellanos” y la publicación de su trabajo en una revista nacional."
+    },
+    {
+      "img": "sin-foto.jpeg",
+      "n": "Valeria García G.",
+      "r": "Innovadora Tecnológica · Robocup DGETI",
+      "d": "Destacada participación a nivel nacional representando al CETis 69 en el Robocup DGETI Challenge, demostrando talento en robótica y tecnología."
+    },
+    {
+      "img": "sin-foto.jpeg",
+      "n": "L. Abdiel C. M.",
+      "r": "Desarrollador y Tecnólogo · Robocup DGETI",
+      "d": "Representó con orgullo al plantel en el reto nacional de robótica, poniendo en alto las habilidades técnicas de la comunidad escolar."
+    },
+    {
+      "img": "sin-foto.jpeg",
+      "n": "Cristian Said C. C.",
+      "r": "Talento Juvenil · Robocup DGETI",
+      "d": "Formó parte del equipo representativo en el Robocup DGETI Challenge, reflejando el espíritu de innovación y dedicación de las Panteras."
+    },
+    {
+      "img": "sin-foto.jpeg",
+      "n": "María Jhoseline",
+      "r": "1er Lugar Estatal en Cuento · ENAC DGETI",
+      "d": "Obtuvo el primer lugar estatal en la categoría de Cuento durante el Encuentro Nacional de Arte y Cultura de la DGETI en Nogales, Sonora."
+    },
+    {
+      "img": "sin-foto.jpeg",
+      "n": "Sofía Donahí",
+      "r": "2do Lugar Estatal en Dibujo · ENAC DGETI",
+      "d": "Destacó a nivel estatal obteniendo el segundo lugar en Dibujo, representando el talento artístico del CETis 69 en Nogales, Sonora."
+    },
+    {
+      "img": "sin-foto.jpeg",
+      "n": "Ilse Daniela y José Ángel",
+      "r": "2do Lugar Estatal en Baile · ENAC DGETI",
+      "d": "Conquistaron el segundo lugar estatal en la categoría de Baile en el Encuentro Nacional de Arte y Cultura de la DGETI."
+    },
+    {
+      "img": "sin-foto.jpeg",
+      "n": "Diego",
+      "r": "3er Lugar Estatal en Artesanía · ENAC DGETI",
+      "d": "Obtuvo el tercer lugar estatal en Artesanía durante la etapa estatal del ENAC en Nogales, Sonora."
+    }
+  ],
+ "ciencia": [
+  {
+   "n": "Nombre del proyecto",
+   "r": "Robótica · Feria estatal 2019",
+   "d": "Describe aquí el proyecto, sus autores, el año y el reconocimiento obtenido."
+  },
+  {
+   "n": "Nombre del proyecto",
+   "r": "Software · Feria nacional 2022",
+   "d": "Describe aquí el proyecto, sus autores, el año y el reconocimiento obtenido."
+  },
+  {
+   "n": "Nombre del proyecto",
+   "r": "Electrónica · Expo 2016",
+   "d": "Describe aquí el proyecto, sus autores, el año y el reconocimiento obtenido."
+  },
+  {
+   "n": "Nombre del proyecto",
+   "r": "Ecología · Feria regional 2023",
+   "d": "Describe aquí el proyecto, sus autores, el año y el reconocimiento obtenido."
+  }
+ ],
+ "podcasts": [
+  { "titulo": "Episodio 1 ", "descripcion": "Historia del museo digital del cetis 69 MUDICET69 ", "fecha": " 06 Dic 2026",
+    "duracion": "18:01", "archivo": "episodio-1-comprimido-64k-mono.mp3",
+    "imagen": "icono-512.png", "transcripcionArchivo": "episodio-1.txt" }
+],
+ "premios": [
+  {
+   "n": "PRUEBA: equipo deportivo",
+   "l": "Primer lugar",
+   "y": "2022",
+   "p": "Regional",
+   "c": "d",
+   "d": "Equipo de Futbol Varonil del cetis 69 obtiene el campeonato regional copa COEDEMS 22.",
+   "integrantes": "desconocidos",
+   "entrenador": "",
+   "sede": "Regional de Futbol COEDEMS",
+   "anecdota": " El equipo de futbol varonil del cetis 69 obtuvo el campeonato regional copa COEDEMS 22, demostrando gran habilidad y trabajo en equipo. Los integrantes del equipo se destacaron por su dedicación y esfuerzo durante todo el torneo, logrando superar a sus rivales y llevarse el primer lugar. La sede del evento fue el Regional de Futbol COEDEMS, donde se vivieron momentos emocionantes y de gran competencia. Felicitamos a todos los jugadores y al entrenador por este logro significativo.",
+   "img": "premio-futbol.jpeg"
+  },
+  {
+   "n": "PRUEBA: equipo deportivo",
+   "l": "Primer lugar",
+   "y": "2022",
+   "p": "Regional",
+   "c": "d",
+   "d": "Equipo de Futbol Femenil del cetis 69 obtiene el campeonato regional copa COEDEMS 22.",
+   "integrantes": "desconocidos",
+   "entrenador": "",
+   "sede": "Regional de Futbol COEDEMS",
+   "anecdota": " El equipo de futbol varonil del cetis 69 obtuvo el campeonato regional copa COEDEMS 22, demostrando gran habilidad y trabajo en equipo. Los integrantes del equipo se destacaron por su dedicación y esfuerzo durante todo el torneo, logrando superar a sus rivales y llevarse el primer lugar. La sede del evento fue el Regional de Futbol COEDEMS, donde se vivieron momentos emocionantes y de gran competencia. Felicitamos a todos los jugadores y al entrenador por este logro significativo.",
+   "img": "premio-futbol-femenil.jpeg"
+  },
+  {
+   "n": "PRUEBA: grupo cultural",
+   "l": "particiación destacada",
+   "y": "2024",
+   "p": "Estatal",
+   "c": "c",
+   "d": "Felcicitamos a nuestros jovenes que participaron destacadamente en el XXVIII Encuetro Cultural .",
+   "integrantes": "desconocidos",
+   "entrenador": "Maestros encargados del grupo cultural del CETIS 69",
+   "sede": "Sede de prueba",
+   "anecdota": "El grupo cultural del CETIS 69 participó en el XXVIII Encuentro Cultural, demostrando su talento y creatividad en diversas disciplinas artísticas. Su destacada participación fue reconocida a nivel estatal, dejando una impresión positiva en los jueces y el público asistente. Felicitamos a todos los integrantes por su dedicación y esfuerzo, que reflejan el espíritu artístico y cultural de nuestra institución.",
+   "img": "premio-encuentro-cultural.jpeg"
+  },
+  {
+   "n": "PRUEBA: grupo cultural",
+   "l": "particiación destacada",
+   "y": "2026",
+   "p": "local",
+   "c": "c",
+   "d": " Ganador del concurso de Catrín y Catrina .",
+   "integrantes": "Jesús Yahel",
+   "sede": "Sede local de prueba",
+   "anecdota": " El estudiante Jesús Yahel del CETIS 69 participó en el concurso de Catrín y Catrina, destacando por su creatividad y presentación. Su participación fue reconocida a nivel local, obteniendo el primer lugar en la categoría correspondiente. Felicitamos a Jesús por su esfuerzo y dedicación, que reflejan el talento artístico de nuestra comunidad estudiantil.",
+   "img": "premio-catrin-catrina.jpeg"
+  },
+  {
+   "n": "PRUEBA: grupo deportivo",
+   "l": "particiación destacada",
+   "y": "2026",
+   "p": "Regional",
+   "c": "d",
+   "d": " Reconocimiento deportivo- Torneo Interprepas Halcones ITESCA 2026.",
+   "integrantes": "desconocidos",
+   "sede": "Sede regional",
+   "anecdota": "Reconociomos con orgullo a nuestros equipos deportivos quienes participaron en el Torneo Interprepas Halcones ITESCA 2026, demostrando habilidades deportivas y espíritu de equipo. Su destacada participación fue reconocida a nivel regional, dejando una impresión positiva en los organizadores y el público asistente. Felicitamos a todos los integrantes por su dedicación y esfuerzo, que reflejan el compromiso deportivo de nuestra institución.",
+   "img": "premio-torneo-interprepas.jpeg"
+  },
+  {
+   "n": "PRUEBA: grupo deportivo",
+   "l": "Primer lugar",
+   "y": "2026",
+   "p": "Estatal",
+   "c": "d",
+   "d": "Reconocimiento a la alumna Camila Fernanda por ganar el primer lugar en Boxeo",
+   "integrantes": "Camila Fernanda",
+   "sede": "Sede estatal",
+   "anecdota": "Felicitamos a nuestra alumna Camila Fernanda por su destacada participación en el torneo estatal de Boxeo, donde obtuvo el primer lugar en su categoría. Su dedicación, disciplina y esfuerzo durante los entrenamientos se reflejaron en su desempeño sobresaliente en la competencia. Este logro es un orgullo para nuestra comunidad escolar y demuestra el talento y la perseverancia de nuestros estudiantes.",
+   "img": "premio-boxeo.jpeg"
+  },
+  {
+   "n": "PRUEBA: grupo deportivo",
+   "l": "particiación destacada",
+   "y": "2026",
+   "p": "Regional",
+   "c": "d",
+   "d": "Reconocimiento a nuestros jovenes deportistas por participar en el torneo de Interprepas Halcones ITESCA 2026.",
+   "integrantes": "desconocidos",
+   "sede": "Sede regional",
+   "anecdota": "Felicitamos a nuestros jóvenes deportistas por su destacada participación en el torneo de Interprepas Halcones ITESCA 2026. Su esfuerzo, dedicación y espíritu de equipo fueron evidentes durante toda la competencia, dejando una impresión positiva en los organizadores y el público asistente. Este reconocimiento refleja el compromiso y la pasión por el deporte que caracteriza a nuestra comunidad estudiantil.",
+   "img": "premio-interprepas.jpeg"
+  },
+  {
+   "n": "PRUEBA: grupo deportivo",
+   "l": "particiación destacada",
+   "y": "2026",
+   "p": "Estatal",
+   "c": "d",
+   "d": "Felcitamos a nuestra alumna Danna Sofia Rivera Barrron del grupo 1BM por su destacada participación en competencias de natación a nivel estatal.",
+   "integrantes": "Danna Sofia Rivera Barron",
+   "sede": "Sede estatal",
+   "anecdota": "Danna obtuvo exelentes resultados 3er lugar en 200mts combinado, 4to lugar en 400mts libre, 5to lugar en pecho 7to lugar en 100mts libre y 100mts Mariposa, 8vo lugar en 50mts libre , demostrando gran talento y dedicación en el deporte de la natación. Su esfuerzo y perseverancia son un ejemplo para toda la comunidad del CETIS 69.",
+   "img": "premio-natacion.jpeg"
+  },
+  {
+   "n": "PRUEBA: grupo deportivo",
+   "l": "Representación destacada",
+   "y": "2026",
+   "p": "Nacional",
+   "c": "d",
+   "d": "Felicitamos y eviamos todo nuestro apoyo a nuestro alumno Iker Roman Leyva que tiene el honor de representar a México en el World Classic Baseball en Yucatan",
+   "integrantes": "Iker Roman Leyva",
+   "sede": "Sede nacional",
+   "anecdota": "Iker demostró un excelente desempeño al representar a México en el World Classic Baseball en Yucatan, showcasing the talent and dedication of our students on a national stage.",
+   "img": "premio-baseball.jpeg"
+  }
 
- pintarCatalogo();
- if(typeof vigilar==='function')vigilar();
-},()=>{
- const g=document.getElementById('gridEsp');g.textContent='';
- const p=document.createElement('p');p.className='vacio-esp';p.textContent='No se pudo cargar el catálogo de espacios.';
- g.append(p);
-});
-</script>
-</body>
-</html>
+ ],
+ "archivo": [
+  
+ ],
+ "creditos": {
+  "equipo": [
+   {
+    "rol": "Coordinación del proyecto",
+    "nombre": "Gabriela Herrera Vilchis",
+    "detalle": "Maestra"
+   },
+   {
+    "rol": "Investigación histórica",
+    "nombre": "José Diego Madrid Leyva",
+    "detalle": "Alumno, 5AMPRG"
+   },
+   {
+    "rol": "Diseño y desarrollo web",
+    "nombre": "José Diego Madrid Leyva",
+    "detalle": "Alumno, 5AMPRG"
+   },
+   {
+    "rol": "Fotografía",
+    "nombre": "Dirección escolar",
+    "detalle": "CETis69"
+   }
+  ],
+  "agradecimientos": "Gracias a las generaciones de estudiantes, docentes, personal y familias que han dado vida al CETIS 69 y compartieron sus recuerdos para este museo.",
+  "fuentes": [
+   {
+    "tipo": "Fotografías históricas",
+    "fuente": "Archivo del CETIS 69 y aportaciones de la comunidad."
+   },
+   {
+    "tipo": "Plano del plantel",
+    "fuente": "Imagen satelital con marcas editadas por el equipo del museo."
+   }
+  ],
+  "imagenes": []
+ },
+ "espacios": [],
+ "offline": [
+  "mapa-escolar.jpeg",
+  "entrada.jpg",
+  "panteras.JPG",
+  "baile.jpg",
+  "alumnos.jpg",
+  "comunidad.jpg",
+  "2010.JPG",
+  "cetis69.jpg",
+  "aniversario.jpg"
+ ]
+}
