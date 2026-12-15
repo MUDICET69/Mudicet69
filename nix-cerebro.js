@@ -31,9 +31,9 @@ const GRUPOS={
 };
 const CANON={};
 Object.keys(GRUPOS).forEach(k=>GRUPOS[k].forEach(p=>{CANON[stem(norm(p))]=k}));
-const KIND={exalumno:'Exalumnos',docente:'Docentes',premio:'Salón de la fama',evento:'Eventos',proyecto:'Proyectos de estudiantes',foto:'Archivo fotográfico',especialidad:'Oferta educativa',ciencia:'Ciencia',historia:'Línea del tiempo',libro:'Libro de visitas'};
-const KIND_PLURAL={'Exalumnos':'exalumnos','Docentes':'docentes','Salón de la fama':'reconocimientos','Eventos':'eventos','Proyectos de estudiantes':'proyectos de estudiantes','Archivo fotográfico':'recuerdos del archivo','Oferta educativa':'especialidades','Ciencia':'proyectos de ciencia','Línea del tiempo':'etapas de la línea del tiempo','Libro de visitas':'mensajes del libro de visitas'};
-const TAGS={'Salón de la fama':'premio salon fama deporte cultural','Exalumnos':'exalumno egresado','Docentes':'docente maestro','Eventos':'evento','Proyectos de estudiantes':'proyecto estudiante','Archivo fotográfico':'foto archivo recuerdo','Oferta educativa':'especialidad carrera','Ciencia':'ciencia proyecto','Línea del tiempo':'historia etapa epoca','Créditos':'creditos equipo','Página':'pagina seccion','Ayuda':'ayuda como','Libro de visitas':'libro visita mensaje testimonio firma'};
+const KIND={exalumno:'Exalumnos',docente:'Docentes',premio:'Salón de la fama',evento:'Eventos',proyecto:'Proyectos de estudiantes',foto:'Archivo fotográfico',especialidad:'Oferta educativa',ciencia:'Ciencia',historia:'Línea del tiempo',libro:'Libro de visitas',espacio:'Espacios'};
+const KIND_PLURAL={'Exalumnos':'exalumnos','Docentes':'docentes','Salón de la fama':'reconocimientos','Eventos':'eventos','Proyectos de estudiantes':'proyectos de estudiantes','Archivo fotográfico':'recuerdos del archivo','Espacios':'espacios','Oferta educativa':'especialidades','Ciencia':'proyectos de ciencia','Línea del tiempo':'etapas de la línea del tiempo','Libro de visitas':'mensajes del libro de visitas'};
+const TAGS={'Salón de la fama':'premio salon fama deporte cultural','Exalumnos':'exalumno egresado','Docentes':'docente maestro','Espacios':'espacio edificio aula taller laboratorio biblioteca cancha','Eventos':'evento','Proyectos de estudiantes':'proyecto estudiante','Archivo fotográfico':'foto archivo recuerdo','Oferta educativa':'especialidad carrera','Ciencia':'ciencia proyecto','Línea del tiempo':'historia etapa epoca','Créditos':'creditos equipo','Página':'pagina seccion','Ayuda':'ayuda como','Libro de visitas':'libro visita mensaje testimonio firma'};
 const GEN=new Set(['plantel','escuela','cetis','museo','mudicet69','mudicet','digital'].map(w=>stem(norm(w))));
 const toks=s=>[...new Set(norm(s).split(' ').filter(w=>w&&!STOP.has(w)).map(w=>{const t=stem(w);return CANON[t]||t}))];
 const PH=/describe aqu[ií]|nombre del |nombre de la |texto sobre|descripci[oó]n breve|autores y especialidad|^materia$|lorem ipsum|por definir/i;
@@ -86,7 +86,7 @@ function crear(D,opc){
   (a.descripcion||'')+(a.anio?' (año '+a.anio+')':''),'archivo-fotografico.html',
   {img:a.miniatura||a.imagen||null,dec:a.anio?Math.floor(a.anio/10)*10:null,year:a.anio||null,video:a.video||null}));
  (D.libroVisitantes||[]).forEach(l=>add('Libro de visitas',l.n+(l.r?' ('+l.r+')':''),l.m,'libro-visitas.html'));
- const C=D.creditos||{};
+ (D.espacios||[]).forEach(e=>{const tx=[e.historia,e.actual].filter(Boolean).join('. ');add('Espacios',e.nombre,tx,'espacios.html#'+(e.spotId||''),{ph:!tx})});const C=D.creditos||{};
  (C.equipo||[]).forEach(p=>add('Créditos',p.nombre,p.rol+(p.detalle?' · '+p.detalle:''),'creditos.html',{rol:p.rol}));
  (C.fuentes||[]).forEach(f=>add('Créditos',f.tipo,f.fuente,'creditos.html'));
  if(C.agradecimientos)add('Créditos','Agradecimientos',C.agradecimientos,'creditos.html');
