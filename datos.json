@@ -71,11 +71,6 @@
     "x": "Fotografías y videos de desfiles, semanas culturales, aniversarios y graduaciones"
    },
    {
-    "t": "Créditos del museo",
-    "u": "creditos.html",
-    "x": "Equipo del proyecto, agradecimientos, fuentes y herramientas"
-   },
-   {
     "t": "Términos y condiciones",
     "u": "terminos.html",
     "x": "Reglas de uso del sitio, moderación de contenido y licencias de las fotografías compartidas"
@@ -126,10 +121,6 @@
     {
      "t": "Recorrido 3D",
      "u": "Museo-3D.html"
-    },
-    {
-     "t": "Créditos",
-     "u": "creditos.html"
     },
     {
      "t": "Términos",
