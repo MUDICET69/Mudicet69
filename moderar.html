@@ -85,11 +85,10 @@ dialog#dlgEditar::backdrop{background:rgba(10,4,7,.6)}
 .lb .lb-pie .lb-txt{flex:1 1 260px;min-width:0}
 .lb .lb-pie .lb-acc{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 
-/* ===== Diseño adaptable: cualquier pantalla ===== */
 *,*::before,*::after{box-sizing:border-box}
 img,video,canvas{max-width:100%}
 input,select,textarea{max-width:100%}
-#contenido{max-width:1180px;margin-inline:auto;padding-inline:var(--pad,clamp(1rem,4vw,2.5rem))}
+#contenido{max-width:1180px;margin-inline:auto;padding-block:clamp(1.5rem,4vw,3rem);padding-inline:var(--pad,clamp(1rem,4vw,2.5rem))}
 #panel,.msg,.lb-pie,.fila-nix>div{min-width:0}
 .barra small,.msg h3,.msg .meta,.msg p,.nota,.fila-nix p,.esp-adm li>span:first-child{overflow-wrap:anywhere}
 .selr{flex-wrap:wrap}
@@ -98,6 +97,7 @@ input,select,textarea{max-width:100%}
 .barras>div{min-width:2.4rem}
 .snack{width:max-content;max-width:calc(100vw - 2rem);flex-wrap:wrap;justify-content:center;text-align:center}
 dialog#dlgEditar{max-height:90vh;max-height:90dvh;overflow:auto}
+.esp-adm .btn{width:auto}
 @media (pointer:coarse){
  .tabs button,.acc button,.barra .gr button,.herr button,.enl,.snack button,.lb button,.lb-pie button{min-height:44px}
  .herr input[type=checkbox],.fm input[type=checkbox]{width:1.15rem;height:1.15rem}
@@ -140,7 +140,7 @@ dialog#dlgEditar{max-height:90vh;max-height:90dvh;overflow:auto}
   <small>Sesión: <span id="quien"></span></small>
   <div class="gr"><button type="button" id="rJ">Respaldo JSON</button><button type="button" id="rC">Respaldo CSV</button><button type="button" id="salir">Salir</button></div>
  </div>
- <div class="tabs" id="vistas" role="group" aria-label="Vista"><button class="on" data-v="pend" aria-pressed="true">Pendientes <b id="cP"></b></button><button data-v="pub" aria-pressed="false">Publicados <b id="cU"></b></button><button data-v="pap" aria-pressed="false">Papelera <b id="cX"></b></button><button data-v="res" aria-pressed="false">Resumen</button><button data-v="bit" aria-pressed="false">Bitácora</button><button data-v="nix" aria-pressed="false">Preguntas de NIX</button></div>
+ <div class="tabs" id="vistas" role="group" aria-label="Vista"><button class="on" data-v="pend" aria-pressed="true">Pendientes <b id="cP"></b></button><button data-v="pub" aria-pressed="false">Publicados <b id="cU"></b></button><button data-v="pap" aria-pressed="false">Papelera <b id="cX"></b></button><button data-v="res" aria-pressed="false">Resumen</button><button data-v="bit" aria-pressed="false">Bitácora</button><button data-v="nix" aria-pressed="false">Preguntas de NIX</button><button data-v="esp" aria-pressed="false">Espacios del plantel</button></div>
  <div class="herr"><input type="search" id="bus" placeholder="Buscar por nombre o texto" aria-label="Buscar"><label><input type="checkbox" id="soloAl"> Solo con alertas</label></div>
  <div class="herr"><button type="button" id="purgar" class="pel">Eliminar envíos de más de 30 días</button><small class="nota">Borra los envíos pendientes y los de la papelera que tengan más de 30 días. Los aprobados no se tocan.</small></div>
   <div class="lote acc" id="lote" hidden><span id="nSel"></span><button type="button" class="ap" id="lA"></button><button type="button" class="pel" id="lB"></button><button type="button" id="lN">Quitar selección</button></div>
@@ -614,7 +614,7 @@ addEventListener('keydown',e=>{
  else if(e.key==='ArrowLeft'){lbIdx=(lbIdx+lbLista.length-1)%lbLista.length;pintarLb()}
 });
 
-const EXTRA_VISTAS=['res','bit','nix'];
+const EXTRA_VISTAS=['res','bit','nix','esp'];
 const ETIQ={aprobar:'Publicó',despublicar:'Quitó de lo público',rechazar:'Mandó a la papelera',restaurar:'Restauró',borrar:'Borró definitivamente',purga:'Purga manual',purga_automatica:'Purga automática',editar:'Editó',deshacer:'Deshizo',nix_revisada:'Marcó revisada una pregunta de NIX'};
 const SECC={libro:'Libro de visitas',archivo:'Archivo fotográfico'};
 const fechaDe=ts=>ts&&ts.toDate?ts.toDate().toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}):'';
@@ -742,7 +742,7 @@ function abrirExtra(){
  pn.dataset.extra=ex?'1':'0';
  c.textContent='';
  if(!ex)return;
- ({res:vistaResumen,bit:vistaBitacora,nix:vistaNix})[vista](c);
+ ({res:vistaResumen,bit:vistaBitacora,nix:vistaNix,esp:vistaEspacios})[vista](c);
 }
 $('#vistas').addEventListener('click',e=>{if(e.target.closest('button'))abrirExtra()});
 
@@ -753,15 +753,18 @@ const slugEsp=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').t
 function adminEspacios(){
   if(!espAdm){
     const st=el('style');
-    st.textContent='.esp-adm{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--linea)}.esp-adm form{display:grid;gap:.8rem;max-width:640px;margin:1rem 0}.esp-adm label{display:grid;gap:.3rem;font-size:.85rem}.esp-adm label.chk{display:flex;align-items:center;gap:.5rem}.esp-adm input:not([type=checkbox]),.esp-adm select,.esp-adm textarea{font:inherit;font-size:.9rem;padding:.6rem .7rem;border:1px solid var(--linea);background:#fff;color:inherit}.esp-adm .fila{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.esp-adm .imgs{display:flex;flex-wrap:wrap;gap:.6rem}.esp-adm figure{margin:0;display:grid;gap:.3rem;width:110px}.esp-adm figure img{width:110px;height:82px;object-fit:cover;display:block}.esp-adm ul{list-style:none;padding:0;margin:0;max-width:760px}.esp-adm li{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--linea);font-size:.9rem}';
+    st.textContent='.esp-adm{margin:0;padding:0}.esp-adm .sec{margin-top:0}.esp-adm form{display:grid;gap:.8rem;max-width:640px;margin:1rem 0}.esp-adm label{display:grid;gap:.3rem;font-size:.85rem}.esp-adm label.chk{display:flex;align-items:center;gap:.5rem}.esp-adm input:not([type=checkbox]),.esp-adm select,.esp-adm textarea{font:inherit;font-size:.9rem;padding:.6rem .7rem;border:1px solid var(--linea);background:#fff;color:inherit}.esp-adm .fila{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.esp-adm .imgs{display:flex;flex-wrap:wrap;gap:.6rem}.esp-adm figure{margin:0;display:grid;gap:.3rem;width:110px}.esp-adm figure img{width:110px;height:82px;object-fit:cover;display:block}.esp-adm ul{list-style:none;padding:0;margin:0;max-width:760px}.esp-adm li{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--linea);font-size:.9rem}';
     document.head.append(st);
     espAdm=el('section','esp-adm');
     espAdm.setAttribute('aria-label','Espacios del plantel');
     espUl=el('ul');
     espMsg=el('p','nota');espMsg.setAttribute('aria-live','polite');
-    espAdm.append(el('h2',null,'Espacios del plantel'),el('p','nota','Lo que publiques aquí aparece en la página Espacios. Las fotos se suben a ImgBB.'),espUl,armarFormEsp(),espMsg);
-    pn.append(espAdm);
+    espAdm.append(el('h2','sec','Espacios del plantel'),el('p','nota','Lo que publiques aquí aparece en la página Espacios. Las fotos se suben a ImgBB.'),espUl,armarFormEsp(),espMsg);
   }
+  return espAdm;
+}
+function vistaEspacios(c){
+  c.append(adminEspacios());
   cargarEsp();
 }
 function armarFormEsp(){
