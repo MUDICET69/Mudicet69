@@ -49,5 +49,6 @@
     }
   }
 
-  window.NUBE = { cargar, aprobados, ms };
+  async function publicados(coleccion){ const S = await cargar(); const q = S.query(S.collection(S.db, coleccion), S.where('publicado', '==', true)); return (await S.getDocs(q)).docs; }
+  window.NUBE = { cargar, aprobados, publicados, ms };
 })();
