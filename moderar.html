@@ -145,7 +145,7 @@ const fecha=o=>o.creado&&o.creado.toDate?o.creado.toDate().toLocaleString('es-MX
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 
 function mostrarLogin(){unsubs.forEach(f=>f());unsubs=[];RAW=null;sel.clear();espera.hidden=true;pn.hidden=true;fl.hidden=false}
-function mostrarPanel(){espera.hidden=true;fl.hidden=true;pn.hidden=false}
+function mostrarPanel(){espera.hidden=true;fl.hidden=true;pn.hidden=false;adminEspacios()}
 function errLogin(t,ok){lm.textContent=t;lm.hidden=!t;lm.classList.toggle('err',!ok)}
 function mensajeAuth(e){
  const c=(e&&e.code)||'';
@@ -345,7 +345,7 @@ function tarjeta(col,o){
  if(lb){
   t.append(el('h3',null,String(o.n||'')));
   t.append(el('div','meta',[o.r,fecha(o),vista==='pub'?(+o.likes||0)+' me emociona':''].filter(Boolean).join(' · ')));
-  t.append(el('p',null,String(o.m||'')));if(o.espacio)t.append(el('p','nota','Sobre el espacio: '+(o.espacioNombre||o.espacio)));
+  t.append(el('p',null,String(o.m||'')));
  }else{
   const src=okUrl(o.miniatura)?o.miniatura:(okUrl(o.imagen)?o.imagen:'');
   if(src){const im=el('img');im.src=src;im.alt=String(o.descripcion||'Fotografía enviada');im.loading='lazy';im.addEventListener('click',()=>ver(o.imagen||src));d.append(im)}
@@ -715,6 +715,169 @@ function abrirExtra(){
 $('#vistas').addEventListener('click',e=>{if(e.target.closest('button'))abrirExtra()});
 
 iniciar();
+
+let espAdm=null,espUl=null,espMsg=null,espLista=[],espEdit=null,espImgs=[],espIn={};
+const slugEsp=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'espacio';
+function adminEspacios(){
+  if(!espAdm){
+    const st=el('style');
+    st.textContent='.esp-adm{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--linea)}.esp-adm form{display:grid;gap:.8rem;max-width:640px;margin:1rem 0}.esp-adm label{display:grid;gap:.3rem;font-size:.85rem}.esp-adm label.chk{display:flex;align-items:center;gap:.5rem}.esp-adm input:not([type=checkbox]),.esp-adm select,.esp-adm textarea{font:inherit;font-size:.9rem;padding:.6rem .7rem;border:1px solid var(--linea);background:#fff;color:inherit}.esp-adm .fila{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.esp-adm .imgs{display:flex;flex-wrap:wrap;gap:.6rem}.esp-adm figure{margin:0;display:grid;gap:.3rem;width:110px}.esp-adm figure img{width:110px;height:82px;object-fit:cover;display:block}.esp-adm ul{list-style:none;padding:0;margin:0;max-width:760px}.esp-adm li{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--linea);font-size:.9rem}';
+    document.head.append(st);
+    espAdm=el('section','esp-adm');
+    espAdm.setAttribute('aria-label','Espacios del plantel');
+    espUl=el('ul');
+    espMsg=el('p','nota');espMsg.setAttribute('aria-live','polite');
+    espAdm.append(el('h2',null,'Espacios del plantel'),el('p','nota','Lo que publiques aquí aparece en la página Espacios. Las fotos se suben a ImgBB.'),espUl,armarFormEsp(),espMsg);
+    pn.append(espAdm);
+  }
+  cargarEsp();
+}
+function armarFormEsp(){
+  const f=el('form');
+  const lab=(t,ctrl,cls)=>{const l=el('label',cls||null);l.append(t,ctrl);return l};
+  espIn.nombre=el('input');espIn.nombre.type='text';espIn.nombre.required=true;espIn.nombre.maxLength=80;
+  espIn.tipo=el('select');espIn.tipo.append(new Option('Edificio','edificio'),new Option('Salón','salon'));
+  espIn.tipo.addEventListener('change',mostrarSalon);
+  espIn.edificio=el('select');
+  espIn.edLab=lab('Edificio al que pertenece (solo para salones)',espIn.edificio);
+  espIn.coords=el('input');espIn.coords.type='text';espIn.coords.placeholder='27.4830, -109.9340';
+  const ub=el('button','btn','Usar mi ubicación actual');ub.type='button';ub.addEventListener('click',usarUbicacion);
+  espIn.historia=el('textarea');espIn.historia.rows=4;espIn.historia.maxLength=1200;
+  espIn.actual=el('textarea');espIn.actual.rows=3;espIn.actual.maxLength=600;
+  espIn.fotos=el('input');espIn.fotos.type='file';espIn.fotos.accept='image/*';espIn.fotos.multiple=true;
+  espIn.fotos.addEventListener('change',()=>{const a=[...espIn.fotos.files];espIn.fotos.value='';if(a.length)subirImgEsp(a)});
+  espIn.imgs=el('div','imgs');
+  espIn.publicado=el('input');espIn.publicado.type='checkbox';espIn.publicado.checked=true;
+  espIn.guardar=el('button','btn','Guardar espacio');espIn.guardar.type='submit';
+  espIn.cancelar=el('button','btn','Cancelar');espIn.cancelar.type='button';espIn.cancelar.hidden=true;
+  espIn.cancelar.addEventListener('click',limpiarFormEsp);
+  const fila=el('div','fila');fila.append(espIn.guardar,espIn.cancelar);
+  f.append(lab('Nombre',espIn.nombre),lab('Tipo',espIn.tipo),espIn.edLab,
+    lab('Coordenadas (pégalas desde Google Maps o usa tu ubicación)',espIn.coords),ub,
+    lab('Historia',espIn.historia),lab('Qué se hace hoy',espIn.actual),
+    lab('Fotos (se suben a ImgBB)',espIn.fotos),espIn.imgs,
+    lab('Publicado: visible en la página Espacios',espIn.publicado,'chk'),fila);
+  f.addEventListener('submit',guardarEsp);
+  mostrarSalon();
+  return f;
+}
+function mostrarSalon(){espIn.edLab.hidden=espIn.tipo.value!=='salon'}
+function pintarEdificios(){
+  const v=espIn.edificio.value;
+  espIn.edificio.textContent='';
+  espIn.edificio.append(new Option('Ninguno (es un salón suelto)',''));
+  espLista.filter(e=>e.tipo!=='salon').forEach(e=>espIn.edificio.append(new Option(e.nombre||e.spotId,e.spotId)));
+  espIn.edificio.value=v;
+}
+async function cargarEsp(){
+  try{
+    const s=await FD.getDocs(FD.collection(db,'espacios'));
+    espLista=s.docs.map(d=>Object.assign({spotId:d.id},d.data()));
+    pintarEsp();pintarEdificios();
+  }catch(err){espMsg.textContent='No se pudieron leer los espacios: '+err.message}
+}
+function pintarEsp(){
+  espUl.textContent='';
+  if(!espLista.length){espUl.append(el('li',null,'Todavía no hay espacios guardados.'));return}
+  espLista.slice().sort((a,b)=>String(a.nombre||'').localeCompare(String(b.nombre||''),'es')).forEach(e=>{
+    const li=el('li'), acc=el('span','fila');
+    const ver=el('button','btn','Editar');ver.type='button';ver.addEventListener('click',()=>editarEsp(e));
+    const pub=el('button','btn',e.publicado?'Ocultar':'Publicar');pub.type='button';pub.addEventListener('click',()=>alternarEsp(e));
+    const del=el('button','btn pel','Eliminar');del.type='button';del.addEventListener('click',()=>eliminarEsp(e));
+    acc.append(ver,pub,del);
+    li.append(el('span',null,(e.nombre||e.spotId)+' · '+(e.tipo==='salon'?'Salón':'Edificio')+' · '+(e.publicado?'Publicado':'Oculto')),acc);
+    espUl.append(li);
+  });
+}
+function editarEsp(e){
+  espEdit=e;
+  espIn.nombre.value=e.nombre||'';
+  espIn.tipo.value=e.tipo==='salon'?'salon':'edificio';
+  pintarEdificios();espIn.edificio.value=e.edificio||'';
+  espIn.coords.value=typeof e.lat==='number'?e.lat+', '+e.lng:'';
+  espIn.historia.value=e.historia||'';espIn.actual.value=e.actual||'';
+  espIn.publicado.checked=e.publicado===true;
+  espImgs=(e.imagenes||[]).slice();
+  mostrarSalon();mostrarImgs();
+  espIn.guardar.textContent='Guardar cambios';espIn.cancelar.hidden=false;
+  espIn.nombre.focus();espAdm.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function limpiarFormEsp(){
+  espEdit=null;espImgs=[];
+  espIn.nombre.value='';espIn.coords.value='';espIn.historia.value='';espIn.actual.value='';
+  espIn.tipo.value='edificio';espIn.edificio.value='';espIn.publicado.checked=true;
+  mostrarSalon();mostrarImgs();
+  espIn.guardar.textContent='Guardar espacio';espIn.cancelar.hidden=true;
+}
+function uniqueEsp(base){let id=base,n=2;while(espLista.some(e=>e.spotId===id))id=base+'-'+n++;return id}
+async function guardarEsp(ev){
+  ev.preventDefault();
+  const nombre=espIn.nombre.value.trim(), tipo=espIn.tipo.value;
+  const m=espIn.coords.value.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+  if(!nombre){espMsg.textContent='Escribe el nombre del espacio.';return}
+  if(tipo==='edificio'&&!m){espMsg.textContent='Falta la ubicación del edificio. Pega las coordenadas o usa tu ubicación.';return}
+  if(m&&(Math.abs(+m[1])>90||Math.abs(+m[2])>180)){espMsg.textContent='Las coordenadas no son válidas.';return}
+  const id=espEdit?espEdit.spotId:uniqueEsp(slugEsp(nombre));
+  const datos={nombre,tipo,edificio:(tipo==='salon'&&espIn.edificio.value)||null,historia:espIn.historia.value.trim(),actual:espIn.actual.value.trim(),imagenes:espImgs.slice(),publicado:espIn.publicado.checked,actualizado:FD.serverTimestamp()};
+  if(m){datos.lat=+m[1];datos.lng=+m[2]}
+  try{
+    await FD.setDoc(FD.doc(db,'espacios',id),datos,{merge:true});
+    await FD.setDoc(FD.doc(FD.collection(db,'bitacora')),{accion:espEdit?'espacio_editar':'espacio_nuevo',col:'espacios',id,resumen:nombre.slice(0,60),por:quien,en:FD.serverTimestamp()});
+    const estado=datos.publicado?'Ya aparece en la página Espacios.':'Quedó oculto hasta que lo publiques.';
+    limpiarFormEsp();espMsg.textContent='Espacio guardado. '+estado;
+    await cargarEsp();
+  }catch(err){espMsg.textContent='No se pudo guardar: '+(err.message||'error')}
+}
+async function alternarEsp(e){
+  try{await FD.setDoc(FD.doc(db,'espacios',e.spotId),{publicado:!e.publicado,actualizado:FD.serverTimestamp()},{merge:true});await cargarEsp()}
+  catch(err){espMsg.textContent='No se pudo cambiar: '+err.message}
+}
+async function eliminarEsp(e){
+  if(!confirm('¿Eliminar «'+(e.nombre||e.spotId)+'»? Las fotos seguirán en ImgBB.'))return;
+  try{await FD.deleteDoc(FD.doc(db,'espacios',e.spotId));await cargarEsp();espMsg.textContent='Espacio eliminado.'}
+  catch(err){espMsg.textContent='No se pudo eliminar: '+err.message}
+}
+function usarUbicacion(){
+  if(!navigator.geolocation){espMsg.textContent='Este navegador no da la ubicación.';return}
+  espMsg.textContent='Buscando tu ubicación…';
+  navigator.geolocation.getCurrentPosition(p=>{
+    espIn.coords.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);
+    espMsg.textContent='Ubicación tomada con ±'+Math.round(p.coords.accuracy)+' m. Confírmala frente al edificio.';
+  },()=>{espMsg.textContent='No se pudo obtener la ubicación. Revisa el permiso del navegador.'},{enableHighAccuracy:true,timeout:12000});
+}
+async function reducirImg(f){
+  try{
+    const bmp=await createImageBitmap(f);
+    const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(res=>c.toBlob(b=>res(b||f),'image/jpeg',.85));
+  }catch(err){return f}
+}
+async function subirImgEsp(archivos){
+  const cfg=await (window.DATOS||Promise.resolve({})), key=cfg&&cfg.ajustes&&cfg.ajustes.imgbbKey;
+  if(!key){espMsg.textContent='Falta la clave de ImgBB en datos.json.';return}
+  let fallo=false;
+  for(const f of archivos){
+    espMsg.textContent='Subiendo '+f.name+'…';
+    try{
+      const body=new FormData();body.append('image',await reducirImg(f),'espacio.jpg');
+      const r=await fetch('https://api.imgbb.com/1/upload?key='+encodeURIComponent(key),{method:'POST',body});
+      const j=await r.json();
+      if(!r.ok||!j.success)throw new Error('ImgBB no aceptó la imagen');
+      espImgs.push(j.data.url);mostrarImgs();
+    }catch(err){fallo=true;espMsg.textContent='No se pudo subir '+f.name+': '+err.message}
+  }
+  if(!fallo)espMsg.textContent='Fotos listas. Guarda el espacio para publicarlas.';
+}
+function mostrarImgs(){
+  espIn.imgs.textContent='';
+  espImgs.forEach((u,i)=>{
+    const fig=el('figure');const im=new Image();im.src=u;im.alt='Foto '+(i+1)+' del espacio';im.loading='lazy';
+    const q=el('button','btn','Quitar');q.type='button';q.addEventListener('click',()=>{espImgs.splice(i,1);mostrarImgs()});
+    fig.append(im,q);espIn.imgs.append(fig);
+  });
+}
 })();
 </script>
 </body>
