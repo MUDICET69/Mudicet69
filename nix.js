@@ -571,8 +571,8 @@ async function cargarDinamico(){
  try{
   await nubeFB();
   if(!w.NUBE||!w.NUBE.aprobados)return null;
-  const [archivoDocs,libroDocs]=await Promise.all([w.NUBE.aprobados('archivo',24),w.NUBE.aprobados('libro',40)]);
-  const g={ts:Date.now(),archivo:archivoDocs.map(x=>x.data()),libro:libroDocs.map(x=>x.data())};
+  const [archivoDocs,libroDocs,espDocs]=await Promise.all([w.NUBE.aprobados('archivo',24),w.NUBE.aprobados('libro',40),Promise.resolve().then(()=>w.NUBE.publicados('espacios')).catch(()=>[])]);
+  const g={ts:Date.now(),archivo:archivoDocs.map(x=>x.data()),libro:libroDocs.map(x=>x.data()),espacios:espDocs.map(x=>Object.assign({spotId:x.id},x.data()))};
   try{sessionStorage.setItem(DIN_KEY,JSON.stringify(g))}catch(e){}
   return g;
  }catch(e){console.warn('[nix] no se pudo cargar lo subido al museo:',e&&e.message);return null}
@@ -607,7 +607,7 @@ datos.then(D=>D,()=>null).then(D=>{
  if(iaActiva)cargarIA(D);
  if(D&&w.NixCerebro)cargarDinamico().then(g=>{
   if(!g)return;
-  cerebro=w.NixCerebro.crear(Object.assign({},D,{archivoVisitantes:g.archivo,libroVisitantes:g.libro}),{});
+  cerebro=w.NixCerebro.crear(Object.assign({},D,{archivoVisitantes:g.archivo,libroVisitantes:g.libro,espacios:(D.espacios||[]).concat(g.espacios||[])}),{});
  });
 });
 })();
