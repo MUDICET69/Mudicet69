@@ -84,6 +84,38 @@ dialog#dlgEditar::backdrop{background:rgba(10,4,7,.6)}
 .lb .lb-pie button.ap{background:#fff;color:var(--guinda)}
 .lb .lb-pie .lb-txt{flex:1 1 260px;min-width:0}
 .lb .lb-pie .lb-acc{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+
+/* ===== Diseño adaptable: cualquier pantalla ===== */
+*,*::before,*::after{box-sizing:border-box}
+img,video,canvas{max-width:100%}
+input,select,textarea{max-width:100%}
+#contenido{max-width:1180px;margin-inline:auto;padding-inline:var(--pad,clamp(1rem,4vw,2.5rem))}
+#panel,.msg,.lb-pie,.fila-nix>div{min-width:0}
+.barra small,.msg h3,.msg .meta,.msg p,.nota,.fila-nix p,.esp-adm li>span:first-child{overflow-wrap:anywhere}
+.selr{flex-wrap:wrap}
+#extra{overflow-x:auto}
+.barras{overflow-x:auto;overflow-y:hidden;padding-bottom:.3rem}
+.barras>div{min-width:2.4rem}
+.snack{width:max-content;max-width:calc(100vw - 2rem);flex-wrap:wrap;justify-content:center;text-align:center}
+dialog#dlgEditar{max-height:90vh;max-height:90dvh;overflow:auto}
+@media (pointer:coarse){
+ .tabs button,.acc button,.barra .gr button,.herr button,.enl,.snack button,.lb button,.lb-pie button{min-height:44px}
+ .herr input[type=checkbox],.fm input[type=checkbox]{width:1.15rem;height:1.15rem}
+}
+@media (max-width:760px){
+ #contenido{padding-inline:clamp(.9rem,4vw,1.4rem)}
+ .herr input[type=search]{flex-basis:100%}
+ .msg{padding:1rem 1.1rem}
+}
+@media (max-width:560px){
+ input,select,textarea{font-size:16px!important}
+ .tabs button{padding:.6rem .85rem;letter-spacing:.12em}
+ .acc button,.barra .gr button{padding:.6rem .8rem;letter-spacing:.12em;font-size:.68rem}
+ .esp-adm .btn{padding:.6rem .9rem;font-size:.8rem}
+ .snack{bottom:.8rem;font-size:.75rem;padding:.6rem .9rem}
+ .lb-pie{padding:.8rem 1rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body data-nix="off">
