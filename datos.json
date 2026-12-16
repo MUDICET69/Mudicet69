@@ -8,7 +8,6 @@
   { "t": "Libro de visitas", "u": "libro-visitas.html" },
   { "t": "Archivo fotográfico", "u": "archivo-fotografico.html" },
   { "t": "Espacios", "u": "espacios.html" },
-  { "t": "Podcasts", "u": "podcast.html" },
   {"t": "moderar", "u": "moderar.html"}
 ],
   "menuInicio": [
@@ -43,12 +42,7 @@
    {
     "t": "Ciencia",
     "u": "#ciencia"
-   },
-   {
-  "t": "Podcasts",
-  "u": "podcast.html",
-  "x": "Episodios en audio sobre la historia del museo y el CETIS 69"
-}
+   }
   ],
   "paginas": [
    {
@@ -723,11 +717,6 @@
    "d": "Describe aquí el proyecto, sus autores, el año y el reconocimiento obtenido."
   }
  ],
- "podcasts": [
-  { "titulo": "Episodio 1 ", "descripcion": "Historia del museo digital del cetis 69 MUDICET69 ", "fecha": " 06 Dic 2026",
-    "duracion": "18:01", "archivo": "episodio-1-comprimido-64k-mono.mp3",
-    "imagen": "icono-512.png", "transcripcionArchivo": "episodio-1.txt" }
-],
  "premios": [
   {
    "n": "PRUEBA: equipo deportivo",
@@ -881,26 +870,6 @@
   ],
   "imagenes": []
  },
-"espacios": [
-  {
-    "spotId": "edificio-i",
-    "nombre": "Edificio I",
-    "tipo": "edificio",
-    "lat": 27.482905,
-    "lng": -109.921071,
-    "historia": "Escribe aquí la historia del edificio.",
-    "actual": "Escribe aquí qué se hace hoy en el edificio.",
-    "salones": [
-      {
-        "spotId": "a-101",
-        "nombre": "Salón A-101",
-        "tipo": "salon",
-        "historia": "Escribe aquí la historia del salón.",
-        "actual": "Escribe aquí qué se hace hoy en el salón."
-      }
-    ]
-  }
-],
  "offline": [
   "mapa-escolar.jpeg",
   "entrada.jpg",
