@@ -61,13 +61,483 @@ const estiloExtra=d.createElement('style');
 
 estiloExtra.textContent=`
 
+/* ---------- PASAPORTE DIGITAL REALISTA 3D ---------- */
+
+.psp-sello[hidden],.instalar[hidden]{display:none!important}
+
+.psp{position:fixed;left:1.2rem;bottom:1.2rem;z-index:90;font-family:inherit}
+
+.psp-btn{display:flex;align-items:center;gap:.65rem;padding:.72rem 1.2rem;background:linear-gradient(145deg,#3d0811,#691220);color:#f3e5ab;border:1px solid rgba(212,175,55,.45);font-size:.72rem;letter-spacing:.09em;font-weight:700;box-shadow:0 12px 30px -10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15);cursor:pointer;border-radius:30px;transition:transform .25s ease,box-shadow .25s ease}
+
+.psp-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px -8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.25)}
+
+.psp-btn i{font-size:.95rem;color:#d4af37}
 
 
-.instalar[hidden]{display:none!important}
+
+/* Escenario 3D: la perspectiva vive aqui y ningun hijo usa filter ni opacity */
+
+.psp-pop{
+
+ position:absolute;left:0;bottom:calc(100% + .9rem);
+
+ width:min(650px,94vw);
+
+ height:460px;max-height:76vh;
+
+ perspective:1800px;
+
+ opacity:0;visibility:hidden;pointer-events:none;
+
+ transform:translateY(16px) scale(.95);
+
+ transform-origin:bottom left;
+
+ transition:opacity .35s ease,transform .35s cubic-bezier(0.16,1,0.3,1),visibility 0s linear .35s;
+
+}
+
+.psp.open .psp-pop{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition-delay:0s}
 
 
 
-/* Libro: cerrado se ve solo la cubierta (derecha) centrada;
+/* Libro: cerrado se ve solo la cubierta (derecha) centrada; abierto se desplaza y la cubierta gira a la izquierda */
+
+.psp-libro{
+
+ position:relative;width:100%;height:100%;
+
+ display:grid;grid-template-columns:1fr 1fr;
+
+ transform-style:preserve-3d;
+
+ transform:translateX(-25%);
+
+ transition:transform .85s cubic-bezier(0.22,1,0.36,1);
+
+}
+
+.psp.open .psp-libro{transform:translateX(0)}
+
+
+
+/* Tapa: bisagra en el lomo (borde izquierdo de la columna derecha) */
+
+.psp-tapa-wrap{
+
+ grid-column:2;grid-row:1;
+
+ position:relative;width:100%;height:100%;
+
+ transform-style:preserve-3d;
+
+ transform-origin:left center;
+
+ transform:rotateY(0deg);
+
+ transition:transform .85s cubic-bezier(0.22,1,0.36,1);
+
+ z-index:3;
+
+}
+
+.psp.open .psp-tapa-wrap{transform:rotateY(-180deg)}
+
+
+
+.psp-tapa,.psp-tapa-back{
+
+ position:absolute;inset:0;
+
+ backface-visibility:hidden;
+
+ -webkit-backface-visibility:hidden;
+
+ overflow:hidden;
+
+}
+
+
+
+/* Exterior de cuero guinda con estampado dorado */
+
+.psp-tapa{
+
+ border-radius:3px 14px 14px 3px;
+
+ background-color:#4b0b15;
+
+ background-image:
+
+  radial-gradient(circle at 30% 20%,rgba(255,255,255,.07),transparent 55%),
+
+  repeating-linear-gradient(45deg,rgba(0,0,0,.06) 0px,rgba(0,0,0,.06) 1px,transparent 1px,transparent 3px),
+
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.02) 0px,rgba(255,255,255,.02) 1px,transparent 1px,transparent 3px),
+
+  linear-gradient(155deg,#5a0e1b 0%,#3a070f 65%,#270409 100%);
+
+ color:#e8cb7d;
+
+ padding:1.4rem 1.1rem;
+
+ text-align:center;
+
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+
+ border:1px solid #240408;
+
+ box-shadow:0 22px 40px -14px rgba(0,0,0,.5),inset 4px 0 12px rgba(255,255,255,.08),inset -6px 0 14px rgba(0,0,0,.55);
+
+}
+
+.psp-tapa::before{
+
+ content:'';position:absolute;inset:10px;
+
+ border:1.5px solid rgba(212,175,55,.55);
+
+ border-radius:2px 9px 9px 2px;
+
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.1);
+
+ pointer-events:none;
+
+}
+
+.psp-tapa::after{
+
+ content:'';position:absolute;top:0;bottom:0;left:6px;width:2px;
+
+ background:linear-gradient(to right,rgba(0,0,0,.55),rgba(255,255,255,.12));
+
+ pointer-events:none;
+
+}
+
+
+
+.psp-tapa-head{margin-top:.35rem;z-index:1}
+
+.psp-marca{font-size:1.05rem;font-weight:800;letter-spacing:.16em;color:#f3d88b;text-shadow:0 1px 2px rgba(0,0,0,.75);margin:0}
+
+.psp-marca2{font-size:.5rem;letter-spacing:.14em;color:#d6b665;text-transform:uppercase;margin:.2rem 0 0;opacity:.9}
+
+
+
+.psp-emblema{
+
+ position:relative;width:132px;height:132px;
+
+ display:grid;place-items:center;
+
+ margin:.2rem auto;z-index:1;
+
+}
+
+.psp-emblema img{
+
+ width:100%;height:100%;object-fit:contain;
+
+ border-radius:50%;
+
+ border:2px solid rgba(212,175,55,.65);
+
+ box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 15px rgba(212,175,55,.22);
+
+ background:#2c060c;
+
+}
+
+.psp-emblema svg{width:100%;height:100%}
+
+
+
+.psp-tapa-foot{margin-bottom:.35rem;z-index:1;width:100%}
+
+.psp-nombre{
+
+ font-size:1.25rem;font-weight:800;line-height:1.1;letter-spacing:.1em;
+
+ color:#f5dc93;text-transform:uppercase;
+
+ text-shadow:0 2px 3px rgba(0,0,0,.8);margin:0;
+
+}
+
+.psp-estrella{display:flex;align-items:center;justify-content:center;gap:.45rem;margin:.45rem 0 .35rem;color:#d4af37;font-size:.55rem}
+
+.psp-estrella::before,.psp-estrella::after{content:'';height:1px;width:28px;background:linear-gradient(to right,transparent,#d4af37,transparent)}
+
+.psp-lema{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:#e5c778;margin:0;font-weight:600}
+
+.psp-chip{
+
+ display:inline-flex;align-items:center;justify-content:center;
+
+ margin-top:.55rem;width:28px;height:20px;
+
+ border:1.5px solid #d4af37;border-radius:3px;
+
+ position:relative;opacity:.85;
+
+}
+
+.psp-chip::before{content:'';position:absolute;width:10px;height:10px;border:1px solid #d4af37;border-radius:50%}
+
+
+
+/* Interior de la tapa: es la pagina izquierda cuando el libro esta abierto */
+
+.psp-tapa-back{
+
+ transform:rotateY(180deg);
+
+ border-radius:14px 3px 3px 14px;
+
+ background-color:#efe6d5;
+
+ background-image:radial-gradient(circle at 50% 50%,rgba(139,24,42,.04) 0%,transparent 70%);
+
+ border:1px solid #cbbba0;border-right:none;
+
+ box-shadow:0 22px 40px -14px rgba(0,0,0,.5),inset -18px 0 24px -14px rgba(45,10,16,.3);
+
+ display:flex;align-items:center;justify-content:center;text-align:center;padding:1.2rem;
+
+}
+
+.psp-tapa-back p{margin:0;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:#8a6f5a;line-height:1.9}
+
+.psp-tapa-back b{display:block;color:#691220;font-size:.7rem;letter-spacing:.2em;margin-bottom:.3rem}
+
+
+
+/* Pagina derecha (papel crema con textura de seguridad) */
+
+.psp-pagina{
+
+ grid-column:2;grid-row:1;
+
+ position:relative;
+
+ background-color:#f6efe2;
+
+ background-image:
+
+  radial-gradient(circle at 50% 50%,rgba(139,24,42,.035) 0%,transparent 70%),
+
+  repeating-linear-gradient(0deg,rgba(139,24,42,.025) 0px,rgba(139,24,42,.025) 1px,transparent 1px,transparent 14px),
+
+  repeating-linear-gradient(90deg,rgba(139,24,42,.025) 0px,rgba(139,24,42,.025) 1px,transparent 1px,transparent 14px);
+
+ padding:1.15rem 1.15rem 1rem 1.35rem;
+
+ border-radius:3px 14px 14px 3px;
+
+ border:1px solid #cbbba0;
+
+ border-left:none;
+
+ overflow-y:auto;
+
+ box-shadow:
+
+  0 22px 40px -14px rgba(0,0,0,.5),
+
+  inset 18px 0 24px -14px rgba(45,10,16,.28),
+
+  inset 0 0 0 6px #f6efe2,
+
+  inset 0 0 0 7px rgba(105,18,32,.22),
+
+  4px 0 0 #ebe1cf,
+
+  5px 0 0 #c9b89c,
+
+  8px 0 0 #e3d7c3,
+
+  9px 0 0 #bfa988;
+
+}
+
+
+
+.psp-head-pag{text-align:center;margin-bottom:.75rem}
+
+.psp-tit{
+
+ display:inline-block;
+
+ background:linear-gradient(90deg,#4b0b15,#6e1322,#4b0b15);
+
+ color:#f4dca0;
+
+ font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;
+
+ padding:.32rem 1.1rem;margin:0;
+
+ border-radius:2px;
+
+ box-shadow:0 2px 6px rgba(0,0,0,.18);
+
+ border:1px solid rgba(212,175,55,.4);
+
+}
+
+.psp-ayuda{font-size:.63rem;color:#5a4638;margin:.4rem 0 0;font-style:italic;border-bottom:1px solid rgba(105,18,32,.2);padding-bottom:.35rem}
+
+
+
+.psp-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}
+
+.psp-item{display:flex;flex-direction:column;align-items:center;gap:.28rem;font-size:.58rem;letter-spacing:.02em;text-align:center;color:#5c4a3e}
+
+.psp-casilla{
+
+ position:relative;width:100%;aspect-ratio:1.15/1;
+
+ border:1.5px solid rgba(90,65,50,.35);
+
+ background:rgba(255,253,249,.65);
+
+ display:grid;place-items:center;
+
+ font-size:1.05rem;color:rgba(90,65,50,.32);
+
+ border-radius:8px;
+
+ transition:all .3s ease;
+
+}
+
+.psp-ok{
+
+ position:absolute;bottom:-.3rem;right:-.3rem;
+
+ font-size:.48rem;background:#5e0f1c;color:#f3d88b;
+
+ width:16px;height:16px;border-radius:50%;
+
+ display:grid;place-items:center;
+
+ opacity:0;transform:scale(.3) rotate(-25deg);
+
+ transition:all .3s cubic-bezier(0.34,1.56,0.64,1);
+
+ border:1px solid #d4af37;
+
+}
+
+.psp-item.on .psp-casilla{
+
+ border-color:#691220;
+
+ background:radial-gradient(circle,rgba(105,18,32,.09) 0%,rgba(255,252,245,.9) 75%);
+
+ color:#691220;
+
+ box-shadow:inset 0 0 0 2px rgba(105,18,32,.15);
+
+ animation:estamparSello .45s cubic-bezier(0.22,1,0.36,1);
+
+}
+
+.psp-item.on .psp-casilla i:first-child{transform:rotate(-6deg) scale(1.08)}
+
+.psp-item.on span{color:#4b0b15;font-weight:700}
+
+.psp-item.on .psp-ok{opacity:1;transform:scale(1) rotate(0deg)}
+
+
+
+@keyframes estamparSello{
+
+ 0%{transform:scale(1.35) rotate(-10deg);opacity:.4}
+
+ 60%{transform:scale(.94) rotate(2deg);opacity:1}
+
+ 100%{transform:scale(1) rotate(0deg)}
+
+}
+
+
+
+.psp-pie{
+
+ margin-top:.85rem;padding-top:.65rem;
+
+ border-top:1px dashed rgba(105,18,32,.3);
+
+ display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+
+}
+
+.psp-frase{
+
+ background:#4b0b15;color:#f4dca0;
+
+ font-size:.54rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+
+ padding:.42rem .65rem;line-height:1.3;
+
+ border-left:3px solid #d4af37;
+
+ border-radius:2px;
+
+}
+
+.psp-sello{
+
+ border:2px double #691220;color:#691220;
+
+ border-radius:50%;width:58px;height:58px;
+
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+
+ text-align:center;font-size:.44rem;font-weight:800;letter-spacing:.04em;line-height:1.15;
+
+ transform:rotate(-11deg);flex:0 0 auto;
+
+ background:radial-gradient(circle,rgba(105,18,32,.07),transparent 70%);
+
+ box-shadow:0 0 0 2px rgba(105,18,32,.15);
+
+ animation:estamparSello .5s ease;
+
+}
+
+.psp-sello i{font-size:.75rem;margin-bottom:2px}
+
+
+
+.psp-pagina::-webkit-scrollbar{width:5px}
+
+.psp-pagina::-webkit-scrollbar-thumb{background:rgba(105,18,32,.3);border-radius:4px}
+
+
+
+@media (max-width:620px){
+
+ .psp-pop{height:auto;max-height:78vh;width:min(380px,92vw)}
+
+ .psp-libro{grid-template-columns:1fr;display:block;transform:none!important}
+
+ .psp-tapa-wrap{display:none}
+
+ .psp-pagina{border-radius:12px;border-left:1px solid #cbbba0;max-height:74vh;padding:1.1rem}
+
+ .psp-grid{grid-template-columns:1fr 1fr}
+
+}
+
+@media (prefers-reduced-motion:reduce){
+
+ .psp-pop,.psp-libro,.psp-tapa-wrap{transition:none!important}
+
+ .psp-item.on .psp-casilla,.psp-sello{animation:none}
+
+}
 
 
 
@@ -78,7 +548,7 @@ estiloExtra.textContent=`
 .instalar:disabled{opacity:.6;cursor:wait}
 
 .kiosco .instalar,.kiosco .offline-btn,.kiosco .sw-aviso{display:none!important}
-body:has(.visor.inmersivo) :is(.instalar,.offline-btn,.sw-aviso){display:none!important}
+body:has(.visor.inmersivo) :is(.instalar,.offline-btn,.psp,.sw-aviso){display:none!important}
 .vm{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:1rem;background:rgba(10,4,7,.88);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .vm.on{opacity:1;visibility:visible}
 .vm-box{position:relative;width:min(1100px,100%);border-radius:16px;overflow:hidden;background:#000;border:1px solid rgba(201,162,39,.5);box-shadow:0 30px 80px -20px rgba(0,0,0,.8);transform:scale(.97);transition:transform .3s}
@@ -102,7 +572,7 @@ body:has(.visor.inmersivo) :is(.instalar,.offline-btn,.sw-aviso){display:none!im
 
 .sw-aviso button[data-a="si"]{background:#d4af37;border-color:#d4af37;color:#3a070f}
 
-@media (max-width:560px){.instalar{right:.8rem;bottom:.8rem}}
+@media (max-width:560px){.psp{left:.8rem;bottom:.8rem}.instalar{right:.8rem;bottom:.8rem}}
 
 [id]{scroll-margin-top:96px}
 
@@ -630,7 +1100,223 @@ w.alCargar(irADestino);
 
 
 
-try{localStorage.removeItem('cetis69_pasaporte')}catch(e){}
+const KP='cetis69_pasaporte';
+
+const PARADAS=[
+
+ {clave:'historia',etiqueta:'Historia',icono:'fa-landmark',pag:'index.html',sel:'#historia'},
+
+ {clave:'linea',etiqueta:'Línea del tiempo',icono:'fa-clock-rotate-left',pag:'index.html',sel:'#linea'},
+
+ {clave:'oferta',etiqueta:'Oferta educativa',icono:'fa-graduation-cap',pag:'index.html',sel:'#oferta'},
+
+ {clave:'docentes',etiqueta:'Docentes',icono:'fa-chalkboard-user',pag:'index.html',sel:'#docentes'},
+
+ {clave:'archivo-visual',etiqueta:'Archivo visual',icono:'fa-images',pag:'index.html',sel:'#archivo'},
+
+ {clave:'exalumnos',etiqueta:'Exalumnos',icono:'fa-user-graduate',pag:'index.html',sel:'#exalumnos'},
+
+ {clave:'ciencia',etiqueta:'Ciencia',icono:'fa-lightbulb',pag:'index.html',sel:'#ciencia'},
+
+ {clave:'salon-fama',etiqueta:'Salón de la fama',icono:'fa-trophy',pag:'salon-fama.html'},
+
+ {clave:'archivo-foto',etiqueta:'Archivo fotográfico',icono:'fa-camera-retro',pag:'archivo-fotografico.html'},
+
+ {clave:'museo-3d',etiqueta:'Recorrido 3D',icono:'fa-cube',pag:'museo-3d.html'},
+
+ {clave:'libro',etiqueta:'Libro de visitas',icono:'fa-feather',pag:'libro-visitas.html'}
+
+];
+
+const leerSellos=()=>{
+
+ try{
+
+  const s=JSON.parse(localStorage.getItem(KP));
+
+  return Array.isArray(s)?s.filter(k=>PARADAS.some(p=>p.clave===k)):[];
+
+ }catch(e){return []}
+
+};
+
+let sellos=leerSellos(),cajaPasaporte=null;
+
+const guardarPasaporte=()=>{try{localStorage.setItem(KP,JSON.stringify(sellos))}catch(e){}};
+
+
+
+function pintarPasaporte(){
+
+ if(!cajaPasaporte)return;
+
+ cajaPasaporte.querySelector('.psp-cont').textContent=sellos.length+' / '+PARADAS.length;
+
+ cajaPasaporte.querySelectorAll('.psp-item').forEach(li=>li.classList.toggle('on',sellos.includes(li.dataset.clave)));
+
+ const sello=cajaPasaporte.querySelector('.psp-sello');
+
+ if(sello)sello.hidden=sellos.length<PARADAS.length;
+
+}
+
+
+
+function sellar(clave){
+
+ const g=leerSellos();
+
+ sellos=g.concat(sellos.filter(k=>!g.includes(k)));
+
+ if(sellos.includes(clave)){pintarPasaporte();return}
+
+ sellos.push(clave);guardarPasaporte();
+
+ const p=PARADAS.find(x=>x.clave===clave);
+
+ if(p)w.toast('Sello obtenido: '+p.etiqueta);
+
+ pintarPasaporte();
+
+ if(sellos.length===PARADAS.length)setTimeout(()=>w.toast('¡Pasaporte completo! Recorriste todo el museo.'),2500);
+
+}
+
+
+
+addEventListener('storage',e=>{
+
+ if(e.key!==KP)return;
+
+ sellos=leerSellos();
+
+ pintarPasaporte();
+
+});
+
+
+
+function crearPasaporte(){
+
+ if(archivoActual==='moderar'||$('.psp'))return null;
+
+ const box=d.createElement('div');box.className='psp';
+
+ const svgPantera=`<svg viewBox="0 0 120 120" aria-hidden="true">
+
+  <defs><linearGradient id="oroPsp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7e29c"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#9e7b22"/></linearGradient></defs>
+
+  <circle cx="60" cy="60" r="46" fill="none" stroke="url(#oroPsp)" stroke-width="7" stroke-dasharray="11 5"/>
+
+  <circle cx="60" cy="60" r="39" fill="#2c060c" stroke="url(#oroPsp)" stroke-width="2"/>
+
+  <path d="M35 44 L45 36 L58 38 L74 34 L84 44 L89 55 L82 62 L85 71 L74 75 L64 68 L52 76 L37 70 L32 56 Z" fill="#140306" stroke="url(#oroPsp)" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <path d="M68 46 L76 48 L72 52 Z" fill="#f7e29c"/>
+
+  <path d="M76 58 L84 60 L78 65 L83 68 L74 69" fill="none" stroke="#f7e29c" stroke-width="1.8" stroke-linecap="round"/>
+
+ </svg>`;
+
+ box.innerHTML='<button type="button" class="psp-btn" aria-expanded="false" aria-label="Pasaporte del museo"><i class="fa-solid fa-passport" aria-hidden="true"></i><span class="psp-cont"></span></button>'+
+
+  '<div class="psp-pop" role="group" aria-label="Pasaporte del museo">'+
+
+   '<div class="psp-libro">'+
+
+    '<div class="psp-tapa-wrap">'+
+
+     '<div class="psp-tapa">'+
+
+      '<div class="psp-tapa-head"><p class="psp-marca">MUDICET69</p><p class="psp-marca2">Museo Digital del CETIS 69</p></div>'+
+
+      '<div class="psp-emblema"><img src="icono-512.jpg" alt="Pantera CETIS 69"><div class="psp-respaldo" style="display:none;width:100%;height:100%">'+svgPantera+'</div></div>'+
+
+      '<div class="psp-tapa-foot"><p class="psp-nombre">Pasaporte<br>Digital</p><div class="psp-estrella"><i class="fa-solid fa-star"></i></div><p class="psp-lema">Explora · Aprende · Descubre</p><span class="psp-chip" aria-hidden="true"></span></div>'+
+
+     '</div>'+
+
+     '<div class="psp-tapa-back" aria-hidden="true"><p><b>MUDICET69</b>Este pasaporte<br>pertenece a un<br>explorador del museo</p></div>'+
+
+    '</div>'+
+
+    '<div class="psp-pagina">'+
+
+     '<div class="psp-head-pag"><p class="psp-tit">Registro de Sesiones</p><p class="psp-ayuda">Marca cada sección que visites en el museo digital.</p></div>'+
+
+     '<ul class="psp-grid">'+
+
+      PARADAS.map(p=>'<li class="psp-item" data-clave="'+p.clave+'"><div class="psp-casilla"><i class="fa-solid '+p.icono+'" aria-hidden="true"></i><i class="fa-solid fa-check psp-ok" aria-hidden="true"></i></div><span>'+esc(p.etiqueta)+'</span></li>').join('')+
+
+     '</ul>'+
+
+     '<div class="psp-pie"><div class="psp-frase">Tu exploración también deja huella</div><div class="psp-sello" hidden><i class="fa-solid fa-paw"></i><span>MUDICET69<br>CETIS 69</span></div></div>'+
+
+    '</div>'+
+
+   '</div>'+
+
+  '</div>';
+
+ d.body.appendChild(box);
+
+ const img=box.querySelector('.psp-emblema img');
+
+ img.addEventListener('error',()=>{img.style.display='none';box.querySelector('.psp-respaldo').style.display='block'});
+
+ const btn=box.querySelector('.psp-btn');
+
+ const poner=abrir=>{
+
+  box.classList.toggle('open',abrir);
+
+  btn.setAttribute('aria-expanded',String(abrir));
+
+ };
+
+ btn.addEventListener('click',()=>poner(!box.classList.contains('open')));
+
+ d.addEventListener('click',e=>{if(box.classList.contains('open')&&!box.contains(e.target))poner(false)});
+
+ addEventListener('keydown',e=>{
+
+  if(e.key==='Escape'&&box.classList.contains('open')&&!modal.classList.contains('on')){poner(false);btn.focus()}
+
+ });
+
+ return box;
+
+}
+
+
+
+function iniciarPasaporte(){
+
+ cajaPasaporte=crearPasaporte();
+
+ if(!cajaPasaporte)return;
+
+ pintarPasaporte();
+
+ const directa=PARADAS.find(p=>!p.sel&&sinExt(p.pag)===archivoActual);
+
+ if(directa)sellar(directa.clave);
+
+ if(esInicio)PARADAS.filter(p=>p.pag==='index.html'&&p.sel).forEach(p=>{
+
+  const el=$(p.sel);
+
+  if(!el)return;
+
+  const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){sellar(p.clave);obs.disconnect()}}),{rootMargin:'-35% 0px -35% 0px',threshold:0});
+
+  obs.observe(el);
+
+ });
+
+}
+
+
 
 let promptInstalar=null,botonInstalar=null;
 
@@ -736,7 +1422,7 @@ function armarKiosco(D){
 
   if(d.fullscreenElement&&d.exitFullscreen)d.exitFullscreen().catch(()=>{});
 
-  
+  if(sellos.length){sellos=[];try{localStorage.removeItem(KP)}catch(e){}pintarPasaporte()}
 
   if(!esInicio){location.href=inicio;return}
 
@@ -752,6 +1438,7 @@ w.DATOS.then(D=>{
 
  const S=D.sitio,nav=$('#nav'),pie=$('footer');
 
+ /* cada bloque va aparte: si uno falla, los demás se arman igual y el error se ve en consola */
 
  [()=>{if(nav)armarNav(nav,S)},()=>{if(pie)armarPie(pie,S)},()=>armarBuscador(D)].forEach(f=>{
 
@@ -767,7 +1454,7 @@ w.DATOS.catch(()=>({})).then(armarKiosco);
 
 
 
-
+w.alCargar(iniciarPasaporte);
 
 
 
@@ -953,6 +1640,7 @@ function iniciarSW(){
 
 }
 
+/* ---------- video del botón "Explorar" de la portada ---------- */
 let vm=null,vmPrevio=null,vmLat=0;
 function crearVideoModal(){
  if(vm)return vm;
@@ -963,6 +1651,7 @@ function crearVideoModal(){
  const v=vm.querySelector('video'),x=vm.querySelector('.vm-x');
  x.addEventListener('click',cerrarVideo);
  vm.addEventListener('click',e=>{if(e.target===vm)cerrarVideo()});
+ /* en modo kiosco, mientras el video corre cuenta como actividad para que no reinicie la pantalla */
  v.addEventListener('playing',()=>{clearInterval(vmLat);vmLat=setInterval(()=>w.dispatchEvent(new Event('pointermove')),5000)});
  ['pause','ended'].forEach(n=>v.addEventListener(n,()=>clearInterval(vmLat)));
  v.addEventListener('ended',()=>{if(d.documentElement.classList.contains('kiosco'))cerrarVideo()});
@@ -991,6 +1680,7 @@ function cerrarVideo(){
 }
 w.abrirVideo=abrirVideo;w.cerrarVideo=cerrarVideo;
 
+/* el botón "Explorar" de la portada (o cualquier elemento con data-video="archivo.mp4") abre el video */
 const textoBoton=b=>String(b.textContent||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const esExplorar=b=>{
  if(b.hasAttribute('data-video'))return true;
