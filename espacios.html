@@ -66,19 +66,36 @@
 .esp-msg{margin:.4rem 0 0;font-size:.76rem;color:var(--gris)}
 .esp-form{display:grid;gap:.5rem;margin-top:.7rem}
 .esp-form textarea,.esp-form input{font:inherit;font-size:.85rem;padding:.6rem .7rem;border:1px solid var(--linea);background:#fff;color:inherit;border-radius:0}
+.bajada{max-width:34rem;margin:.6rem 0 0;color:#4f464b;font-weight:300;line-height:1.6}
+.pasos{list-style:none;margin:0 0 1.8rem;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;max-width:960px}
+.pasos li{display:flex;gap:.75rem;align-items:flex-start;background:#fff;border:1px solid var(--linea);padding:.9rem 1rem;font-size:.88rem;line-height:1.5;color:#3f383c}
+.pasos .num{flex:0 0 2rem;width:2rem;height:2rem;border-radius:50%;background:var(--guinda);color:#fff;display:grid;place-items:center;font-weight:600;font-size:.9rem}
+.tabs [role="tab"]{min-height:44px;padding:.6rem 1.1rem;font:inherit;font-size:.85rem;border:1px solid var(--guinda);background:#fff;color:var(--guinda);cursor:pointer}
+.tabs [role="tab"].on{background:var(--guinda);color:#fff}
+.esp img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin:0 0 .75rem;background:#f4eef1}
+.esp .tag{display:block;margin-top:.5rem;font-size:.7rem;color:var(--guinda);font-weight:600}
+.esp p{color:#4f464b}
+.brj-intro .btn{min-height:48px;padding:.8rem 1.6rem;font-size:1rem}
+.esp-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.5rem;margin-bottom:.9rem}
+.esp-fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f4eef1}
 </style>
 </head>
 <body>
 <a href="#c" class="skip">Saltar al contenido</a>
 <div id="loader"><div class="ld"><h2>CETIS 69</h2><p>MUSEO DIGITAL</p><div class="bar"><i></i></div></div></div>
 <nav id="nav" class="solid"></nav>
-<header class="phead"><div class="rv"><div class="eyebrow">Explora</div><h1 class="title">Es<b>pacios</b></h1><p>Los edificios y salones del plantel: consulta su historia o qué se hace ahí hoy.</p></div></header>
+<header class="phead"><div class="rv"><div class="eyebrow">Explora el plantel</div><h1 class="title">Es<b>pacios</b></h1><p class="bajada">Busca un edificio o un salón y lee su historia y lo que se hace hoy en él.</p></div></header>
+<ol class="pasos" aria-label="Cómo usar esta página">
+ <li><span class="num" aria-hidden="true">1</span><span>Elige un espacio de la lista o busca su nombre.</span></li>
+ <li><span class="num" aria-hidden="true">2</span><span>Toca la tarjeta para leer su historia y ver sus fotos.</span></li>
+ <li><span class="num" aria-hidden="true">3</span><span>Opcional: apunta tu teléfono hacia un edificio cercano, al aire libre.</span></li>
+</ol>
 
 <main id="c">
 <section aria-label="Explorar espacios">
 <div class="tabs" role="tablist" aria-label="Forma de explorar">
- <button type="button" role="tab" id="tabCat" class="on" aria-selected="true" aria-controls="vCatalogo">Catálogo</button>
- <button type="button" role="tab" id="tabBrj" aria-selected="false" aria-controls="vBrujula" tabindex="-1">Brújula (aproximada)</button>
+ <button type="button" role="tab" id="tabCat" class="on" aria-selected="true" aria-controls="vCatalogo">Lista de espacios</button>
+ <button type="button" role="tab" id="tabBrj" aria-selected="false" aria-controls="vBrujula" tabindex="-1">Brújula al aire libre</button>
 </div>
 
 <div role="tabpanel" id="vCatalogo" aria-labelledby="tabCat">
@@ -109,25 +126,48 @@
 <script src="comun.js"></script>
 <script>
 DATOS.then(D=>{
- const espacios=Array.isArray(D.espacios)?D.espacios:[];
+ let espacios=Array.isArray(D.espacios)?D.espacios:[];
  const gEsp=$('#gridEsp'), buscar=$('#buscar'), conteo=$('#conteo'), btnAct=$('#btnActivar');
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
  function tarjeta(e){
   const b=document.createElement('button');
   b.type='button';b.className='esp';b.setAttribute('aria-haspopup','dialog');
+  if(Array.isArray(e.imagenes)&&e.imagenes[0]){const im=new Image();im.src=e.imagenes[0];im.alt='';im.loading='lazy';b.append(im)}
   const ic=document.createElement('i');
   ic.className='fa-solid '+(e.tipo==='edificio'?'fa-building':'fa-door-open');
   ic.setAttribute('aria-hidden','true');
   const h=document.createElement('h3');h.textContent=e.nombre||e.spotId||'Espacio';
+  const txt=String(e.actual||e.historia||'').trim();
+  const p=document.createElement('p');
+  p.textContent=txt?(txt.length>110?txt.slice(0,107).replace(/\s+\S*$/,'')+'…':txt):'Sin información aún';
   const datos=[];
-  if(e.historia)datos.push('Memoria histórica');
+  if(e.historia)datos.push('Historia');
   if(e.actual)datos.push('Uso actual');
   if(Array.isArray(e.salones)&&e.salones.length)datos.push(e.salones.length+(e.salones.length===1?' salón':' salones'));
-  const p=document.createElement('p');p.textContent=datos.join(' · ')||'Sin información aún';
-  b.append(ic,h,p);
+  const t=document.createElement('span');t.className='tag';t.textContent=datos.join(' · ');
+  b.append(ic,h,p,t);
   b.addEventListener('click',()=>abrirFicha(e));
   return b;
+ }
+ function abrirHash(){
+  let ir='';try{ir=decodeURIComponent(location.hash.slice(1))}catch(err){}
+  const dest=ir&&(espacios.find(e=>e.spotId===ir)||espacios.flatMap(e=>Array.isArray(e.salones)?e.salones:[]).find(x=>x.spotId===ir));
+  if(dest)setTimeout(()=>abrirFicha(dest),300);
+ }
+ async function cargarPublicados(){
+  if(!window.NUBE||!NUBE.publicados)return;
+  try{
+   const docs=await NUBE.publicados('espacios');
+   const porId=new Map(espacios.map(e=>[e.spotId,e]));
+   docs.forEach(d=>porId.set(d.id,Object.assign({spotId:d.id},porId.get(d.id)||{},d.data())));
+   const todos=[...porId.values()];
+   const ids=new Set(todos.filter(e=>!e.edificio).map(e=>e.spotId));
+   espacios=todos.filter(e=>!e.edificio||!ids.has(e.edificio));
+   espacios.forEach(b=>{b.salones=(b.salones||[]).concat(todos.filter(x=>x.edificio===b.spotId))});
+   conCoord=espacios.filter(e=>e.tipo==='edificio'&&typeof e.lat==='number'&&typeof e.lng==='number');
+   pintarCatalogo();
+  }catch(err){console.warn('[espacios] No se pudieron leer los espacios publicados:',err&&err.message)}
  }
  function mensajeVacio(t){const p=document.createElement('p');p.className='vacio-esp';p.textContent=t;return p}
  function pintarCatalogo(){
@@ -160,6 +200,7 @@ DATOS.then(D=>{
   const m=document.querySelector('#mD');
   if(!m){if(intento<6)setTimeout(()=>anexarExtras(e,intento+1),80);return}
   const caja=document.createElement('div');caja.className='esp-extra';
+  if(Array.isArray(e.imagenes)&&e.imagenes.length){const g=document.createElement('div');g.className='esp-fotos';e.imagenes.forEach((u,i)=>{const im=new Image();im.src=u;im.alt=(e.nombre||'Espacio')+', foto '+(i+1);im.loading='lazy';g.append(im)});caja.append(g)}
   const sal=Array.isArray(e.salones)?e.salones:[];
   if(sal.length){
    const w=document.createElement('div');w.className='esp-salones';w.setAttribute('role','group');w.setAttribute('aria-label','Salones de este edificio');
@@ -187,17 +228,18 @@ DATOS.then(D=>{
  }
  function formulario(e,msg){
   const f=document.createElement('form');f.className='esp-form';
-  const ta=document.createElement('textarea');ta.required=true;ta.maxLength=400;ta.rows=3;ta.placeholder='Cuenta un recuerdo de este espacio';ta.setAttribute('aria-label','Tu recuerdo');
+  const ta=document.createElement('textarea');ta.required=true;ta.minLength=10;ta.maxLength=400;ta.rows=3;ta.placeholder='Cuenta un recuerdo de este espacio';ta.setAttribute('aria-label','Tu recuerdo');
   const nom=document.createElement('input');nom.type='text';nom.maxLength=60;nom.placeholder='Tu nombre (opcional)';nom.setAttribute('aria-label','Tu nombre (opcional)');
   const btn=document.createElement('button');btn.type='submit';btn.className='btn';btn.textContent='Enviar para revisión';
   f.append(ta,nom,btn);
   f.addEventListener('submit',async ev=>{
    ev.preventDefault();
    if(navigator.onLine===false){msg.textContent='Sin conexión: intenta cuando tengas internet.';return}
+   if(ta.value.trim().length<10){msg.textContent='Escribe al menos 10 caracteres.';return}
    btn.disabled=true;msg.textContent='Enviando…';
    try{
     const S=await NUBE.cargar();
-    await S.addDoc(S.collection(S.db,'libro'),{n:nom.value.trim()||'Visitante',m:ta.value.trim(),espacio:e.spotId,espacioNombre:e.nombre||'',likes:0,aprobado:false,rechazado:false,creado:S.serverTimestamp()});
+    await S.addDoc(S.collection(S.db,'libro'),{n:nom.value.trim().length>=2?nom.value.trim():'Visitante',r:'Visitante',m:ta.value.trim(),espacio:e.spotId,espacioNombre:(e.nombre||'').slice(0,80),likes:0,aprobado:false,creado:S.serverTimestamp()});
     f.reset();msg.textContent='Gracias. Tu recuerdo se revisará antes de publicarse.';
    }catch(err){msg.textContent='No se pudo enviar. Intenta más tarde.'}
    btn.disabled=false;
@@ -225,9 +267,9 @@ DATOS.then(D=>{
 
  const RADIO=200; 
  const MITAD=25; 
- const ANCHO=70; 
+ const ANCHO=70;  
  const aRad=g=>g*Math.PI/180, aGrados=r=>(r*180/Math.PI+360)%360;
- const conCoord=espacios.filter(e=>e.tipo==='edificio'&&typeof e.lat==='number'&&typeof e.lng==='number');
+ let conCoord=espacios.filter(e=>e.tipo==='edificio'&&typeof e.lat==='number'&&typeof e.lng==='number');
  const difConSigno=(obj,act)=>((obj-act+540)%360)-180; 
  function distanciaM(la1,lo1,la2,lo2){
   const dA=aRad(la2-la1), dO=aRad(lo2-lo1);
@@ -357,9 +399,7 @@ DATOS.then(D=>{
  $('#btnCerrar').addEventListener('click',()=>{detenerCamara();btnAct.focus()});
 
  pintarCatalogo();
- let ir='';try{ir=decodeURIComponent(location.hash.slice(1))}catch(err){}
- const dest=ir&&(espacios.find(e=>e.spotId===ir)||espacios.flatMap(e=>Array.isArray(e.salones)?e.salones:[]).find(x=>x.spotId===ir));
- if(dest)setTimeout(()=>abrirFicha(dest),400);
+ cargarPublicados().finally(abrirHash);
  if(typeof vigilar==='function')vigilar();
 },()=>{
  const g=document.getElementById('gridEsp');g.textContent='';
