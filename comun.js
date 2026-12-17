@@ -1,5 +1,6 @@
 document.documentElement.classList.add('js');
 (function(){var b=document.body;if(b&&b.dataset.tema==='off')return;if(!document.querySelector('link[href*="tema.css"]')){var l=document.createElement('link');l.rel='stylesheet';l.href='tema.css';document.head.appendChild(l)}})();
+(function(){if(!document.querySelector('link[href*="diseño.css"]')){var l=document.createElement('link');l.rel='stylesheet';l.href='diseño.css';document.head.appendChild(l)}})();
 
 (function(){
 
@@ -950,7 +951,6 @@ function iniciarSW(){
 
 }
 
-/* ---------- video del botón "Explorar" de la portada ---------- */
 let vm=null,vmPrevio=null,vmLat=0;
 function crearVideoModal(){
  if(vm)return vm;
@@ -961,7 +961,6 @@ function crearVideoModal(){
  const v=vm.querySelector('video'),x=vm.querySelector('.vm-x');
  x.addEventListener('click',cerrarVideo);
  vm.addEventListener('click',e=>{if(e.target===vm)cerrarVideo()});
- /* en modo kiosco, mientras el video corre cuenta como actividad para que no reinicie la pantalla */
  v.addEventListener('playing',()=>{clearInterval(vmLat);vmLat=setInterval(()=>w.dispatchEvent(new Event('pointermove')),5000)});
  ['pause','ended'].forEach(n=>v.addEventListener(n,()=>clearInterval(vmLat)));
  v.addEventListener('ended',()=>{if(d.documentElement.classList.contains('kiosco'))cerrarVideo()});
@@ -990,7 +989,6 @@ function cerrarVideo(){
 }
 w.abrirVideo=abrirVideo;w.cerrarVideo=cerrarVideo;
 
-/* el botón "Explorar" de la portada (o cualquier elemento con data-video="archivo.mp4") abre el video */
 const textoBoton=b=>String(b.textContent||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const esExplorar=b=>{
  if(b.hasAttribute('data-video'))return true;
