@@ -903,16 +903,7 @@ async function subirImgEsp(archivos){
       espImgs.push(j.data.url);mostrarImgs();
     }catch(err){fallo=true;espMsg.textContent='No se pudo subir '+f.name+': '+err.message}
   }
-  if(fallo)return;
-  if(espEdit){
-    try{
-      await FD.setDoc(FD.doc(db,'espacios',espEdit.spotId),{imagenes:espImgs.slice(),actualizado:FD.serverTimestamp()},{merge:true});
-      espMsg.textContent='Foto guardada y publicada.';
-      await cargarEsp();
-    }catch(err){espMsg.textContent='La foto se subió, pero no se pudo guardar: '+err.message}
-  }else{
-    espMsg.textContent='Fotos listas. Dale clic a "Guardar espacio" para crearlo con estas fotos.';
-  }
+  if(!fallo)espMsg.textContent='Fotos listas. Guarda el espacio para publicarlas.';
 }
 function mostrarImgs(){
   espIn.imgs.textContent='';
