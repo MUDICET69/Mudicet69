@@ -49,15 +49,15 @@
 .brj-intro{max-width:560px;padding:1.6rem;border:1px dashed var(--linea);text-align:center}
 .brj-texto{color:var(--gris);font-size:.88rem;line-height:1.6;font-weight:300;margin:0 0 1.2rem}
 .brj-aviso{min-height:1em;margin:.8rem 0 0;font-size:.8rem;line-height:1.5;color:#b3261e}
-.cam-wrap{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:3/4;background:#0b090b;overflow:hidden;border-radius:14px}
+.cam-wrap{position:fixed;inset:0;z-index:400;width:100%;height:100%;background:#0b090b;overflow:hidden}
 .cam-wrap video{width:100%;height:100%;object-fit:cover;display:block}
 .cam-overlay{position:absolute;inset:0;pointer-events:none}
 .cam-centro{position:absolute;left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.65);border-radius:50%}
 .cam-card{position:absolute;transform:translateX(-50%);pointer-events:auto;background:rgba(26,6,13,.9);color:#fff;padding:.5rem .85rem;border:0;border-left:3px solid var(--oro,#d4af37);font:inherit;font-size:.78rem;text-align:left;white-space:nowrap;cursor:pointer;transition:left .15s linear,top .15s linear}
 .cam-card small{display:block;opacity:.8;font-size:.66rem}
 .cam-card:focus-visible{outline-color:#fff}
-.cam-cerrar{position:absolute;top:.6rem;right:.6rem;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);font:inherit;font-size:.72rem;padding:.4rem .7rem;cursor:pointer}
-.cam-estado{position:absolute;left:0;right:0;bottom:0;margin:0;padding:.55rem .8rem;text-align:center;color:#fff;font-size:.74rem;line-height:1.4;background:rgba(0,0,0,.55);pointer-events:none}
+.cam-cerrar{position:absolute;top:calc(.7rem + env(safe-area-inset-top,0px));right:calc(.7rem + env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);font-size:1.05rem;display:grid;place-items:center;cursor:pointer;padding:0}
+.cam-estado{position:absolute;left:0;right:0;bottom:0;margin:0;padding:.6rem .8rem calc(.6rem + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font-size:.74rem;line-height:1.4;background:rgba(0,0,0,.55);pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .esp-extra{margin-top:1rem}
 .esp-recuerdos{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--linea)}
@@ -76,8 +76,14 @@
 .esp .tag{display:block;margin-top:.5rem;font-size:.7rem;color:var(--guinda);font-weight:600}
 .esp p{color:#4f464b}
 .brj-intro .btn{min-height:48px;padding:.8rem 1.6rem;font-size:1rem}
-.esp-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.5rem;margin-bottom:.9rem}
-.esp-fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#f4eef1}
+.esp-fotos{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.1rem}
+.esp-fotos img{height:150px;width:auto;max-width:100%;display:block;background:#f4eef1;border-radius:4px}
+.mshare{margin:0 .6rem 1.1rem 0;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--guinda);display:inline-flex;gap:.6rem;align-items:center;padding:.7rem 1rem;border:1px solid var(--guinda);background:none;font-family:inherit;transition:.3s;cursor:pointer}
+.mshare:hover{background:var(--guinda);color:#fff}
+.esp-bloque{margin:0 0 1.1rem;padding-left:.9rem;border-left:3px solid var(--guinda)}
+.esp-bloque.esp-actual{border-left-color:var(--oro,#d4af37)}
+.esp-bloque h4{margin:0 0 .35rem;font-size:.85rem;font-weight:600}
+.esp-bloque p{margin:0;font-size:.88rem;line-height:1.6;color:#4f464b;font-weight:300}
 </style>
 </head>
 <body>
@@ -111,10 +117,10 @@
   <button type="button" class="btn" id="btnActivar">Activar brújula</button>
   <p class="brj-aviso" id="brjAviso" role="alert"></p>
  </div>
- <div class="cam-wrap" id="camWrap" hidden>
+ <div class="cam-wrap" id="camWrap" role="dialog" aria-modal="true" aria-label="Cámara para ubicar edificios" hidden>
   <video id="camVideo" autoplay playsinline muted aria-hidden="true"></video>
   <div class="cam-overlay" id="camOverlay"><div class="cam-centro" aria-hidden="true"></div></div>
-  <button type="button" class="cam-cerrar" id="btnCerrar">Cerrar cámara</button>
+  <button type="button" class="cam-cerrar" id="btnCerrar" aria-label="Cerrar cámara"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
   <p class="cam-estado" id="brjEstado" aria-live="polite">Buscando…</p>
  </div>
 </div>
@@ -130,6 +136,10 @@ DATOS.then(D=>{
  const gEsp=$('#gridEsp'), buscar=$('#buscar'), conteo=$('#conteo'), btnAct=$('#btnActivar');
  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
+ function teaser(e){
+  const txt=String(e.actual||e.historia||'').trim();
+  return txt?(txt.length>110?txt.slice(0,107).replace(/\s+\S*$/,'')+'…':txt):'Sin información aún';
+ }
  function tarjeta(e){
   const b=document.createElement('button');
   b.type='button';b.className='esp';b.setAttribute('aria-haspopup','dialog');
@@ -138,9 +148,7 @@ DATOS.then(D=>{
   ic.className='fa-solid '+(e.tipo==='edificio'?'fa-building':'fa-door-open');
   ic.setAttribute('aria-hidden','true');
   const h=document.createElement('h3');h.textContent=e.nombre||e.spotId||'Espacio';
-  const txt=String(e.actual||e.historia||'').trim();
-  const p=document.createElement('p');
-  p.textContent=txt?(txt.length>110?txt.slice(0,107).replace(/\s+\S*$/,'')+'…':txt):'Sin información aún';
+  const p=document.createElement('p');p.textContent=teaser(e);
   const datos=[];
   if(e.historia)datos.push('Historia');
   if(e.actual)datos.push('Uso actual');
@@ -183,13 +191,10 @@ DATOS.then(D=>{
 
  function abrirFicha(e){
   document.querySelectorAll('.esp-extra').forEach(n=>n.remove());
-  const partes=[];
-  if(e.historia)partes.push('Memoria histórica: '+e.historia);
-  if(e.actual)partes.push('Hoy: '+e.actual);
   openM({
    n:e.nombre||e.spotId||'Espacio',
    r:e.tipo==='edificio'?'Edificio':'Salón',
-   d:partes.join(' · ')||'Todavía no hay información de este espacio.',
+   d:teaser(e),
    k:'espacio-'+(e.spotId||e.nombre),
    th:false
   });
@@ -197,10 +202,33 @@ DATOS.then(D=>{
  }
  let libroP=null;
  function anexarExtras(e,intento=0){
-  const m=document.querySelector('#mD');
+  const m=$('#mD');
   if(!m){if(intento<6)setTimeout(()=>anexarExtras(e,intento+1),80);return}
+  const mi=$('#mImg');
+  mi.textContent='';
+  const fotos=Array.isArray(e.imagenes)?e.imagenes:[];
+  if(fotos[0]){const im=new Image();im.src=fotos[0];im.alt=e.nombre||e.spotId||'Espacio';mi.append(im)}
+  else mi.innerHTML='<i class="fa-regular fa-image" aria-hidden="true"></i>';
+
   const caja=document.createElement('div');caja.className='esp-extra';
-  if(Array.isArray(e.imagenes)&&e.imagenes.length){const g=document.createElement('div');g.className='esp-fotos';e.imagenes.forEach((u,i)=>{const im=new Image();im.src=u;im.alt=(e.nombre||'Espacio')+', foto '+(i+1);im.loading='lazy';g.append(im)});caja.append(g)}
+
+  const sh=document.createElement('button');
+  sh.type='button';sh.className='mshare';
+  sh.innerHTML='<i class="fa-solid fa-link" aria-hidden="true"></i><span>Copiar enlace</span>';
+  sh.addEventListener('click',async()=>{
+   const txt=sh.querySelector('span');
+   const url=location.origin+location.pathname+'#'+encodeURIComponent(e.spotId||e.nombre||'');
+   try{await navigator.clipboard.writeText(url);txt.textContent='¡Enlace copiado!'}
+   catch(_){txt.textContent='Copia la dirección de la barra'}
+   setTimeout(()=>txt.textContent='Copiar enlace',2200);
+  });
+  caja.append(sh);
+
+  if(e.historia){const sec=document.createElement('section');sec.className='esp-bloque esp-historia';const h=document.createElement('h4');h.textContent='Memoria histórica';const p=document.createElement('p');p.textContent=e.historia;sec.append(h,p);caja.append(sec)}
+  if(e.actual){const sec=document.createElement('section');sec.className='esp-bloque esp-actual';const h=document.createElement('h4');h.textContent='Así es hoy';const p=document.createElement('p');p.textContent=e.actual;sec.append(h,p);caja.append(sec)}
+
+  if(fotos.length>1){const g=document.createElement('div');g.className='esp-fotos';fotos.slice(1).forEach((u,i)=>{const im=new Image();im.src=u;im.alt=(e.nombre||'Espacio')+', foto '+(i+2);im.loading='lazy';g.append(im)});caja.append(g)}
+
   const sal=Array.isArray(e.salones)?e.salones:[];
   if(sal.length){
    const w=document.createElement('div');w.className='esp-salones';w.setAttribute('role','group');w.setAttribute('aria-label','Salones de este edificio');
@@ -355,10 +383,12 @@ DATOS.then(D=>{
   $('#camVideo').srcObject=null;
   pos=null;rumbo=null;vec=null;vertical=true;
   quitarTarjetas();
+  document.body.style.overflow='';
   $('#camWrap').hidden=true;$('#brjIntro').hidden=false;btnAct.disabled=false;
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)detenerCamara()});
  addEventListener('pagehide',detenerCamara);
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#camWrap').hidden)detenerCamara()});
 
  const ubicacion=()=>new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,
   ()=>rej(new Error('No pudimos obtener tu ubicación. Revisa el permiso de ubicación del navegador.')),
@@ -382,6 +412,8 @@ DATOS.then(D=>{
    pos={lat:c.coords.latitude,lng:c.coords.longitude};precision=c.coords.accuracy;
    $('#camVideo').srcObject=flujo;
    $('#brjIntro').hidden=true;$('#camWrap').hidden=false;
+   document.body.style.overflow='hidden';
+   $('#btnCerrar').focus();
    watchId=navigator.geolocation.watchPosition(p=>{
     pos={lat:p.coords.latitude,lng:p.coords.longitude};precision=p.coords.accuracy;programar();
    },()=>estado('Sin señal de ubicación; acércate a un área abierta.'),{enableHighAccuracy:true,maximumAge:3000});
