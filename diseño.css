@@ -1,0 +1,31 @@
+
+
+:where(h1,h2,h3){text-wrap:balance}
+:where(p,li,dd){text-wrap:pretty}
+
+
+:where(img,video){max-width:100%}
+:where(img:not([height])){height:auto}
+:where(iframe){max-width:100%}
+
+@media (max-width:560px){
+ :where(p,li,dd){hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+}
+
+@media (pointer:coarse){
+ :where(.btn,.gc-cta,.tabs button,.enl){min-height:44px}
+}
+
+:where(.btn,.gc-cta):active{transform:translateY(1px)}
+
+@media (hover:hover){
+ :where(.gc,.card){transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s ease}
+}
+
+@media (prefers-reduced-motion:no-preference){
+ :where(.phead .rv){animation:diseno-entrada .8s cubic-bezier(.2,.7,.2,1) both}
+}
+@keyframes diseno-entrada{
+ from{opacity:0;transform:translateY(12px)}
+ to{opacity:1;transform:none}
+}
