@@ -1,0 +1,53 @@
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,video,canvas,svg{max-width:100%}
+img,video{height:auto}
+input,select,textarea,button{max-width:100%}
+#contenido{max-width:1180px;margin-inline:auto;padding-block:clamp(1.5rem,4vw,3rem);padding-inline:clamp(1rem,4vw,2.5rem)}
+#panel,.msg,#extra,.esp-adm{min-width:0}
+.msg h3,.msg p,.msg .meta,.barra small,.nota,.enl,.chip,.fila-nix p{overflow-wrap:anywhere}
+.barra{flex-wrap:wrap;gap:.8rem 1rem}
+.barra .gr{display:flex;flex-wrap:wrap;gap:.5rem}
+.herr{flex-wrap:wrap;gap:.8rem 1rem}
+.herr input[type=search]{flex:1 1 220px;min-width:0}
+.tabs{flex-wrap:wrap}
+.acc{flex-wrap:wrap}
+.lote{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;max-width:100%}
+.btn{white-space:normal;max-width:100%}
+.num-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.barras{height:clamp(150px,28vh,240px);overflow-x:auto;overflow-y:hidden;gap:.35rem;padding-bottom:.3rem}
+.barras div{flex:1 0 2.4rem;min-width:2.4rem}
+.barras i{max-height:calc(100% - 2rem)}
+.barras small{white-space:nowrap;font-size:.6rem}
+#extra table{display:block;max-width:100%;overflow-x:auto}
+#extra table th,#extra table td{overflow-wrap:anywhere}
+dialog#dlgEditar{width:min(560px,calc(100vw - 2rem));max-width:calc(100vw - 2rem);max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);overflow:auto}
+.lb{overflow:auto;padding:1rem}
+.lb img{max-width:100%;max-height:calc(100vh - 7rem);max-height:calc(100dvh - 7rem);object-fit:contain}
+.snack{width:max-content;max-width:calc(100vw - 2rem);flex-wrap:wrap;justify-content:center;text-align:center}
+@media (max-width:760px){
+ #contenido{padding-inline:clamp(.9rem,4vw,1.4rem)}
+ .herr input[type=search]{flex-basis:100%}
+ .msg{padding:1rem 1.1rem}
+}
+@media (max-width:640px){
+ .lb{display:flex;flex-direction:column;justify-content:center;gap:.8rem}
+ .lb img{max-height:calc(100vh - 16rem);max-height:calc(100dvh - 16rem)}
+ .lb .lb-pie{position:static;background:none;padding:0;justify-content:center}
+}
+@media (max-width:560px){
+ input,select,textarea{font-size:16px!important}
+ .tabs button{padding:.6rem .85rem;letter-spacing:.12em}
+ .acc button,.barra .gr button{padding:.6rem .8rem;letter-spacing:.12em;font-size:.68rem}
+ .msg.fot{grid-template-columns:1fr}
+ .msg.fot img,.msg.fot .sinfoto{width:100%;height:200px}
+ .esp-adm .btn{padding:.6rem .9rem;font-size:.8rem;width:auto}
+ .snack{bottom:calc(.8rem + env(safe-area-inset-bottom,0px));font-size:.75rem;padding:.6rem .9rem}
+}
+@media (pointer:coarse){
+ .tabs button,.acc button,.barra .gr button,.herr button,.enl,.snack button,.lb button,.lb .lb-pie button{min-height:44px}
+ .herr input[type=checkbox],.fm input[type=checkbox]{width:1.15rem;height:1.15rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+#extra{overflow:visible}
